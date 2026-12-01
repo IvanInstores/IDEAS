@@ -11,7 +11,7 @@ App per smartphone (web app installabile) per raccogliere idee: testo, dettatura
 |---|---|
 | App pubblicata con GitHub Pages da `main` | Pagina e file principali rispondono (02/12, dopo la pubblicazione del codice nuovo) |
 | **Codice nuovo su `main`** (commit `cd3ba15`, un solo commit, versione cache `idee-v10`), 5 modifiche: 1) un'app nuova collegata a un Dropbox con dati non vi porta le categorie di esempio mai usate; 2) modalità **sola lettura** (`?sololettura=1` / `?sololettura=0`, resta accesa anche dopo il login Dropbox); 3) **allegato mancante**: la sincronizzazione si ferma e apre la finestra «Ignora e continua» (che toglie l'allegato dall'idea); 4) i file su Dropbox si cancellano **solo dopo** aver aggiornato l'elenco (prima un'interruzione poteva creare allegati «mancanti» finti: difetto vecchio, corretto); 5) aggiornamento automatico sul telefono | 9 prove automatiche con Dropbox finto tutte OK (`test/sync-test.js`, sul ramo di lavoro); la versione precedente falliva le prove A, B, C, G. Online: versione nuova pubblicata, app aperta senza errori (browser di prova). Utente: telefono aggiornato, idee e categorie uguali a prima, ↻ senza avvisi |
-| **Prova di recupero dal PC** (Chrome, sola lettura, collegato alla copia `09 - IDEE prova`) | Utente: 4 idee, foto e audio ok. Dopo la prova: nessun file cambiato su Dropbox in nessuna delle due cartelle (date e dimensioni controllate) |
+| **Prova di recupero dal PC** (Chrome, sola lettura, collegato alla copia `09 - IDEE prova`) | Utente: 4 idee, foto e audio ok, categorie giuste (5 principali + 2 sottocategorie, nessun doppione). Dopo la prova: nessun file cambiato su Dropbox in nessuna delle due cartelle (date e dimensioni controllate) |
 | Copia di prova `09 - IDEE prova` (fatta dall'utente) | Identica all'originale: `idee.json` letto e confrontato, altri file stesse dimensioni e date |
 | Idea di prova con foto e audio (punto 1d) | Allegati presenti in `09 - IDEE/Allegati` e citati nell'elenco |
 | Backup da telefono (⚙ → Scarica backup) | Utente l'ha fatto il 01/12. Dal codice: contiene anche foto, audio, video, disegni; «Ripristina backup» aggiunge solo le idee mancanti e non sostituisce quelle esistenti. **Ripristino non provato dal vivo**. Supposto: con video lunghi il file può essere troppo pesante |
@@ -36,10 +36,9 @@ App per smartphone (web app installabile) per raccogliere idee: testo, dettatura
 7. Dettaglio estetico lasciato apposta: in sola lettura la finestra di collegamento scrive comunque «Sincronizzazione completata ✓».
 
 ## Prossimo passo
-Nella chat nuova: correggere i percorsi degli allegati (cosa aperta 1), collaudare col Dropbox finto (riprendere `test/sync-test.js` dal ramo `claude/gifted-euler-cx4r98`), mostrare l'elenco delle modifiche e come tornare indietro, aspettare il sì, poi pubblicare e far provare all'utente.
+Si continua nella stessa chat: correggere i percorsi degli allegati (cosa aperta 1), collaudare col Dropbox finto (riprendere `test/sync-test.js` dal ramo `claude/gifted-euler-cx4r98`), mostrare l'elenco delle modifiche e come tornare indietro, aspettare il sì, poi pubblicare e far provare all'utente.
 
 ## Cosa deve fare l'utente
-1. Se non l'ha già fatto, pulire il PC della prova: ⚙ → Scollega; aprire l'app con `?sololettura=0`; Chrome → Impostazioni → Privacy e sicurezza → Impostazioni sito → dati del sito dell'app → Elimina dati.
-2. Confermare che sul PC le categorie erano 7, senza doppioni (non ancora confermato).
-3. Non cancellare `09 - IDEE prova` né l'idea «Prova allegati».
-4. Aprire la chat nuova con il messaggio preparato.
+1. Non cancellare `09 - IDEE prova` né l'idea «Prova allegati».
+2. Dare l'ok per iniziare la correzione dei percorsi degli allegati.
+(PC della prova già pulito dall'utente il 02/12.)
