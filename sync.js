@@ -226,11 +226,13 @@ const Sync = {
       for (const i of S.ideas) {
         let changed = false;
         for (const [n, b] of i.blocks.entries()) {
-          if (b.remotePath) continue;
+          // già caricato in QUESTA cartella: salta. Caricato in un'altra (cartella cambiata): ricaricalo qui con lo stesso nome
+          if (b.remotePath && b.remotePath.toLowerCase() === this.att(b.remotePath).toLowerCase()) continue;
+          if (!b.blob) continue;
           const d = new Date(i.createdAt), pad = x => String(x).padStart(2, '0');
           const stamp = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}${pad(d.getMinutes())}`;
           const name = `${stamp} ${safeName(i.title || firstLine(i.text) || mediaTitle(i))} ${n + 1}-${b.id.slice(-4)}.${ext(b.mime || b.blob.type)}`;
-          const rp = this.path('Allegati/' + name);
+          const rp = b.remotePath ? this.att(b.remotePath) : this.path('Allegati/' + name);
           await p.upload(auth, rp, b.blob);
           b.remotePath = rp; changed = true; pushed++;
           this.render(`Carico allegati… ${pushed}`);
