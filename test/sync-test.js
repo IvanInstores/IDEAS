@@ -23,16 +23,21 @@ function remoteFixture({ missing = false } = {}) {
   files.set(FOLDER + '/Allegati/audio.mp3', mp3);
   return files;
 }
-async function scenario(name, { files, ro = false, prep, check, lastSync = null, flow }) { if (process.env.ONLY && !name.startsWith(process.env.ONLY)) return true;
+function moved(to, { keepOriginal = false } = {}) {
+  const src = remoteFixture(), out = new Map();
+  for (const [k, v] of src) { out.set(k.replace(FOLDER + '/', to + '/'), v); if (keepOriginal) out.set(k, Buffer.from('ORIGINALE')); }
+  return out;
+}
+async function scenario(name, { files, ro = false, prep, check, lastSync = null, flow, folder = FOLDER }) { if (process.env.ONLY && !name.startsWith(process.env.ONLY)) return true;
   const browser = await chromium.launch();
   const ctx = await browser.newContext({ serviceWorkers: 'block' });
-  const writes = [], other = [];
+  const writes = [], other = [], reads = [];
   await ctx.route(/dropboxapi\.com/, async route => {
     const r = route.request(), u = new URL(r.url());
     if (u.pathname === '/oauth2/token') return route.fulfill({ json: { access_token: 'x', refresh_token: 'r', expires_in: 14400, account_id: 'a' } });
     if (u.pathname === '/2/files/list_folder') return route.fulfill({ json: { entries: [{ '.tag': 'folder', path_display: FOLDER }], has_more: false } });
     const arg = r.headers()['dropbox-api-arg'] ? JSON.parse(r.headers()['dropbox-api-arg']) : null;
-    if (u.pathname === '/2/files/download') { const f = files.get(arg.path); return f ? route.fulfill({ body: f }) : route.fulfill({ status: 409, json: { error_summary: 'path/not_found/' } }); }
+    if (u.pathname === '/2/files/download') { reads.push(arg.path); const f = files.get(arg.path); return f ? route.fulfill({ body: f }) : route.fulfill({ status: 409, json: { error_summary: 'path/not_found/' } }); }
     if (u.pathname === '/2/files/upload' && files.failJson && arg.path.endsWith('idee.json')) return route.fulfill({ status: 500, body: 'x' });
     if (u.pathname === '/2/files/upload') { writes.push('upload ' + arg.path); files.set(arg.path, r.postDataBuffer()); return route.fulfill({ json: { path_display: arg.path } }); }
     writes.push(u.pathname + ' ' + (r.postData() || '')); if (u.pathname === '/2/files/delete_v2') files.delete(JSON.parse(r.postData()).path); return route.fulfill({ json: {} });
@@ -44,14 +49,14 @@ async function scenario(name, { files, ro = false, prep, check, lastSync = null,
   await page.waitForFunction(() => window.Sync && Sync.cfg);
   if (prep) await prep(page);
   if (flow) { const res = await flow({ page, writes, files, toasts }); console.log(`\n=== ${name}: ${res.ok ? 'OK' : 'FALLITO'}`); console.log(JSON.stringify({ ...res.info, writes, other }, null, 1)); await browser.close(); return res.ok; }
-  await page.evaluate(a => DB.setMeta('sync', { provider: 'dropbox', folder: a.f, auth: { refresh: 'r', access: 'x', exp: Date.now() + 1e7 }, lastSync: a.ls }), {f: FOLDER, ls: lastSync});
+  await page.evaluate(a => DB.setMeta('sync', { provider: 'dropbox', folder: a.f, auth: { refresh: 'r', access: 'x', exp: Date.now() + 1e7 }, lastSync: a.ls }), {f: folder, ls: lastSync});
   await page.reload();
   await page.exposeFunction('_t', t => toasts.push(t)).catch(() => {});
   await page.evaluate(() => new MutationObserver(() => { const t = document.querySelector('#toast, .toast'); if (t && t.textContent) window._t(t.textContent); }).observe(document.body, { subtree: true, childList: true, characterData: true }));
   await page.waitForFunction(ls => Sync.cfg && ((Sync.cfg.lastSync && Sync.cfg.lastSync !== ls) || Sync.cfg.lastError) && !Sync.busy, lastSync, { timeout: 15000 });
   await page.waitForTimeout(300);
   const state = await page.evaluate(() => ({ ro: Sync.ro, err: Sync.cfg.lastError, cats: S.cats.map(c => c.name), ideas: S.ideas.map(i => ({ id: i.id, blobs: i.blocks.map(b => !!b.blob && b.blob.size) })) }));
-  const res = await check({ state, writes, files, page, toasts });
+  const res = await check({ state, writes, files, page, toasts, reads });
   console.log(`\n=== ${name}: ${res.ok ? 'OK' : 'FALLITO'}`); console.log(JSON.stringify({ ...res.info, writes, toasts: [...new Set(toasts)], other }, null, 1));
   await browser.close(); return res.ok;
 }
@@ -112,6 +117,20 @@ async function scenario(name, { files, ro = false, prep, check, lastSync = null,
     const st = await page.evaluate(() => ({ ro: Sync.ro, ideas: S.ideas.length, url: location.href }));
     const ok = urlDopo === BASE && st.ro && st.ideas === 3 && writes.length === 0;
     return { ok, info: { indirizzoDopoApertura: urlDopo, ...st } };
+  } }));
+  // I. copia della cartella: legge e cancella SOLO nella copia, mai nell'originale
+  results.push(await scenario('I copia isolata', { files: moved('/Copia', { keepOriginal: true }), folder: '/Copia', check: async ({ state, writes, files, page, reads }) => {
+    const blobsOk = await page.evaluate(async () => (await S.ideas.find(i => i.id === 'i2').blocks[0].blob.text()) === 'FAKEJPEGDATA');
+    await page.evaluate(async () => { const i = S.ideas.find(x => x.id === 'i2'); Sync.tombstone(i.id, i.blocks.map(b => b.remotePath)); await DB.del('ideas', i.id); S.ideas = S.ideas.filter(x => x.id !== 'i2'); await Sync.run('manual'); });
+    await page.waitForTimeout(500);
+    const touchedOriginal = [...reads, ...writes].filter(x => x.includes(FOLDER + '/'));
+    const ok = !state.err && blobsOk && touchedOriginal.length === 0 && !files.has('/Copia/Allegati/foto.jpg') && files.has(FOLDER + '/Allegati/foto.jpg');
+    return { ok, info: { allegatiDallaCopia: blobsOk, toccatoOriginale: touchedOriginal, fotoCopiaCancellata: !files.has('/Copia/Allegati/foto.jpg'), fotoOriginaleIntatta: files.has(FOLDER + '/Allegati/foto.jpg') } };
+  } }));
+  // J. cartella spostata (l'originale non esiste più): nessun allegato «mancante»
+  results.push(await scenario('J cartella spostata', { files: moved('/Nuova'), folder: '/Nuova', check: async ({ state, writes }) => {
+    const ok = !state.err && state.ideas.length === 3 && state.ideas.every(i => i.blobs.every(Boolean)) && !writes.some(w => w.includes(FOLDER + '/'));
+    return { ok, info: { state } };
   } }));
   // D. utente nuovo, Dropbox vuoto: le categorie di esempio restano e vengono salvate
   results.push(await scenario('D Dropbox vuoto (utente nuovo)', { files: new Map(), check: async ({ state, files }) => {
