@@ -132,6 +132,27 @@ async function scenario(name, { files, ro = false, prep, check, lastSync = null,
     const ok = !state.err && state.ideas.length === 3 && state.ideas.every(i => i.blobs.every(Boolean)) && !writes.some(w => w.includes(FOLDER + '/'));
     return { ok, info: { state } };
   } }));
+  // K. migrazione (punto 1): telefono con idee e allegati già caricati nella cartella vecchia si collega a una cartella NUOVA e VUOTA
+  results.push(await scenario('K migrazione a cartella nuova vuota', { files: remoteFixture(), folder: '/Nuova', prep: async page => {
+    await page.evaluate(async F => {
+      const cs = (await DB.all('cats')).map(c => { delete c.seed; return c; }); await DB.putMany('cats', cs);
+      const t = Date.now() - 5e6, mk = (id, title, blocks) => normalizeIdea({ id, title, text: '', catId: null, createdAt: t, updatedAt: t, blocks });
+      await DB.putMany('ideas', [
+        mk('m1', 'Solo testo', []),
+        mk('m2', 'Con foto', [{ id: 'bf', type: 'image', mime: 'image/jpeg', remotePath: F + '/Allegati/foto.jpg', blob: new Blob(['FAKEJPEGDATA'], { type: 'image/jpeg' }) }]),
+        mk('m3', 'Con audio', [{ id: 'ba', type: 'audio', mime: 'audio/mpeg', remotePath: F + '/Allegati/audio.mp3', blob: new Blob(['FAKEAUDIO'], { type: 'audio/mpeg' }) }]),
+      ]);
+    }, FOLDER);
+  }, check: async ({ state, writes, files, reads, toasts }) => {
+    const j = files.get('/Nuova/_app/idee.json') && JSON.parse(files.get('/Nuova/_app/idee.json'));
+    const fotoNuova = files.get('/Nuova/Allegati/foto.jpg')?.toString(), audioNuova = files.get('/Nuova/Allegati/audio.mp3')?.toString();
+    const touchedOld = [...reads, ...writes].filter(x => x.includes(FOLDER + '/'));
+    const ok = !state.err && !!j && j.ideas.length === 3 && fotoNuova === 'FAKEJPEGDATA' && audioNuova === 'FAKEAUDIO' && touchedOld.length === 0
+      && j.ideas.every(i => i.blocks.every(b => b.remotePath.startsWith('/Nuova/Allegati/')));
+    return { ok, info: { err: state.err, ideeNuova: j?.ideas.length, fotoNellaNuova: !!fotoNuova, audioNellaNuova: !!audioNuova, toccataVecchia: touchedOld, avvisi: toasts } };
+  } }));
+  // L. dopo la migrazione: un'app nuova (es. PC) collegata alla cartella nuova ritrova tutto
+  // (copre il caso in cui la cartella nuova contiene l'elenco della migrazione: vedi J per l'elenco con percorsi vecchi)
   // D. utente nuovo, Dropbox vuoto: le categorie di esempio restano e vengono salvate
   results.push(await scenario('D Dropbox vuoto (utente nuovo)', { files: new Map(), check: async ({ state, files }) => {
     const j = JSON.parse(files.get(FOLDER + '/_app/idee.json') || '{"cats":[]}');
