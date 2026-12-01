@@ -10,7 +10,11 @@
 
 ## Dove si salva
 - Il progetto si salva **solo su GitHub** (questo archivio). Mai su SharePoint, OneDrive o archivi aziendali.
-- Ogni chat lavora sul proprio ramo e porta le modifiche su `main`: le chat nuove partono da `main`.
+- Ogni chat lavora sul **proprio ramo**; le chat nuove partono da `main`.
+- Cosa può andare su `main`:
+  - **file di memoria** (`STATO.md`, `CLAUDE.md`): sì, con il comando «salva tutto»;
+  - **codice dell'app e ogni altro file**: solo con un **sì esplicito dell'utente ogni volta**. Prima del sì: elenco delle modifiche in italiano semplice + come si torna indietro in un minuto.
+- L'app è in uso ogni giorno: modifiche minime, collaudate prima sul ramo.
 - Finché l'app è pubblicata da `main`, ogni invio a `main` ripubblica il sito: dopo l'invio controlla che l'app risponda ancora (pagina e file principali).
 
 ## Archivio PUBBLICO: cosa non deve mai finire nei file
@@ -30,7 +34,7 @@ Un sì vale per quell'azione, non per le successive.
 Quando l'utente scrive «salva tutto», nell'ordine:
 1. **`STATO.md`**: aggiorna dove siamo, cosa è fatto e come è stato verificato, decisioni, cose aperte in ordine, prossimo passo, cosa deve fare l'utente.
 2. **`CLAUDE.md`**: tieni aggiornate le regole fisse, senza doppioni.
-3. Porta le modifiche sul ramo da cui parte una chat nuova (`main`) e inviale a GitHub. Se non si può, spiega all'utente cosa deve toccare.
+3. Porta su `main` **solo `STATO.md` e `CLAUDE.md`** e inviali a GitHub (il codice dell'app resta sul ramo finché l'utente non dice sì). Se non si può, spiega all'utente cosa deve toccare.
 4. Rileggi i file da GitHub e conferma con una tabella: file | ramo | cosa è cambiato | salvato sì/no.
 5. Scrivi, in un blocco da copiare, il primo messaggio per la chat nuova.
 Se il salvataggio fa ripartire la pubblicazione, controlla che l'app funzioni ancora.
