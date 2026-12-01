@@ -37,5 +37,5 @@ Quando l'utente scrive «salva tutto», nell'ordine:
 2. **`CLAUDE.md`**: tieni aggiornate le regole fisse, senza doppioni.
 3. Porta su `main` **solo `STATO.md` e `CLAUDE.md`** e inviali a GitHub (il codice dell'app resta sul ramo finché l'utente non dice sì). Se non si può, spiega all'utente cosa deve toccare.
 4. Rileggi i file da GitHub e conferma con una tabella: file | ramo | cosa è cambiato | salvato sì/no.
-5. Scrivi, in un blocco da copiare, il primo messaggio per la chat nuova.
+5. Solo se l'utente lo chiede o se il contesto della chat sta finendo: scrivi, in un blocco da copiare, il primo messaggio per la chat nuova.
 Se il salvataggio fa ripartire la pubblicazione, controlla che l'app funzioni ancora.
