@@ -102,12 +102,20 @@ const Sync = {
 
   get p() { return this.cfg && PROVIDERS[this.cfg.provider]; },
   get on() { return !!(this.cfg?.auth?.refresh && this.p && this.cfg.folder); },
+  // sola lettura / recupero: si attiva aprendo l'app con ?sololettura=1 (si toglie con ?sololettura=0)
+  get ro() { try { return localStorage.getItem('idee-sololettura') === '1'; } catch { return false; } },
   async saveAuth() { await DB.setMeta('sync', this.cfg); },
   async saveTomb() { await DB.setMeta('tomb', this.tomb); },
 
   async init() {
     this.cfg = (await DB.getMeta('sync')) || { provider: 'dropbox', folder: null };
     this.tomb = (await DB.getMeta('tomb')) || { ideas: {}, cats: {}, files: [] };
+    const roParam = new URLSearchParams(location.search).get('sololettura');
+    if (roParam !== null) {
+      try { roParam === '1' ? localStorage.setItem('idee-sololettura', '1') : localStorage.removeItem('idee-sololettura'); } catch {}
+      history.replaceState(null, '', location.pathname);
+      toast(this.ro ? 'Modalità sola lettura attiva: niente viene scritto su Dropbox' : 'Modalità sola lettura disattivata');
+    }
     await this.handleRedirect();
     this.render();
     if (this.on) setTimeout(() => this.run('auto'), 1500);
@@ -156,6 +164,15 @@ const Sync = {
       const rb = await p.download(auth, this.path('_app/idee.json'));
       const remote = rb ? JSON.parse(await rb.text()) : { cats: [], ideas: [], deleted: {}, deletedCats: {} };
 
+      // 1b. primo collegamento di un'app nuova a un Dropbox con dati: togli le categorie di esempio mai usate né modificate
+      if (!this.cfg.lastSync && rb && remote.cats.length) {
+        const unused = c => c.seed && !c.updatedAt && !S.ideas.some(i => i.catId === c.id);
+        const drop = new Set(S.cats.filter(c => unused(c) && S.cats.filter(k => k.parentId === c.id).every(unused)).map(c => c.id));
+        for (const c of S.cats) if (unused(c) && drop.has(c.parentId)) drop.add(c.id);
+        for (const id of drop) await DB.del('cats', id);
+        S.cats = S.cats.filter(c => !drop.has(c.id));
+      }
+
       // 2. unisci cancellazioni
       const delI = { ...remote.deleted, ...this.tomb.ideas }, delC = { ...remote.deletedCats, ...this.tomb.cats };
 
@@ -182,11 +199,20 @@ const Sync = {
         for (const b of r.blocks) {
           const have = l?.blocks.find(x => x.id === b.id);
           const blob = have?.blob || (b.remotePath && await p.download(auth, b.remotePath));
-          if (blob) blocks.push({ ...b, blob });
+          // allegato elencato ma non trovato: fermati senza salvare niente
+          if (!blob) throw new Error('allegato mancante su ' + p.label + ': ' + (b.remotePath || 'senza percorso').split('/').pop());
+          blocks.push({ ...b, blob });
         }
         const idea = normalizeIdea({ ...r, blocks });
         await DB.put('ideas', idea);
         S.ideas = S.ideas.filter(i => i.id !== r.id).concat(idea); pulled++;
+      }
+
+      if (this.ro) {
+        this.cfg.lastSync = Date.now(); this.cfg.lastError = null; this.cfg.authExpired = false; await this.saveAuth();
+        renderList();
+        toast(`Sola lettura: ${pulled} idee ricevute · niente scritto su ${p.label}`);
+        return;
       }
 
       // 5. carica gli allegati nuovi
@@ -230,7 +256,7 @@ const Sync = {
       this.cfg.lastError = e.message === 'auth' ? 'Accesso scaduto: ricollega ' + p.label : 'Ultimo tentativo non riuscito (' + e.message + ')';
       if (e.message === 'auth') this.cfg.authExpired = true;
       await this.saveAuth();
-      if (mode === 'manual') toast(this.cfg.lastError);
+      if (mode === 'manual' || e.message.startsWith('allegato mancante')) toast(this.cfg.lastError);
     } finally { this.busy = false; this.render(); }
   },
 
@@ -281,7 +307,7 @@ const Sync = {
         : this.on ? 'Disattivato: è attivo ' + this.p.label : 'Non collegato';
       return `<div class="prov ${active ? 'active' : ''}">
         <div class="prov-head"><i data-lucide="${active ? 'cloud-upload' : 'cloud'}"></i><b>${p.label}</b>
-          ${active ? `<span class="pill ok">Attivo</span>` : ''}</div>
+          ${active ? `<span class="pill ok">Attivo</span>` : ''}${active && this.ro ? `<span class="pill">Sola lettura</span>` : ''}</div>
         <p class="hint">${esc(status)}${active ? `<br>Cartella: <b>${esc(this.cfg.folder)}</b>` : ''}</p>
         <div class="row">${active
           ? (this.cfg.authExpired
@@ -389,6 +415,7 @@ const Wizard = {
       if (go === 'close') return this.close();
       if (go === 'mkdir') {
         const name = safeName($('#wizNew').value); if (!name) return;
+        if (Sync.ro) { toast('Sola lettura: scegli una cartella esistente'); return; }
         try { await Dropbox.mkdir(Sync.cfg.auth, '/' + name); } catch { toast('Non riesco a creare la cartella'); return; }
         return this.choose('/' + name);
       }
