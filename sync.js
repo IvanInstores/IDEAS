@@ -199,8 +199,12 @@ const Sync = {
         for (const b of r.blocks) {
           const have = l?.blocks.find(x => x.id === b.id);
           const blob = have?.blob || (b.remotePath && await p.download(auth, b.remotePath));
-          // allegato elencato ma non trovato: fermati senza salvare niente
-          if (!blob) throw new Error('allegato mancante su ' + p.label + ': ' + (b.remotePath || 'senza percorso').split('/').pop());
+          // allegato elencato ma non trovato: fermati senza salvare niente, salvo che l'utente abbia scelto «Ignora e continua»
+          if (!blob) {
+            if (b.remotePath && (this.cfg.ignoreMissing || []).includes(b.remotePath)) continue;
+            const e = new Error('allegato mancante su ' + p.label + ': ' + (b.remotePath || 'senza percorso').split('/').pop());
+            e.missing = { path: b.remotePath, idea: r.title || firstLine(r.text) || 'senza titolo' }; throw e;
+          }
           blocks.push({ ...b, blob });
         }
         const idea = normalizeIdea({ ...r, blocks });
@@ -232,12 +236,7 @@ const Sync = {
         if (changed) await DB.put('ideas', i);
       }
 
-      // 6. cancella i file remoti non più usati
-      const files = [...new Set(this.tomb.files)];
-      for (const f of files) await p.remove(auth, f);
-      this.tomb.files = [];
-
-      // 7. scrivi dati + elenco leggibile
+      // 6. scrivi dati + elenco leggibile (dopo aver caricato gli allegati)
       const data = {
         app: 'idee', version: 2, updatedAt: Date.now(), cats: S.cats,
         ideas: S.ideas.map(i => ({ ...i, blocks: i.blocks.map(({ blob, ...b }) => b) })),
@@ -245,6 +244,11 @@ const Sync = {
       };
       await p.upload(auth, this.path('_app/idee.json'), new Blob([JSON.stringify(data)], { type: 'application/json' }));
       await p.upload(auth, this.path('Elenco idee.md'), new Blob([this.markdown()], { type: 'text/markdown' }));
+
+      // 7. solo ora che l'elenco non li cita più: cancella i file remoti non più usati
+      const files = [...new Set(this.tomb.files)];
+      for (const f of files) await p.remove(auth, f);
+      this.tomb.files = [];
 
       this.tomb.ideas = {}; this.tomb.cats = {}; await this.saveTomb();
       this.cfg.lastSync = Date.now(); this.cfg.lastError = null; this.cfg.authExpired = false; await this.saveAuth();
@@ -256,8 +260,20 @@ const Sync = {
       this.cfg.lastError = e.message === 'auth' ? 'Accesso scaduto: ricollega ' + p.label : 'Ultimo tentativo non riuscito (' + e.message + ')';
       if (e.message === 'auth') this.cfg.authExpired = true;
       await this.saveAuth();
-      if (mode === 'manual' || e.message.startsWith('allegato mancante')) toast(this.cfg.lastError);
+      if (e.missing) this.askMissing(e.missing);
+      else if (mode === 'manual') toast(this.cfg.lastError);
     } finally { this.busy = false; this.render(); }
+  },
+  // allegato perso davvero: l'utente può scegliere di ignorarlo (l'idea resta, senza quell'allegato)
+  async askMissing({ path, idea }) {
+    if (this.asking || $('#dlg')?.open) { toast(this.cfg.lastError); return; }
+    this.asking = true;
+    const r = await ask({ title: 'Allegato non trovato', input: false, okText: 'Ignora e continua',
+      msg: `Nell'idea «${idea}» manca su ${this.p.label} il file «${(path || '').split('/').pop()}». La sincronizzazione è ferma: le idee restano salvate sul telefono. Se il file è perso davvero, tocca «Ignora e continua»: l'idea resta, senza quell'allegato. Altrimenti annulla e rimetti il file nella cartella Allegati.` });
+    this.asking = false;
+    if (!r || !path) return;
+    this.cfg.ignoreMissing = [...new Set([...(this.cfg.ignoreMissing || []), path])]; await this.saveAuth();
+    this.run('manual');
   },
 
   markdown() {
