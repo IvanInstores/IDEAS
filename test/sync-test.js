@@ -28,7 +28,7 @@ function moved(to, { keepOriginal = false } = {}) {
   for (const [k, v] of src) { out.set(k.replace(FOLDER + '/', to + '/'), v); if (keepOriginal) out.set(k, Buffer.from('ORIGINALE')); }
   return out;
 }
-async function scenario(name, { files, ro = false, prep, check, lastSync = null, flow, folder = FOLDER }) { if (process.env.ONLY && !name.startsWith(process.env.ONLY)) return true;
+async function scenario(name, { files, ro = false, prep, check, lastSync = null, flow, folder = FOLDER, oldKey = false }) { if (process.env.ONLY && !name.startsWith(process.env.ONLY)) return true;
   const browser = await chromium.launch();
   const ctx = await browser.newContext({ serviceWorkers: 'block' });
   const writes = [], other = [], reads = [];
@@ -48,8 +48,9 @@ async function scenario(name, { files, ro = false, prep, check, lastSync = null,
   await page.goto(BASE + (ro ? '?sololettura=1' : ''));
   await page.waitForFunction(() => window.Sync && Sync.cfg);
   if (prep) await prep(page);
+  if (flow && oldKey) await page.evaluate(f => DB.setMeta('sync', { provider: 'dropbox', folder: f, auth: { refresh: 'r', access: 'x', exp: Date.now() + 1e7 }, lastSync: Date.now() - 1e6 }), FOLDER).then(() => page.reload()).then(() => page.waitForFunction(() => window.Sync && Sync.cfg));
   if (flow) { const res = await flow({ page, writes, files, toasts }); console.log(`\n=== ${name}: ${res.ok ? 'OK' : 'FALLITO'}`); console.log(JSON.stringify({ ...res.info, writes, other }, null, 1)); await browser.close(); return res.ok; }
-  await page.evaluate(a => DB.setMeta('sync', { provider: 'dropbox', folder: a.f, auth: { refresh: 'r', access: 'x', exp: Date.now() + 1e7 }, lastSync: a.ls }), {f: folder, ls: lastSync});
+  await page.evaluate(a => DB.setMeta('sync', { provider: 'dropbox', folder: a.f, auth: { refresh: 'r', access: 'x', exp: Date.now() + 1e7 }, lastSync: a.ls, appKey: a.k ? 'chiave-vecchia' : self.IDEE_CONFIG.dropboxAppKey }), {f: folder, ls: lastSync, k: oldKey});
   await page.reload();
   await page.exposeFunction('_t', t => toasts.push(t)).catch(() => {});
   await page.evaluate(() => new MutationObserver(() => { const t = document.querySelector('#toast, .toast'); if (t && t.textContent) window._t(t.textContent); }).observe(document.body, { subtree: true, childList: true, characterData: true }));
@@ -153,6 +154,34 @@ async function scenario(name, { files, ro = false, prep, check, lastSync = null,
   } }));
   // L. dopo la migrazione: un'app nuova (es. PC) collegata alla cartella nuova ritrova tutto
   // (copre il caso in cui la cartella nuova contiene l'elenco della migrazione: vedi J per l'elenco con percorsi vecchi)
+  // M. cambio di app Dropbox (chiave nuova): il telefono collegato con la chiave vecchia si scollega da solo,
+  //    non scrive niente; poi Collega Dropbox -> Crea «Idee» -> carica idee e allegati nella cartella nuova; nessun reset ai riavvii
+  results.push(await scenario('M nuova app Dropbox', { files: remoteFixture(), oldKey: true, prep: async page => {
+    await page.evaluate(async F => {
+      const t = Date.now() - 5e6, mk = (id, title, blocks) => normalizeIdea({ id, title, text: '', catId: null, createdAt: t, updatedAt: t, blocks });
+      await DB.putMany('ideas', [ mk('m1', 'Solo testo', []),
+        mk('m2', 'Con foto', [{ id: 'bf', type: 'image', mime: 'image/jpeg', remotePath: F + '/Allegati/foto.jpg', blob: new Blob(['FAKEJPEGDATA'], { type: 'image/jpeg' }) }]) ]);
+    }, FOLDER);
+  }, flow: async ({ page, writes, files, toasts }) => {
+    await page.waitForTimeout(2500);
+    const dopoAvvio = await page.evaluate(() => ({ on: Sync.on, folder: Sync.cfg.folder, idee: S.ideas.length, toast: document.body.innerText.includes('Dropbox aggiornato') }));
+    const scrittePrima = writes.length;
+    await page.evaluate(() => localStorage.setItem('idee-oauth', JSON.stringify({ verifier: 'v', state: 's1', provider: 'dropbox', reconnect: !!Sync.cfg?.folder })));
+    await page.goto(BASE + '?code=abc&state=s1');
+    await page.waitForSelector('#wizNew', { timeout: 10000 });
+    await page.fill('#wizNew', 'Idee'); await page.click('[data-go="mkdir"]');
+    await page.waitForFunction(() => Sync.cfg.lastSync && !Sync.busy, null, { timeout: 10000 });
+    await page.waitForTimeout(300);
+    const dopo = await page.evaluate(() => ({ folder: Sync.cfg.folder, chiave: Sync.cfg.appKey === self.IDEE_CONFIG.dropboxAppKey, err: Sync.cfg.lastError }));
+    await page.reload(); await page.waitForFunction(() => window.Sync && Sync.cfg); await page.waitForTimeout(2000);
+    const dopoRiavvio = await page.evaluate(() => ({ on: Sync.on, folder: Sync.cfg.folder }));
+    const j = files.get('/Idee/_app/idee.json') && JSON.parse(files.get('/Idee/_app/idee.json'));
+    const vecchia = writes.filter(w => w.includes(FOLDER + '/'));
+    const ok = !dopoAvvio.on && dopoAvvio.folder === null && dopoAvvio.idee === 2 && dopoAvvio.toast && scrittePrima === 0
+      && dopo.folder === '/Idee' && dopo.chiave && !dopo.err && j && j.ideas.length === 2 && files.get('/Idee/Allegati/foto.jpg')?.toString() === 'FAKEJPEGDATA'
+      && vecchia.length === 0 && dopoRiavvio.on && dopoRiavvio.folder === '/Idee';
+    return { ok, info: { dopoAvvio, scrittePrima, dopo, dopoRiavvio, ideeNuova: j?.ideas.length, fotoNuova: !!files.get('/Idee/Allegati/foto.jpg'), toccataVecchia: vecchia } };
+  } }));
   // D. utente nuovo, Dropbox vuoto: le categorie di esempio restano e vengono salvate
   results.push(await scenario('D Dropbox vuoto (utente nuovo)', { files: new Map(), check: async ({ state, files }) => {
     const j = JSON.parse(files.get(FOLDER + '/_app/idee.json') || '{"cats":[]}');
