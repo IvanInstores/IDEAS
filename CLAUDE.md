@@ -1,0 +1,36 @@
+# Regole fisse del progetto IDEAS (per Claude Code)
+
+## All'inizio di ogni chat
+1. Leggi **`STATO.md`**: dove siamo, decisioni, cose aperte, prossimo passo.
+2. Leggi `README.md` per il funzionamento tecnico.
+
+## Come rispondere
+- Italiano semplice, sintetico, elenchi e tabelle. Guida passo passo sulle cose tecniche, con riepilogo finale.
+- Distingui sempre ciò che è **verificato** da ciò che è **supposto**.
+
+## Dove si salva
+- Il progetto si salva **solo su GitHub** (questo archivio). Mai su SharePoint, OneDrive o archivi aziendali.
+- Ogni chat lavora sul proprio ramo e porta le modifiche su `main`: le chat nuove partono da `main`.
+- Finché l'app è pubblicata da `main`, ogni invio a `main` ripubblica il sito: dopo l'invio controlla che l'app risponda ancora (pagina e file principali).
+
+## Archivio PUBBLICO: cosa non deve mai finire nei file
+Niente nomi di persone o aziende, contenuto delle idee, descrizioni di account, chiavi, token o password. Vale per `STATO.md`, `CLAUDE.md` e per ogni file nuovo. (I file più vecchi `README.md` e `docs/` contengono ancora nomi: pulizia prevista nel piano, vedi `STATO.md`.)
+
+## Cosa chiedere e cosa no
+- Si può chiedere all'utente **solo la «App key» di Dropbox**. Mai «App secret», token o password: le credenziali vanno solo nei moduli sicuri dell'ambiente di lavoro.
+
+## Serve un nuovo «sì» esplicito prima di
+- cancellare qualsiasi cosa (file, cartelle Dropbox, app Dropbox, dati, server);
+- riscrivere lo storico di GitHub;
+- rendere privato l'archivio;
+- scollegare qualcosa (Dropbox, notifiche, server).
+Un sì vale per quell'azione, non per le successive.
+
+## Comando «salva tutto»
+Quando l'utente scrive «salva tutto», nell'ordine:
+1. **`STATO.md`**: aggiorna dove siamo, cosa è fatto e come è stato verificato, decisioni, cose aperte in ordine, prossimo passo, cosa deve fare l'utente.
+2. **`CLAUDE.md`**: tieni aggiornate le regole fisse, senza doppioni.
+3. Porta le modifiche sul ramo da cui parte una chat nuova (`main`) e inviale a GitHub. Se non si può, spiega all'utente cosa deve toccare.
+4. Rileggi i file da GitHub e conferma con una tabella: file | ramo | cosa è cambiato | salvato sì/no.
+5. Scrivi, in un blocco da copiare, il primo messaggio per la chat nuova.
+Se il salvataggio fa ripartire la pubblicazione, controlla che l'app funzioni ancora.
