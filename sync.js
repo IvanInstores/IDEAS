@@ -110,6 +110,13 @@ const Sync = {
   async init() {
     this.cfg = (await DB.getMeta('sync')) || { provider: 'dropbox', folder: null };
     this.tomb = (await DB.getMeta('tomb')) || { ideas: {}, cats: {}, files: [] };
+    // chiave Dropbox cambiata (nuova app): il collegamento vecchio non vale più, si riparte dalla scelta della cartella.
+    // I collegamenti fatti prima di questa versione non hanno appKey: sono della chiave vecchia.
+    if (this.cfg.auth && this.cfg.appKey !== CONFIG.dropboxAppKey) {
+      Object.assign(this.cfg, { auth: null, folder: null, lastSync: null, lastError: null, authExpired: false });
+      await this.saveAuth();
+      setTimeout(() => toast('Dropbox aggiornato: apri ⚙ e tocca «Collega Dropbox»'), 1500);
+    }
     const roParam = new URLSearchParams(location.search).get('sololettura');
     if (roParam !== null) {
       try { roParam === '1' ? localStorage.setItem('idee-sololettura', '1') : localStorage.removeItem('idee-sololettura'); } catch {}
@@ -135,6 +142,7 @@ const Sync = {
     try {
       this.cfg.provider = pending.provider;
       this.cfg.auth = await PROVIDERS[pending.provider].finish(code, pending);
+      this.cfg.appKey = CONFIG.dropboxAppKey;
       this.cfg.lastError = null;
       if (!pending.reconnect) this.cfg.folder = null;
       await this.saveAuth();
