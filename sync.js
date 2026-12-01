@@ -153,6 +153,8 @@ const Sync = {
   forget(files) { this.tomb.files.push(...files); this.saveTomb(); },
 
   path(rel) { return (this.cfg.folder.replace(/\/+$/, '') + '/' + rel).replace(/\/+/g, '/'); },
+  // allegato: sempre nella cartella Allegati di quella collegata (vale anche per percorsi salvati con un'altra cartella)
+  att(remotePath) { return this.path('Allegati/' + remotePath.split('/').pop()); },
 
   async run(mode) {
     if (!this.on || this.busy) return;
@@ -198,7 +200,7 @@ const Sync = {
         const blocks = [];
         for (const b of r.blocks) {
           const have = l?.blocks.find(x => x.id === b.id);
-          const blob = have?.blob || (b.remotePath && await p.download(auth, b.remotePath));
+          const blob = have?.blob || (b.remotePath && await p.download(auth, this.att(b.remotePath)));
           // allegato elencato ma non trovato: fermati senza salvare niente, salvo che l'utente abbia scelto «Ignora e continua»
           if (!blob) {
             if (b.remotePath && (this.cfg.ignoreMissing || []).includes(b.remotePath)) continue;
@@ -247,7 +249,7 @@ const Sync = {
 
       // 7. solo ora che l'elenco non li cita più: cancella i file remoti non più usati
       const files = [...new Set(this.tomb.files)];
-      for (const f of files) await p.remove(auth, f);
+      for (const f of files) await p.remove(auth, this.att(f));
       this.tomb.files = [];
 
       this.tomb.ideas = {}; this.tomb.cats = {}; await this.saveTomb();
