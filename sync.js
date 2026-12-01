@@ -269,7 +269,7 @@ const Sync = {
     if (this.asking || $('#dlg')?.open) { toast(this.cfg.lastError); return; }
     this.asking = true;
     const r = await ask({ title: 'Allegato non trovato', input: false, okText: 'Ignora e continua',
-      msg: `Nell'idea «${idea}» manca su ${this.p.label} il file «${(path || '').split('/').pop()}». La sincronizzazione è ferma: le idee restano salvate sul telefono. Se il file è perso davvero, tocca «Ignora e continua»: l'idea resta, senza quell'allegato. Altrimenti annulla e rimetti il file nella cartella Allegati.` });
+      msg: `Nell'idea «${idea}» manca su ${this.p.label} il file «${(path || '').split('/').pop()}». La sincronizzazione è ferma; le idee restano salvate sul telefono. Prima guarda nella cartella Allegati su ${this.p.label}: se il file c'è (o lo ritrovi altrove), rimettilo lì con lo stesso nome e tocca Annulla. Se tocchi «Ignora e continua», l'allegato viene TOLTO dall'idea: l'idea resta, ma senza quel file.` });
     this.asking = false;
     if (!r || !path) return;
     this.cfg.ignoreMissing = [...new Set([...(this.cfg.ignoreMissing || []), path])]; await this.saveAuth();
