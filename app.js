@@ -927,8 +927,8 @@ async function seed() {
   ];
   const cats = [];
   for (const [name, color, subs] of base) {
-    const id = uid(); cats.push({ id, name, color, parentId: null, createdAt: Date.now() });
-    for (const s of subs) cats.push({ id: uid(), name: s, color, parentId: id, createdAt: Date.now() });
+    const id = uid(); cats.push({ id, name, color, parentId: null, createdAt: Date.now(), seed: true });
+    for (const s of subs) cats.push({ id: uid(), name: s, color, parentId: id, createdAt: Date.now(), seed: true });
   }
   await DB.putMany('cats', cats);
   return cats;
