@@ -4,7 +4,7 @@ Ultimo aggiornamento: **02/12/2026** («salva tutto»). Regole fisse in `CLAUDE.
 
 ## Dove siamo
 App per smartphone (web app installabile) per raccogliere idee: testo, dettatura, audio, disegni, foto, video; categorie, stati, promemoria con notifiche, vista «Da fare», copia su Dropbox. In uso ogni giorno sul telefono dell'utente.
-**Versione online: `idee-v16`**, collegata alla app Dropbox ad accesso completo, cartella **`09 - IDEE`** (scelta definitiva dell'utente). Sincronizzazione resa più sicura, prove di recupero fatte, pulizia fatta, nomi tolti da `README.md`, `docs/` e dalle categorie di esempio. Nessun lavoro in corso.
+**Versione online: `idee-v18`**, collegata alla app Dropbox ad accesso completo, cartella **`09 - IDEE`** (scelta definitiva dell'utente). Sincronizzazione resa più sicura, prove di recupero fatte, pulizia fatta, nomi tolti da `README.md`, `docs/` e dalle categorie di esempio, backup verificato dal vivo, `README.md` aggiornato. **Lavoro concluso**: nessun lavoro in corso.
 
 ## Fatto e come è stato verificato
 | Cosa | Verifica |
@@ -16,14 +16,17 @@ App per smartphone (web app installabile) per raccogliere idee: testo, dettatura
 | **Versione 14** (`d0e071f`): ritorno alla chiave della vecchia app Dropbox (cartella `09 - IDEE`) | Prova N (ritorno a una cartella con solo una parte delle idee: nessun avviso, niente perso, niente doppioni) |
 | **Versione 15** (`07ef5fd`): **difetto trovato** — una versione nuova installata entro 10 minuti dall'ultima apertura si riempiva di file vecchi dalla memoria del browser (la 14 è arrivata con la chiave sbagliata). Correzione: all'installazione i file si scaricano sempre dalla rete | Difetto riprodotto e correzione provata con un server di prova che imita GitHub Pages; dal vivo: dopo la 15 il telefono si è collegato a `09 - IDEE` |
 | **Versione 16** (`253e904`): categorie di esempio neutre (Lavoro, Clienti, Marketing, Organizzazione, Personale) per le app installate da zero; le categorie dell'utente non cambiano | 14 prove col Dropbox finto OK; online: app nuova crea le categorie neutre, nessun errore. Utente: telefono ok, categorie di sempre |
+| **Versione 17** (`cf1b5ac`): «Ripristina backup» in un'app nuova toglie prima le categorie di esempio mai usate (prima si mescolavano a quelle del backup: doppioni) | Prova `test/backup-test.js`: fallisce con la 16, passa con la 17; anche sul sito vero |
+| **Versione 18** (`41873f7`): la sincronizzazione parte anche se `sync.js` arriva dopo l'app (rete lenta). Prima, in quel caso, non partiva affatto (niente sincronizzazione, niente pannello Dropbox). Difetto vecchio, trovato provando il sito vero | Server di prova con rete lenta: fallisce con la 17, passa con la 18; online: avvio corretto in un browser nuovo. Utente: telefono ok con la 18 |
+| **Backup verificato dal vivo** | Utente: backup del telefono ripristinato su PC in incognito (senza Dropbox), tutto ok. Prova automatica completa anche sul sito vero |
+| **`README.md` aggiornato** (`061a638`): sicurezza della sincronizzazione (sola lettura, allegato mancante, cambio cartella/chiave), backup, come lanciare il collaudo, regola del numero di versione in `sw.js` | — |
+| **Collaudo su `main`** (`a8e322e`, `061a638`): `test/sync-test.js` (14 prove) e `test/backup-test.js` | Tutte OK sul codice di `main` |
 | **`README.md` e `docs/` ripuliti** (`1f274e4`): tolti nomi di persone e azienda, nome utente negli indirizzi, descrizione degli account, categorie reali; `docs/` ora rimanda a `STATO.md` per le decisioni aggiornate | Ricerca dei nomi nei due file: nessuno rimasto. Online ok |
 | **Ritorno a `09 - IDEE`** | Controllo dei file da Dropbox: tutte le idee, categorie senza doppioni, allegati presenti, percorsi giusti. Utente: telefono ok |
 | Prove di recupero dal PC in sola lettura (con la 10 sulla copia di prova, con la 13 sulla cartella della nuova app) | Utente: idee, foto e audio ok; da Dropbox: nessun file cambiato |
 | **Pulizia** (con sì dell'utente per ogni voce): cartella `09 - IDEE prova`, cartella `Applicazioni/Idee` (nel cestino di Dropbox, recuperabili per un periodo), idee di prova cancellate dall'app, nuova app Dropbox cancellata dall'utente | Da Dropbox: in `09 - IDEE` restano le 3 idee vere, allegati di prova spariti. La cancellazione dell'app nella console non è verificabile da qui (fatta dall'utente) |
-| Backup dal telefono (⚙ → Scarica backup) | Fatto dall'utente il 01/12 e il 02/12. Dal codice: contiene anche gli allegati; «Ripristina backup» aggiunge solo le idee mancanti. **Ripristino non provato dal vivo** |
 | «Scollega» | Dal codice: revoca solo l'accesso di quel browser; non tocca Dropbox; le idee restano nel browser |
 | Server promemoria (Cloudflare), notifiche, ricorrenze, vista Da fare | Provate dall'utente il 25/11; non toccati |
-| Collaudo automatico `test/sync-test.js` | 14 prove col Dropbox finto, tutte OK; **solo sul ramo** `claude/gifted-euler-cx4r98` |
 
 ## Decisioni
 1. (02/12) **Cartella Dropbox: `09 - IDEE`**, app Dropbox ad accesso completo. Scelta consapevole dell'utente: **non riproporre** la cartella dedicata (`Applicazioni`), nemmeno per sicurezza. (Sostituisce la decisione del 01/12.)
@@ -36,12 +39,10 @@ App per smartphone (web app installabile) per raccogliere idee: testo, dettatura
 ## Cose aperte, in ordine
 1. **Archivio GitHub (punto 3)** — sospeso, decide l'utente quando vuole.
 2. **Nomi che restano** (decisioni legate al punto 1, sospeso): indirizzi in `config.js` e `server/worker.js` (nome utente GitHub e nome aziendale nel sottodominio Cloudflare), nome dell'archivio, e **lo storico di GitHub** (le versioni vecchie dei file contengono ancora nomi; si toglie solo riscrivendo lo storico o rendendo privato l'archivio, con sì).
-3. Da valutare (con sì): portare su `main` lo script di collaudo `test/sync-test.js`.
-4. Da valutare: provare dal vivo «Ripristina backup» (per esempio su un PC in un profilo di Chrome separato, senza collegare Dropbox).
-5. Dettaglio estetico lasciato apposta: in sola lettura la finestra di collegamento scrive comunque «Sincronizzazione completata ✓».
+3. Dettaglio estetico lasciato apposta: in sola lettura la finestra di collegamento scrive comunque «Sincronizzazione completata ✓».
 
 ## Prossimo passo
-Nessun lavoro in corso: uso normale dell'app. Alla prossima richiesta dell'utente, partire dalle cose aperte.
+Lavoro concluso: uso normale dell'app. Alla prossima richiesta dell'utente, partire dalle cose aperte. Prima di ogni pubblicazione che tocca sincronizzazione o backup: lanciare il collaudo (`README.md` → Collaudo) e aumentare il numero di versione in `sw.js`.
 
 ## Cosa deve fare l'utente
 1. Usare l'app normalmente e segnalare qualsiasi avviso strano (non toccare «Ignora e continua» senza aver guardato nella cartella `Allegati`).
