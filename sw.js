@@ -1,6 +1,6 @@
 importScripts('config.js', 'reminder-core.js');
 // Offline cache: app shell cache-first, Google Fonts at runtime.
-const V = 'idee-v19';
+const V = 'idee-v20';
 const SHELL = ['./', 'index.html', 'styles.css', 'app.js', 'sync.js', 'push.js', 'config.js', 'reminder-core.js', 'vendor/lucide.min.js', 'manifest.webmanifest',
   'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png'];
 // cache: 'reload' = scarica sempre dalla rete, mai dalla memoria del browser (altrimenti una versione nuova può riempirsi di file vecchi)

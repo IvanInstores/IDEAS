@@ -178,6 +178,7 @@ function renderChips() {
     ? `<i data-lucide="bell-ring"></i><span><b>Da riprendere</b> — stai vedendo solo queste</span><span class="bn-act">Mostra tutte</span>`
     : `<i data-lucide="bell-ring"></i><span><b>${due} ${due === 1 ? 'idea da riprendere' : 'idee da riprendere'}</b></span><span class="bn-act">Vedi</span>`;
   try { navigator.setAppBadge?.(due || undefined).catch(() => {}); if (!due) navigator.clearAppBadge?.().catch(() => {}); } catch {}
+  renderBackupBanner();
 }
 function rootOf(id) { let c = catById(id), g = 0; while (c?.parentId && g++ < 20) c = catById(c.parentId); return c?.id; }
 
@@ -633,10 +634,43 @@ async function exportBackup() {
   const json = JSON.stringify({ app: 'idee', version: 1, exportedAt: new Date().toISOString(), cats: S.cats, ideas });
   const file = new File([json], `idee-backup-${new Date().toISOString().slice(0, 10)}.json`, { type: 'application/json' });
   if (navigator.canShare?.({ files: [file] })) {
-    try { await navigator.share({ files: [file], title: 'Backup Idee' }); return; } catch (e) { if (e.name === 'AbortError') return; }
+    try { await navigator.share({ files: [file], title: 'Backup Idee' }); await markBackup(); return; } catch (e) { if (e.name === 'AbortError') return; }
   }
   const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = file.name; a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  await markBackup();
+}
+/* promemoria backup: dati solo su questo telefono (non sincronizzati). Parte a contare dal primo avvio, poi dall'ultimo backup */
+const BACKUP_DAYS = 30, SNOOZE_DAYS = 7, DAY = 86400000;
+async function markBackup() {
+  S.backup = { since: S.backup?.since || Date.now(), last: Date.now() };
+  try { await DB.setMeta('backup', S.backup); } catch {}
+  renderBackupInfo(); renderBackupBanner();
+}
+async function loadBackupMeta() {
+  S.backup = (await DB.getMeta('backup')) || null;
+  if (!S.backup) { S.backup = { since: Date.now() }; try { await DB.setMeta('backup', S.backup); } catch {} }
+}
+function backupDue() {
+  const b = S.backup; if (!b || !S.ideas.length) return false;
+  const now = Date.now();
+  return now - (b.last || b.since) > BACKUP_DAYS * DAY && now > (b.snooze || 0);
+}
+function renderBackupBanner() {
+  const el = $('#backupBanner'); if (!el) return;
+  el.hidden = !backupDue();
+  if (el.hidden) return;
+  const b = S.backup;
+  const giorni = Math.floor((Date.now() - (b.last || b.since)) / DAY);
+  el.innerHTML = `<i data-lucide="download"></i><span><b>${b.last ? `Ultimo backup ${giorni} giorni fa` : 'Nessun backup fatto'}</b> — scarica una copia</span><span class="bn-act">Backup</span><span class="bn-x" role="button" aria-label="Ricordamelo tra una settimana">✕</span>`;
+  icons();
+}
+function renderBackupInfo() {
+  const el = $('#backupInfo'); if (!el) return;
+  const b = S.backup;
+  el.textContent = b?.last
+    ? `Ultimo backup: ${new Date(b.last).toLocaleDateString('it-IT')} (${Math.floor((Date.now() - b.last) / DAY)} giorni fa)`
+    : 'Nessun backup fatto su questo telefono.';
 }
 async function importBackup(file) {
   try {
@@ -827,7 +861,11 @@ function bind() {
   $('#todoClose').onclick = () => closeSheet('todo');
   $('#todoChips').onclick = e => { const b = e.target.closest('.chip'); if (!b) return; todoCat = b.dataset.t || null; renderTodo(); };
   $('#todoBody').onclick = e => { const b = e.target.closest('.idea'); if (b) openDetail(b.dataset.id); };
-  $('#btnSettings').onclick = () => { renderStorage(); window.Push?.render(); openSheet('settings'); };
+  $('#btnSettings').onclick = () => { renderStorage(); renderBackupInfo(); window.Push?.render(); openSheet('settings'); };
+  $('#backupBanner').onclick = async e => {
+    if (e.target.closest('.bn-x')) { S.backup.snooze = Date.now() + SNOOZE_DAYS * DAY; try { await DB.setMeta('backup', S.backup); } catch {} renderBackupBanner(); return; }
+    $('#btnSettings').click();
+  };
 
   // composer
   $('#cmpClose').onclick = closeComposer;
@@ -948,6 +986,7 @@ async function seed() {
   S.cats = await DB.all('cats');
   S.ideas = (await DB.all('ideas')).map(normalizeIdea);
   if (!S.cats.length && !S.ideas.length && !localStorage.getItem('idee-seeded')) { S.cats = await seed(); try { localStorage.setItem('idee-seeded', '1'); } catch {} }
+  await loadBackupMeta();
   bind();
   renderList();
   Reminders.start();
