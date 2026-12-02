@@ -44,6 +44,7 @@ Sicurezza della sincronizzazione:
 - I file su Dropbox si cancellano solo dopo aver aggiornato l'elenco: un'interruzione non lascia allegati «mancanti».
 - Se cambia la chiave dell'app Dropbox in `config.js`, l'app chiude il collegamento vecchio e chiede di ricollegarsi da zero.
 - Un'app nuova collegata a un Dropbox con dati non vi porta le sue categorie di esempio.
+- **Ultime sincronizzazioni**: nel pannello Dropbox (⚙) l'elenco degli ultimi 10 giri (data, automatica o a mano, ✓ con idee ricevute e allegati caricati, ✗ con il motivo breve). Resta solo sul telefono (ultime 20 voci), senza titoli o testi; non va su Dropbox né nel backup. Collaudo: `test/sync-log-test.js`.
 
 Configurazione una tantum del proprietario dell'app (vale per tutti gli utenti): creare l'app su https://www.dropbox.com/developers/apps
 1. *Create app* → **Scoped access** → **Full Dropbox** → nome a scelta
@@ -81,6 +82,7 @@ python3 -m http.server 8765        # dalla cartella del progetto
 node test/sync-test.js             # 14 prove di sincronizzazione (ONLY=<lettera> per una sola)
 node test/backup-test.js           # scarica e ripristina backup
 node test/promemoria-backup-test.js # avviso dei 30 giorni
+node test/sync-log-test.js         # elenco delle ultime sincronizzazioni
 ```
 Richiedono Node.js e Playwright con Chromium.
 
