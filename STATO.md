@@ -4,7 +4,7 @@ Ultimo aggiornamento: **02/12/2026** («salva tutto»). Regole fisse in `CLAUDE.
 
 ## Dove siamo
 App per smartphone (web app installabile) per raccogliere idee: testo, dettatura, audio, disegni, foto, video; categorie, stati, promemoria con notifiche, vista «Da fare», copia su Dropbox. In uso ogni giorno sul telefono dell'utente.
-**Versione online: `idee-v19`**, collegata alla app Dropbox ad accesso completo, cartella **`09 - IDEE`** (scelta definitiva dell'utente). Sincronizzazione resa più sicura, prove di recupero fatte, pulizia fatta, nomi tolti da `README.md`, `docs/` e dalle categorie di esempio, backup verificato dal vivo, `README.md` aggiornato. **Lavoro concluso**: nessun lavoro in corso.
+**Versione online: `idee-v20`**, collegata alla app Dropbox ad accesso completo, cartella **`09 - IDEE`** (scelta definitiva dell'utente). Sincronizzazione resa più sicura, prove di recupero fatte, pulizia fatta, nomi tolti da `README.md`, `docs/` e dalle categorie di esempio, backup verificato dal vivo, `README.md` aggiornato, promemoria del backup (v20). **Lavoro concluso**: nessun lavoro in corso.
 
 ## Fatto e come è stato verificato
 | Cosa | Verifica |
@@ -19,6 +19,7 @@ App per smartphone (web app installabile) per raccogliere idee: testo, dettatura
 | **Versione 17** (`cf1b5ac`): «Ripristina backup» in un'app nuova toglie prima le categorie di esempio mai usate (prima si mescolavano a quelle del backup: doppioni) | Prova `test/backup-test.js`: fallisce con la 16, passa con la 17; anche sul sito vero |
 | **Versione 18** (`41873f7`): la sincronizzazione parte anche se `sync.js` arriva dopo l'app (rete lenta). Prima, in quel caso, non partiva affatto (niente sincronizzazione, niente pannello Dropbox). Difetto vecchio, trovato provando il sito vero | Server di prova con rete lenta: fallisce con la 17, passa con la 18; online: avvio corretto in un browser nuovo. Utente: telefono ok con la 18 |
 | **Versione 19** (`43af8c0`): in sola lettura la finestra di collegamento scrive «Sola lettura: le idee vengono lette da…» e «Idee ricevute ✓ · sola lettura: niente scritto su Dropbox» (prima diceva «Sincronizzazione completata ✓») | Prova H controlla anche i testi; tutte le prove OK; online ok |
+| **Versione 20** (`df30d50`): **promemoria del backup** — avviso in home dopo 30 giorni senza backup (✕ = rinvio di 7 giorni, tocco = apre le impostazioni), data dell'ultimo backup sotto «Esporta backup»; il conteggio parte dal primo avvio; nessun avviso senza idee; data salvata solo sul telefono (non sincronizzata, non nei backup). Limite: su Android il backup passa da «Condividi», se si annulla dopo il menu l'app lo conta comunque fatto | Nuova prova `test/promemoria-backup-test.js` (11 controlli) OK in locale e sul sito vero; `sync-test.js` e `backup-test.js` OK; online: pagine e file 200, `sw.js` = v20 |
 | **Backup verificato dal vivo** | Utente: backup del telefono ripristinato su PC in incognito (senza Dropbox), tutto ok. Prova automatica completa anche sul sito vero |
 | **`README.md` aggiornato** (`061a638`): sicurezza della sincronizzazione (sola lettura, allegato mancante, cambio cartella/chiave), backup, come lanciare il collaudo, regola del numero di versione in `sw.js` | — |
 | **Collaudo su `main`** (`a8e322e`, `061a638`): `test/sync-test.js` (14 prove) e `test/backup-test.js` | Tutte OK sul codice di `main` |
@@ -35,14 +36,15 @@ App per smartphone (web app installabile) per raccogliere idee: testo, dettatura
 3. (01/12) All'utente si chiede solo la «App key» di Dropbox.
 4. (02/12) Su `main` con «salva tutto» vanno solo `STATO.md` e `CLAUDE.md`; il codice solo con sì esplicito ogni volta, in commit separati.
 5. (02/12) Prove su copie della cartella Dropbox solo in sola lettura.
-6. (02/12) Si continua nella stessa chat finché c'è contesto; messaggio per la chat nuova solo se richiesto.
+6. (02/12) Promemoria del backup a 30 giorni, rinvio 7 giorni (scelta mia, approvata con la pubblicazione).
+7. (02/12) Si continua nella stessa chat finché c'è contesto; messaggio per la chat nuova solo se richiesto.
 
 ## Cose aperte, in ordine
 Nessuna. (Archivio GitHub deciso il 02/12: resta pubblico.)
 
 ## Prossimo passo
-Lavoro concluso: uso normale dell'app. Alla prossima richiesta dell'utente, partire dalle cose aperte. Prima di ogni pubblicazione che tocca sincronizzazione o backup: lanciare il collaudo (`README.md` → Collaudo) e aumentare il numero di versione in `sw.js`.
+Lavoro concluso: uso normale dell'app. Alla prossima richiesta dell'utente, partire dalle cose aperte. Idee proposte, non decise: collaudo automatico su GitHub, controllo automatico «il sito risponde», ultime sincronizzazioni nel pannello Dropbox, esporta in CSV, condividi idea ai soci. Prima di ogni pubblicazione che tocca sincronizzazione o backup: lanciare il collaudo (inclusa `test/promemoria-backup-test.js`) (`README.md` → Collaudo) e aumentare il numero di versione in `sw.js`.
 
 ## Cosa deve fare l'utente
 1. Usare l'app normalmente e segnalare qualsiasi avviso strano (non toccare «Ignora e continua» senza aver guardato nella cartella `Allegati`).
-2. Fare ogni tanto ⚙ → Scarica backup.
+2. Dopo l'aggiornamento alla v20: riaprire l'app due volte e fare subito ⚙ → Scarica backup (poi l'app ricorda ogni 30 giorni).
