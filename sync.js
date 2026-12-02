@@ -410,7 +410,7 @@ const Wizard = {
     if (step === 'done') {
       body.innerHTML = `<div class="wiz-ok"><i data-lucide="cloud-upload"></i></div>
         <h2>Collegato!</h2>
-        <p class="lead">Le idee si salvano in <b>${esc(Sync.cfg.folder)}</b>.</p>
+        <p class="lead">${Sync.ro ? 'Sola lettura: le idee vengono lette da' : 'Le idee si salvano in'} <b>${esc(Sync.cfg.folder)}</b>.</p>
         <p class="hint" id="wizProgress">Prima sincronizzazione in corso…</p>
         <ul class="wiz-list plain">
           <li><b>Elenco idee.md</b>: l’elenco leggibile anche dal PC</li>
@@ -432,7 +432,7 @@ const Wizard = {
     this.show('done');
     await Sync.run('wizard');
     const el = $('#wizProgress');
-    if (el) el.textContent = Sync.cfg.lastError || 'Sincronizzazione completata ✓';
+    if (el) el.textContent = Sync.cfg.lastError || (Sync.ro ? 'Idee ricevute ✓ · sola lettura: niente scritto su Dropbox' : 'Sincronizzazione completata ✓');
   },
   bind() {
     $('#wizClose').onclick = () => this.close();
