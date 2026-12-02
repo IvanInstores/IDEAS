@@ -31,15 +31,14 @@ App per smartphone (web app installabile) per raccogliere idee: testo, dettatura
 
 ## Decisioni
 1. (02/12) **Cartella Dropbox: `09 - IDEE`**, app Dropbox ad accesso completo. Scelta consapevole dell'utente: **non riproporre** la cartella dedicata (`Applicazioni`), nemmeno per sicurezza. (Sostituisce la decisione del 01/12.)
-2. (02/12) **Archivio GitHub pubblico/privato e pubblicazione su Cloudflare (punto 3): sospesi**, li riapre l'utente. Non toccarli e non proporli.
+2. (02/12) **Archivio GitHub: resta pubblico**, app su GitHub Pages (strada A, scelta dell'utente dopo il confronto con «privato + GitHub a pagamento» e «privato + Cloudflare Pages»). Nomi nel nome utente, negli indirizzi e nello storico: accettati. Non riproporre.
 3. (01/12) All'utente si chiede solo la «App key» di Dropbox.
 4. (02/12) Su `main` con «salva tutto» vanno solo `STATO.md` e `CLAUDE.md`; il codice solo con sì esplicito ogni volta, in commit separati.
 5. (02/12) Prove su copie della cartella Dropbox solo in sola lettura.
 6. (02/12) Si continua nella stessa chat finché c'è contesto; messaggio per la chat nuova solo se richiesto.
 
 ## Cose aperte, in ordine
-1. **Archivio GitHub (punto 3)** — sospeso, decide l'utente quando vuole.
-2. **Nomi che restano** (decisioni legate al punto 1, sospeso): indirizzi in `config.js` e `server/worker.js` (nome utente GitHub e nome aziendale nel sottodominio Cloudflare), nome dell'archivio, e **lo storico di GitHub** (le versioni vecchie dei file contengono ancora nomi; si toglie solo riscrivendo lo storico o rendendo privato l'archivio, con sì).
+Nessuna. (Archivio GitHub deciso il 02/12: resta pubblico.)
 
 ## Prossimo passo
 Lavoro concluso: uso normale dell'app. Alla prossima richiesta dell'utente, partire dalle cose aperte. Prima di ogni pubblicazione che tocca sincronizzazione o backup: lanciare il collaudo (`README.md` → Collaudo) e aumentare il numero di versione in `sw.js`.
