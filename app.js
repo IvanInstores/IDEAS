@@ -919,8 +919,8 @@ function topLayerCloser() {
 /* ---------------- boot ---------------- */
 async function seed() {
   const base = [
-    ['Store', '#4C7BD9', ['Allestimento', 'Cuneo – nuova apertura']],
-    ['Vendite', '#5E9A84', ['Venditori', 'Clienti']],
+    ['Lavoro', '#4C7BD9', ['Progetti', 'Da approfondire']],
+    ['Clienti', '#5E9A84', ['Richieste', 'Proposte']],
     ['Marketing', '#EE5D6C', []],
     ['Organizzazione', '#E9A21B', ['Automazioni']],
     ['Personale', '#8C63D6', []],
