@@ -642,6 +642,14 @@ async function importBackup(file) {
   try {
     const data = JSON.parse(await file.text());
     if (data.app !== 'idee') throw new Error('formato');
+    // app nuova: togli le categorie di esempio mai usate né modificate, così non si mescolano a quelle del backup
+    if (data.cats?.length) {
+      const unused = c => c.seed && !c.updatedAt && !S.ideas.some(i => i.catId === c.id);
+      const drop = new Set(S.cats.filter(c => unused(c) && S.cats.filter(k => k.parentId === c.id).every(unused)).map(c => c.id));
+      for (const c of S.cats) if (unused(c) && drop.has(c.parentId)) drop.add(c.id);
+      for (const id of drop) await DB.del('cats', id);
+      S.cats = S.cats.filter(c => !drop.has(c.id));
+    }
     const known = new Set(S.ideas.map(i => i.id)), knownC = new Set(S.cats.map(c => c.id));
     const cats = data.cats.filter(c => !knownC.has(c.id));
     const ideas = [];
