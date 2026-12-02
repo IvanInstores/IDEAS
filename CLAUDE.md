@@ -20,10 +20,10 @@
 
 ## Decisioni dell'utente da non rimettere in discussione
 - **Cartella Dropbox: `09 - IDEE`**, con l'app Dropbox ad accesso completo. Scelta consapevole dell'utente (02/12/2026): **non riproporre** la cartella dedicata («Cartella dell'app», `Applicazioni`), nemmeno per motivi di sicurezza.
-- **Archivio GitHub pubblico o privato** (punto 3 del piano): lo decide l'utente più avanti; non toccarlo e non proporlo finché non lo riapre lui.
+- **Archivio GitHub: resta pubblico** e l'app resta su GitHub Pages (scelta dell'utente, 02/12/2026). Nomi rimasti nel nome utente, negli indirizzi e nello storico: accettati. Non riproporre archivio privato, Cloudflare Pages o riscrittura dello storico, salvo richiesta dell'utente.
 
 ## Archivio PUBBLICO: cosa non deve mai finire nei file
-Niente nomi di persone o aziende, contenuto delle idee, descrizioni di account, chiavi, token o password. Vale per **tutti i file** (`README.md` e `docs/` ripuliti il 02/12). Restano nomi solo negli indirizzi tecnici (`config.js`, `server/worker.js`) e nello storico di GitHub: vedi `STATO.md`.
+Niente nomi di persone o aziende, contenuto delle idee, descrizioni di account, chiavi, token o password. Vale per **tutti i file** (`README.md` e `docs/` ripuliti il 02/12). Restano nomi solo negli indirizzi tecnici (`config.js`, `server/worker.js`) e nello storico di GitHub: accettato dall'utente.
 
 ## Cosa chiedere e cosa no
 - Si può chiedere all'utente **solo la «App key» di Dropbox**. Mai «App secret», token o password: le credenziali vanno solo nei moduli sicuri dell'ambiente di lavoro.
