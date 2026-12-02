@@ -86,6 +86,8 @@ Richiedono Node.js e Playwright con Chromium.
 
 **Collaudo automatico**: `.github/workflows/collaudo.yml` lancia queste prove su GitHub a ogni invio (su `main` e sui rami) e si può lanciare a mano da Actions. Segnala l'errore dopo l'invio, non blocca la pubblicazione.
 
+**Controllo «il sito risponde»**: `.github/workflows/sito.yml` + `test/sito-risponde.sh` (solo lettura). Dopo ogni invio su `main` aspetta che online ci sia la versione di `sw.js` del repository e controlla pagina e file dell'app (200) e il server promemoria; lo rifà ogni giorno. Si può lanciare a mano: `bash test/sito-risponde.sh`.
+
 ## Aggiornamenti sul telefono
 Ogni pubblicazione che cambia i file dell'app deve aumentare il numero di versione in `sw.js` (`const V = 'idee-vNN'`): così il telefono scarica la versione nuova (sempre dalla rete, mai dalla memoria del browser). Il telefono la usa alla riapertura successiva dell'app.
 
