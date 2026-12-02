@@ -14,7 +14,7 @@
 - Cosa può andare su `main`:
   - **file di memoria** (`STATO.md`, `CLAUDE.md`): sì, con il comando «salva tutto»;
   - **codice dell'app e ogni altro file**: solo con un **sì esplicito dell'utente ogni volta**. Prima del sì: elenco delle modifiche in italiano semplice + come si torna indietro in un minuto.
-- L'app è in uso ogni giorno: modifiche minime, collaudate prima sul ramo con il **Dropbox finto** (`test/sync-test.js`). Codice e file di memoria sempre in **commit separati**, così «torna indietro» annulla solo il codice.
+- L'app è in uso ogni giorno: modifiche minime, collaudate prima sul ramo con il **Dropbox finto** (`test/sync-test.js`, `test/backup-test.js`); ogni pubblicazione del codice aumenta il numero di versione in `sw.js`. Codice e file di memoria sempre in **commit separati**, così «torna indietro» annulla solo il codice.
 - Mai collegare l'app in modalità normale a una **copia** della cartella Dropbox: prove su copie solo in **sola lettura** (`?sololettura=1`).
 - Finché l'app è pubblicata da `main`, ogni invio a `main` ripubblica il sito: dopo l'invio controlla che l'app risponda ancora (pagina e file principali).
 
