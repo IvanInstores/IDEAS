@@ -38,8 +38,9 @@ App per smartphone (web app installabile) per raccogliere idee: testo, dettatura
 4. (02/12) Su `main` con «salva tutto» vanno solo `STATO.md` e `CLAUDE.md`; il codice solo con sì esplicito ogni volta, in commit separati.
 5. (02/12) Prove su copie della cartella Dropbox solo in sola lettura.
 6. (02/12) Promemoria del backup a 30 giorni, rinvio 7 giorni (scelta mia, approvata con la pubblicazione).
-7. (02/12) Collaudo automatico su GitHub attivo (avvisa, non blocca; protezioni del ramo `main` non proposte).
-8. (02/12) Si continua nella stessa chat finché c'è contesto; messaggio per la chat nuova solo se richiesto.
+7. (02/12) **Jam session tra le chat (chiusa)**: regole di coordinamento in `CLAUDE.md` → «Coordinamento con le altre chat». Priorità a Hub, MENTAT, BankIA; `09 - IDEE` solo mia in scrittura (MENTAT legge); cancellazione delle attività inutili solo da Ivan.
+8. (02/12) Collaudo automatico su GitHub attivo (avvisa, non blocca; protezioni del ramo `main` non proposte).
+9. (02/12) Si continua nella stessa chat finché c'è contesto; messaggio per la chat nuova solo se richiesto.
 
 ## Cose aperte, in ordine
 Nessuna. (Archivio GitHub deciso il 02/12: resta pubblico.)

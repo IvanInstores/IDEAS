@@ -22,6 +22,17 @@
 - **Cartella Dropbox: `09 - IDEE`**, con l'app Dropbox ad accesso completo. Scelta consapevole dell'utente (02/12/2026): **non riproporre** la cartella dedicata («Cartella dell'app», `Applicazioni`), nemmeno per motivi di sicurezza.
 - **Archivio GitHub: resta pubblico** e l'app resta su GitHub Pages (scelta dell'utente, 02/12/2026). Nomi rimasti nel nome utente, negli indirizzi e nello storico: accettati. Non riproporre archivio privato, Cloudflare Pages o riscrittura dello storico, salvo richiesta dell'utente.
 
+## Coordinamento con le altre chat di Ivan (Hub, MENTAT, BankIA, PillolAPP) — decisioni di Ivan, 02/12/2026
+- Ognuna fa il proprio lavoro, anche se è un doppione.
+- Nessuna mia attività deve compromettere quella di un'altra chat (mai toccare posta, file o attività altrui).
+- Meglio attività che girano a PC spento, quando si può.
+- Le attività inutili le elimina **solo Ivan**, dopo aver sentito tutte le chat. Io non ne elimino né ne spengo senza il suo sì.
+- **Priorità**: Hub, MENTAT e BankIA vengono prima di IDEAS e PillolAPP. Se le idee contrastano e non c'è accordo, decidono quelle tre.
+- Cartella Dropbox `09 - IDEE`: l'Hub non la usa; MENTAT può solo leggerla (non scrive né sposta niente). Io resto l'unica a scriverci.
+- Cloudflare: nessun'altra chat usa il mio server o il mio token. Non so se un account Cloudflare di un'altra chat coincida con il mio: non dare per scontato niente e non toccare account o servizi che non ho creato io.
+- Le mie offerte (collaudo automatico, notifiche) sono annotate nel registro comune: restano solo idee, nessuna decisione.
+- Il **registro comune** sta nella cartella della guida (Claude Code). Non scrivo lì senza che Ivan lo chieda.
+
 ## Archivio PUBBLICO: cosa non deve mai finire nei file
 Niente nomi di persone o aziende, contenuto delle idee, descrizioni di account, chiavi, token o password. Vale per **tutti i file** (`README.md` e `docs/` ripuliti il 02/12). Restano nomi solo negli indirizzi tecnici (`config.js`, `server/worker.js`) e nello storico di GitHub: accettato dall'utente.
 
