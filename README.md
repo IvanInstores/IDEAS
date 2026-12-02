@@ -84,6 +84,8 @@ node test/promemoria-backup-test.js # avviso dei 30 giorni
 ```
 Richiedono Node.js e Playwright con Chromium.
 
+**Collaudo automatico**: `.github/workflows/collaudo.yml` lancia queste prove su GitHub a ogni invio (su `main` e sui rami) e si può lanciare a mano da Actions. Segnala l'errore dopo l'invio, non blocca la pubblicazione.
+
 ## Aggiornamenti sul telefono
 Ogni pubblicazione che cambia i file dell'app deve aumentare il numero di versione in `sw.js` (`const V = 'idee-vNN'`): così il telefono scarica la versione nuova (sempre dalla rete, mai dalla memoria del browser). Il telefono la usa alla riapertura successiva dell'app.
 
