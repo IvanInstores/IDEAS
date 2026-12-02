@@ -672,6 +672,38 @@ function renderBackupInfo() {
     ? `Ultimo backup: ${new Date(b.last).toLocaleDateString('it-IT')} (${Math.floor((Date.now() - b.last) / DAY)} giorni fa)`
     : 'Nessun backup fatto su questo telefono.';
 }
+/* ---------------- ESPORTA IN CSV (per Excel in italiano: separatore «;», UTF-8 con BOM) ---------------- */
+const csvCell = v => {
+  let t = String(v ?? '').replace(/\r\n?/g, '\n');
+  if (/^[=+\-@\t]/.test(t)) t = "'" + t;   // Excel non deve eseguire un testo come formula
+  return /[;"\n]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t;
+};
+const csvDate = ts => {
+  if (!ts) return '';
+  const d = new Date(ts), p = n => String(n).padStart(2, '0');
+  return `${p(d.getDate())}/${p(d.getMonth() + 1)}/${d.getFullYear()} ${p(d.getHours())}:${p(d.getMinutes())}`;
+};
+function ideasCsv() {
+  const tipi = { image: 'foto', video: 'video', audio: 'audio', drawing: 'disegno' };
+  const rows = [['Creata il', 'Modificata il', 'Titolo', 'Testo', 'Categoria', 'Stato', 'Promemoria', 'Ripetizione', 'Allegati']];
+  for (const i of [...S.ideas].sort((x, y) => y.createdAt - x.createdAt)) {
+    const cnt = {}; for (const b of i.blocks) cnt[tipi[b.type] || 'file'] = (cnt[tipi[b.type] || 'file'] || 0) + 1;
+    const rem = RC.active(i);
+    rows.push([csvDate(i.createdAt), csvDate(i.updatedAt), i.title || firstLine(i.text) || mediaTitle(i), i.text || '',
+      i.catId ? catPath(i.catId) : '', statusOf(i.status).label, rem ? csvDate(i.remindAt) : '',
+      rem && i.remindRepeat ? RC.repeatLabel(i.remindRepeat) : '', Object.entries(cnt).map(([k, n]) => `${n} ${k}`).join(', ')]);
+  }
+  return '\uFEFF' + rows.map(r => r.map(csvCell).join(';')).join('\r\n') + '\r\n';
+}
+async function exportCsv() {
+  if (!S.ideas.length) { toast('Nessuna idea da esportare'); return; }
+  const file = new File([ideasCsv()], `idee-elenco-${new Date().toISOString().slice(0, 10)}.csv`, { type: 'text/csv;charset=utf-8' });
+  if (navigator.canShare?.({ files: [file] })) {
+    try { await navigator.share({ files: [file], title: 'Elenco idee' }); return; } catch (e) { if (e.name === 'AbortError') return; }
+  }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = file.name; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
 async function importBackup(file) {
   try {
     const data = JSON.parse(await file.text());
@@ -924,6 +956,7 @@ function bind() {
   // settings
   $('#setClose').onclick = () => closeSheet('settings');
   $('#btnExport').onclick = exportBackup;
+  $('#btnCsv').onclick = exportCsv;
   $('#btnImport').onclick = () => $('#inImport').click();
   $('#inImport').onchange = e => { const f = e.target.files[0]; if (f) importBackup(f); e.target.value = ''; };
 
