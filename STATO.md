@@ -46,7 +46,7 @@ App per smartphone (web app installabile) per raccogliere idee: testo, dettatura
 Nessuna. (Archivio GitHub deciso il 02/12: resta pubblico.)
 
 ## Prossimo passo
-Lavoro concluso: uso normale dell'app. Alla prossima richiesta dell'utente, partire dalle cose aperte. Idee proposte, non decise: controllo automatico «il sito risponde», ultime sincronizzazioni nel pannello Dropbox, esporta in CSV, condividi idea ai soci. Prima di ogni pubblicazione che tocca sincronizzazione o backup: lanciare il collaudo (inclusa `test/promemoria-backup-test.js`) (`README.md` → Collaudo) e aumentare il numero di versione in `sw.js`.
+Lavoro concluso: uso normale dell'app. Alla prossima richiesta dell'utente, partire dalle cose aperte. Idee proposte, non decise: controllo automatico «il sito risponde», ultime sincronizzazioni nel pannello Dropbox, esporta in CSV, condividi idea ai soci. Se un'idea contrasta con Hub, MENTAT o BankIA: decidono loro (vedi `CLAUDE.md`). Prima di ogni pubblicazione che tocca sincronizzazione o backup: lanciare il collaudo (inclusa `test/promemoria-backup-test.js`) (`README.md` → Collaudo) e aumentare il numero di versione in `sw.js`.
 
 ## Cosa deve fare l'utente
 1. Usare l'app normalmente e segnalare qualsiasi avviso strano (non toccare «Ignora e continua» senza aver guardato nella cartella `Allegati`).
