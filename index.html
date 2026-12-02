@@ -42,6 +42,7 @@
 <nav class="chips sub" id="subchips" aria-label="Sottocategorie" hidden></nav>
 <nav class="chips status" id="statuschips" aria-label="Filtra per stato"></nav>
 <button class="due-banner" id="dueBanner" hidden></button>
+<button class="due-banner backup-banner" id="backupBanner" hidden></button>
 
 <main id="list" class="list" aria-live="polite"></main>
 
@@ -161,6 +162,7 @@
     <div class="panel">
       <h3><i data-lucide="download"></i>Esporta backup</h3>
       <p class="hint">Un unico file con idee, categorie e allegati.</p>
+      <p id="backupInfo"></p>
       <button class="btn" id="btnExport"><i data-lucide="download"></i>Scarica backup</button>
     </div>
     <div class="panel">
