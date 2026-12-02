@@ -182,6 +182,50 @@ async function scenario(name, { files, ro = false, prep, check, lastSync = null,
       && vecchia.length === 0 && dopoRiavvio.on && dopoRiavvio.folder === '/Idee';
     return { ok, info: { dopoAvvio, scrittePrima, dopo, dopoRiavvio, ideeNuova: j?.ideas.length, fotoNuova: !!files.get('/Idee/Allegati/foto.jpg'), toccataVecchia: vecchia } };
   } }));
+  // N. ritorno alla cartella vecchia (cambio di chiave): il telefono ha TUTTE le idee e gli allegati, con percorsi della cartella nuova
+  //    (comprese idee nate lì), e si ricollega alla cartella vecchia che ne contiene solo una parte. Nessun avviso, niente perso, niente doppioni,
+  //    cartella nuova mai toccata.
+  results.push(await scenario('N ritorno alla cartella vecchia', { files: remoteFixture(), prep: async page => {
+    await page.evaluate(async () => {
+      const now = Date.now(), N = '/Idee/Allegati/';
+      for (const c of await DB.all('cats')) await DB.del('cats', c.id);
+      await DB.putMany('cats', [{ id: 'c1', name: 'Cat A', color: '#4C7BD9', parentId: null, createdAt: now - 9e6 },
+                                { id: 'c2', name: 'Cat B', color: '#5E9A84', parentId: 'c1', createdAt: now - 9e6 }]);
+      const mk = (id, title, catId, t, blocks) => normalizeIdea({ id, title, text: '', catId, createdAt: t, updatedAt: t, blocks });
+      const blob = (s, type) => new Blob([s], { type });
+      await DB.putMany('ideas', [
+        mk('i1', 'Idea testo', 'c1', now - 8e6, []),
+        mk('i2', 'Idea foto', 'c2', now - 7e6, [{ id: 'b1', type: 'photo', mime: 'image/jpeg', remotePath: N + 'foto.jpg', blob: blob('FAKEJPEGDATA', 'image/jpeg') }]),
+        mk('i3', 'Idea audio', 'c1', now - 6e6, [{ id: 'b2', type: 'audio', mime: 'audio/mpeg', remotePath: N + 'audio.mp3', blob: blob('FAKEAUDIO', 'audio/mpeg') }]),
+        mk('n1', 'Nata nella nuova', null, now - 1e6, [{ id: 'b9', type: 'image', mime: 'image/jpeg', remotePath: N + 'test2.jpg', blob: blob('NUOVAFOTO', 'image/jpeg') }]),
+      ]);
+      // collegato alla cartella nuova con la chiave della nuova app
+      await DB.setMeta('sync', { provider: 'dropbox', folder: '/Idee', appKey: 'chiave-nuova-app', auth: { refresh: 'r', access: 'x', exp: now + 1e7 }, lastSync: now - 1e5 });
+    });
+    await page.reload(); await page.waitForFunction(() => window.Sync && Sync.cfg);
+  }, flow: async ({ page, writes, files, toasts }) => {
+    await page.waitForTimeout(2500);
+    const dopoAvvio = await page.evaluate(() => ({ on: Sync.on, folder: Sync.cfg.folder, avviso: document.body.innerText.includes('Dropbox aggiornato') }));
+    const scrittePrima = writes.length;
+    await page.evaluate(() => localStorage.setItem('idee-oauth', JSON.stringify({ verifier: 'v', state: 's1', provider: 'dropbox', reconnect: !!Sync.cfg?.folder })));
+    await page.goto(BASE + '?code=abc&state=s1');
+    await page.waitForSelector(`[data-folder="${FOLDER}"]`, { timeout: 10000 });
+    await page.click(`[data-folder="${FOLDER}"]`);
+    await page.waitForFunction(() => Sync.cfg.lastSync && !Sync.busy, null, { timeout: 10000 });
+    await page.waitForTimeout(500);
+    const st = await page.evaluate(() => ({ err: Sync.cfg.lastError, folder: Sync.cfg.folder, ideas: S.ideas.map(i => i.id).sort(), cats: S.cats.map(c => c.name).sort(),
+      dialogo: document.querySelector('#dlg').open, blobs: S.ideas.flatMap(i => i.blocks.map(b => !!b.blob)) }));
+    const j = JSON.parse(files.get(FOLDER + '/_app/idee.json'));
+    const ids = j.ideas.map(i => i.id).sort(), catNames = j.cats.map(c => c.name).sort();
+    const allegati = ['foto.jpg', 'audio.mp3', 'test2.jpg'].map(n => [n, files.get(FOLDER + '/Allegati/' + n)?.toString()]);
+    const nuova = writes.filter(w => w.includes('/Idee'));
+    const cancellazioni = writes.filter(w => w.includes('delete'));
+    const ok = !dopoAvvio.on && dopoAvvio.avviso && scrittePrima === 0 && !st.err && !st.dialogo && st.folder === FOLDER
+      && st.ideas.join() === 'i1,i2,i3,n1' && ids.join() === 'i1,i2,i3,n1' && st.cats.join() === 'Cat A,Cat B' && catNames.join() === 'Cat A,Cat B'
+      && st.blobs.every(Boolean) && allegati[0][1] === 'FAKEJPEGDATA' && allegati[1][1] === 'FAKEAUDIO' && allegati[2][1] === 'NUOVAFOTO'
+      && j.ideas.every(i => i.blocks.every(b => b.remotePath.startsWith(FOLDER + '/Allegati/'))) && nuova.length === 0 && cancellazioni.length === 0;
+    return { ok, info: { dopoAvvio, scrittePrima, ...st, ideeNellaVecchia: ids, categorieNellaVecchia: catNames, allegati: allegati.map(([n, v]) => n + ':' + !!v), toccataNuova: nuova, cancellazioni } };
+  } }));
   // D. utente nuovo, Dropbox vuoto: le categorie di esempio restano e vengono salvate
   results.push(await scenario('D Dropbox vuoto (utente nuovo)', { files: new Map(), check: async ({ state, files }) => {
     const j = JSON.parse(files.get(FOLDER + '/_app/idee.json') || '{"cats":[]}');
