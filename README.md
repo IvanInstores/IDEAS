@@ -19,7 +19,7 @@ PWA (si installa dal browser come un'app, funziona anche offline). Nessun server
 | Promemoria | Preset (stasera, domani, lunedì, +1 settimana, +1 mese) o data/ora libera. Banner "da riprendere", notifica all'apertura dell'app, aggiunta a Google Calendar / Outlook / file .ics |
 | Sincronizzazione cloud | Dropbox attivo (cartella `/09 - IDEE`). OneDrive/SharePoint e Google Drive predisposti, da attivare |
 | Da fare | Pulsante in alto (con pallino rosso se ci sono promemoria scaduti) o scorciatoia "Da fare" sull'icona: idee *In valutazione* e *In corso* divise in Da riprendere ora / Prossimi promemoria / In corso / In valutazione, filtro per categoria principale, e da quanti giorni sono ferme |
-| Backup | Esporta/importa un file unico |
+| Backup | ⚙ → *Scarica backup*: un file unico con idee, categorie e allegati. ⚙ → *Ripristina backup*: aggiunge solo le idee e le categorie che mancano (non sostituisce quelle esistenti); in un'app nuova toglie prima le categorie di esempio |
 
 Scorciatoie: tenendo premuta l'icona dell'app (Android) → Nota vocale, Foto, Disegno.
 
@@ -36,6 +36,14 @@ Struttura in `/09 - IDEE`:
 Funzionamento: sincronizza da sola 3 secondi dopo ogni modifica, all'apertura dell'app e al ritorno della rete. Più telefoni con lo stesso Dropbox si uniscono (vince la modifica più recente). Le idee cancellate vengono tolte anche dal cloud.
 
 Collegamento per l'utente: app → ⚙ → *Collega Dropbox* → procedura guidata (scegli cloud → accedi → Consenti → scegli o crea la cartella → prima sincronizzazione).
+
+Sicurezza della sincronizzazione:
+- **Sola lettura / recupero**: aprire l'app con `?sololettura=1` (si spegne con `?sololettura=0`). L'app riceve idee e allegati da Dropbox ma non scrive mai niente; resta accesa anche dopo il login. Da usare per le prove su un PC o su copie della cartella.
+- **Allegato mancante**: se un allegato elencato non è su Dropbox, la sincronizzazione si ferma senza scrivere e apre una finestra. Prima guardare nella cartella `Allegati`; *Ignora e continua* toglie l'allegato dall'idea.
+- Gli allegati si cercano sempre nella cartella `Allegati` della cartella collegata (conta il nome del file); cambiando cartella vengono ricaricati in quella nuova.
+- I file su Dropbox si cancellano solo dopo aver aggiornato l'elenco: un'interruzione non lascia allegati «mancanti».
+- Se cambia la chiave dell'app Dropbox in `config.js`, l'app chiude il collegamento vecchio e chiede di ricollegarsi da zero.
+- Un'app nuova collegata a un Dropbox con dati non vi porta le sue categorie di esempio.
 
 Configurazione una tantum del proprietario dell'app (vale per tutti gli utenti): creare l'app su https://www.dropbox.com/developers/apps
 1. *Create app* → **Scoped access** → **Full Dropbox** → nome a scelta
@@ -65,6 +73,18 @@ Server gratuito su **Cloudflare Workers + D1** (`server/`); indirizzo in `config
 - Dati sul telefono (IndexedDB) + copia automatica su Dropbox `/09 - IDEE` quando collegato.
 - Eliminare una categoria non cancella idee: passano alla categoria superiore; le sottocategorie salgono di livello.
 - Categorie iniziali di esempio (funzione `seed()` in `app.js`): create solo in un'app nuova, modificabili; non vengono portate su un Dropbox che contiene già idee.
+
+## Collaudo
+Prove automatiche con un Dropbox finto (nessun accesso a Dropbox vero né al server), da lanciare prima di ogni pubblicazione che tocca sincronizzazione o backup:
+```
+python3 -m http.server 8765        # dalla cartella del progetto
+node test/sync-test.js             # 14 prove di sincronizzazione (ONLY=<lettera> per una sola)
+node test/backup-test.js           # scarica e ripristina backup
+```
+Richiedono Node.js e Playwright con Chromium.
+
+## Aggiornamenti sul telefono
+Ogni pubblicazione che cambia i file dell'app deve aumentare il numero di versione in `sw.js` (`const V = 'idee-vNN'`): così il telefono scarica la versione nuova (sempre dalla rete, mai dalla memoria del browser). Il telefono la usa alla riapertura successiva dell'app.
 
 ## File
 `index.html` interfaccia · `styles.css` grafica · `app.js` logica · `sync.js` sincronizzazione cloud · `config.js` chiavi pubbliche · `reminder-core.js` logica promemoria (app + service worker) · `push.js` notifiche · `sw.js` offline · `manifest.webmanifest` installazione · `vendor/lucide.min.js` icone Lucide 0.468
