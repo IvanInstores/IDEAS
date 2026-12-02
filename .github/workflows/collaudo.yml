@@ -1,0 +1,43 @@
+# Collaudo automatico: lancia le prove (Dropbox finto, nessun accesso a Dropbox vero né al server)
+# a ogni invio su main e su ogni ramo di lavoro. Non tocca l'app e non pubblica niente.
+name: Collaudo
+on:
+  push:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  collaudo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Installa Playwright e Chromium (fuori dal progetto)
+        run: |
+          mkdir -p "$RUNNER_TEMP/pw" && cd "$RUNNER_TEMP/pw"
+          npm init -y >/dev/null && npm install playwright
+          npx playwright install --with-deps chromium
+      - name: Avvia il sito di prova
+        run: |
+          python3 -m http.server 8765 >/dev/null 2>&1 &
+          for i in $(seq 1 20); do curl -sf http://localhost:8765/sw.js >/dev/null && break; sleep 1; done
+      - name: Prove di sincronizzazione (14)
+        run: |
+          export NODE_PATH="$RUNNER_TEMP/pw/node_modules"
+          node test/sync-test.js | tee "$RUNNER_TEMP/sync.log"
+          grep -q "RISULTATO: TUTTI OK" "$RUNNER_TEMP/sync.log"
+      - name: Prova del backup
+        run: |
+          export NODE_PATH="$RUNNER_TEMP/pw/node_modules"
+          node test/backup-test.js | tee "$RUNNER_TEMP/backup.log"
+          grep -q "BACKUP: OK" "$RUNNER_TEMP/backup.log"
+      - name: Prova del promemoria del backup
+        run: |
+          export NODE_PATH="$RUNNER_TEMP/pw/node_modules"
+          node test/promemoria-backup-test.js | tee "$RUNNER_TEMP/promemoria.log"
+          grep -q "PROMEMORIA BACKUP: OK" "$RUNNER_TEMP/promemoria.log"
+      - name: Il numero di versione in sw.js esiste
+        run: grep -Eq "const V = 'idee-v[0-9]+'" sw.js
