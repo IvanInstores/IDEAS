@@ -4,7 +4,7 @@ Ultimo aggiornamento: **02/12/2026** («salva tutto»). Regole fisse in `CLAUDE.
 
 ## Dove siamo
 App per smartphone (web app installabile) per raccogliere idee: testo, dettatura, audio, disegni, foto, video; categorie, stati, promemoria con notifiche, vista «Da fare», copia su Dropbox. In uso ogni giorno sul telefono dell'utente.
-**Versione online: `idee-v18`**, collegata alla app Dropbox ad accesso completo, cartella **`09 - IDEE`** (scelta definitiva dell'utente). Sincronizzazione resa più sicura, prove di recupero fatte, pulizia fatta, nomi tolti da `README.md`, `docs/` e dalle categorie di esempio, backup verificato dal vivo, `README.md` aggiornato. **Lavoro concluso**: nessun lavoro in corso.
+**Versione online: `idee-v19`**, collegata alla app Dropbox ad accesso completo, cartella **`09 - IDEE`** (scelta definitiva dell'utente). Sincronizzazione resa più sicura, prove di recupero fatte, pulizia fatta, nomi tolti da `README.md`, `docs/` e dalle categorie di esempio, backup verificato dal vivo, `README.md` aggiornato. **Lavoro concluso**: nessun lavoro in corso.
 
 ## Fatto e come è stato verificato
 | Cosa | Verifica |
@@ -18,6 +18,7 @@ App per smartphone (web app installabile) per raccogliere idee: testo, dettatura
 | **Versione 16** (`253e904`): categorie di esempio neutre (Lavoro, Clienti, Marketing, Organizzazione, Personale) per le app installate da zero; le categorie dell'utente non cambiano | 14 prove col Dropbox finto OK; online: app nuova crea le categorie neutre, nessun errore. Utente: telefono ok, categorie di sempre |
 | **Versione 17** (`cf1b5ac`): «Ripristina backup» in un'app nuova toglie prima le categorie di esempio mai usate (prima si mescolavano a quelle del backup: doppioni) | Prova `test/backup-test.js`: fallisce con la 16, passa con la 17; anche sul sito vero |
 | **Versione 18** (`41873f7`): la sincronizzazione parte anche se `sync.js` arriva dopo l'app (rete lenta). Prima, in quel caso, non partiva affatto (niente sincronizzazione, niente pannello Dropbox). Difetto vecchio, trovato provando il sito vero | Server di prova con rete lenta: fallisce con la 17, passa con la 18; online: avvio corretto in un browser nuovo. Utente: telefono ok con la 18 |
+| **Versione 19** (`43af8c0`): in sola lettura la finestra di collegamento scrive «Sola lettura: le idee vengono lette da…» e «Idee ricevute ✓ · sola lettura: niente scritto su Dropbox» (prima diceva «Sincronizzazione completata ✓») | Prova H controlla anche i testi; tutte le prove OK; online ok |
 | **Backup verificato dal vivo** | Utente: backup del telefono ripristinato su PC in incognito (senza Dropbox), tutto ok. Prova automatica completa anche sul sito vero |
 | **`README.md` aggiornato** (`061a638`): sicurezza della sincronizzazione (sola lettura, allegato mancante, cambio cartella/chiave), backup, come lanciare il collaudo, regola del numero di versione in `sw.js` | — |
 | **Collaudo su `main`** (`a8e322e`, `061a638`): `test/sync-test.js` (14 prove) e `test/backup-test.js` | Tutte OK sul codice di `main` |
@@ -30,16 +31,14 @@ App per smartphone (web app installabile) per raccogliere idee: testo, dettatura
 
 ## Decisioni
 1. (02/12) **Cartella Dropbox: `09 - IDEE`**, app Dropbox ad accesso completo. Scelta consapevole dell'utente: **non riproporre** la cartella dedicata (`Applicazioni`), nemmeno per sicurezza. (Sostituisce la decisione del 01/12.)
-2. (02/12) **Archivio GitHub pubblico/privato e pubblicazione su Cloudflare (punto 3): sospesi**, li riapre l'utente. Non toccarli e non proporli.
+2. (02/12) **Archivio GitHub: resta pubblico**, app su GitHub Pages (strada A, scelta dell'utente dopo il confronto con «privato + GitHub a pagamento» e «privato + Cloudflare Pages»). Nomi nel nome utente, negli indirizzi e nello storico: accettati. Non riproporre.
 3. (01/12) All'utente si chiede solo la «App key» di Dropbox.
 4. (02/12) Su `main` con «salva tutto» vanno solo `STATO.md` e `CLAUDE.md`; il codice solo con sì esplicito ogni volta, in commit separati.
 5. (02/12) Prove su copie della cartella Dropbox solo in sola lettura.
 6. (02/12) Si continua nella stessa chat finché c'è contesto; messaggio per la chat nuova solo se richiesto.
 
 ## Cose aperte, in ordine
-1. **Archivio GitHub (punto 3)** — sospeso, decide l'utente quando vuole.
-2. **Nomi che restano** (decisioni legate al punto 1, sospeso): indirizzi in `config.js` e `server/worker.js` (nome utente GitHub e nome aziendale nel sottodominio Cloudflare), nome dell'archivio, e **lo storico di GitHub** (le versioni vecchie dei file contengono ancora nomi; si toglie solo riscrivendo lo storico o rendendo privato l'archivio, con sì).
-3. Dettaglio estetico lasciato apposta: in sola lettura la finestra di collegamento scrive comunque «Sincronizzazione completata ✓».
+Nessuna. (Archivio GitHub deciso il 02/12: resta pubblico.)
 
 ## Prossimo passo
 Lavoro concluso: uso normale dell'app. Alla prossima richiesta dell'utente, partire dalle cose aperte. Prima di ogni pubblicazione che tocca sincronizzazione o backup: lanciare il collaudo (`README.md` → Collaudo) e aumentare il numero di versione in `sw.js`.
