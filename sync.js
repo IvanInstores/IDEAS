@@ -108,6 +108,7 @@ const Sync = {
   async saveTomb() { await DB.setMeta('tomb', this.tomb); },
 
   async init() {
+    if (this.started) return; this.started = true;
     this.cfg = (await DB.getMeta('sync')) || { provider: 'dropbox', folder: null };
     this.tomb = (await DB.getMeta('tomb')) || { ideas: {}, cats: {}, files: [] };
     // chiave Dropbox cambiata (nuova app): il collegamento vecchio non vale più, si riparte dalla scelta della cartella.
@@ -452,5 +453,6 @@ const Wizard = {
   },
 };
 window.Sync = Sync;
+if (window.appReady) Sync.init();   // l'app era già pronta prima che arrivasse questo file
 const bindAll = () => { Sync.bind(); Wizard.bind(); };
 document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', bindAll) : bindAll();
