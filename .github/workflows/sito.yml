@@ -1,0 +1,21 @@
+# Controllo «il sito risponde»: dopo ogni invio su main (aspetta la pubblicazione e controlla che online
+# ci sia la versione giusta) e ogni giorno. Solo richieste di lettura: non tocca l'app né i dati.
+name: Sito risponde
+on:
+  push:
+  schedule:
+    - cron: '17 5 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  sito:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Controlla il sito
+        env:
+          # solo su main (invio o controllo giornaliero) si confronta anche la versione di sw.js con quella online
+          ASPETTA_VERSIONE: ${{ (github.ref == 'refs/heads/main' && github.event_name != 'workflow_dispatch') && '1' || '0' }}
+        run: bash test/sito-risponde.sh
