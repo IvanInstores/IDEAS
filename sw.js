@@ -1,9 +1,10 @@
 importScripts('config.js', 'reminder-core.js');
 // Offline cache: app shell cache-first, Google Fonts at runtime.
-const V = 'idee-v14';
+const V = 'idee-v15';
 const SHELL = ['./', 'index.html', 'styles.css', 'app.js', 'sync.js', 'push.js', 'config.js', 'reminder-core.js', 'vendor/lucide.min.js', 'manifest.webmanifest',
   'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png'];
-self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
+// cache: 'reload' = scarica sempre dalla rete, mai dalla memoria del browser (altrimenti una versione nuova può riempirsi di file vecchi)
+self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => c.addAll(SHELL.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== V).map(k => caches.delete(k)))).then(() => self.clients.claim()));
 });
