@@ -4,7 +4,7 @@ Ultimo aggiornamento: **02/12/2026** («salva tutto»). Regole fisse in `CLAUDE.
 
 ## Dove siamo
 App per smartphone (web app installabile) per raccogliere idee: testo, dettatura, audio, disegni, foto, video; categorie, stati, promemoria con notifiche, vista «Da fare», copia su Dropbox. In uso ogni giorno sul telefono dell'utente.
-**Versione online: `idee-v15`**, collegata alla app Dropbox ad accesso completo, cartella **`09 - IDEE`** (scelta definitiva dell'utente). Sincronizzazione resa più sicura, prove di recupero fatte, pulizia fatta. Nessun lavoro in corso.
+**Versione online: `idee-v16`**, collegata alla app Dropbox ad accesso completo, cartella **`09 - IDEE`** (scelta definitiva dell'utente). Sincronizzazione resa più sicura, prove di recupero fatte, pulizia fatta, nomi tolti da `README.md`, `docs/` e dalle categorie di esempio. Nessun lavoro in corso.
 
 ## Fatto e come è stato verificato
 | Cosa | Verifica |
@@ -15,6 +15,8 @@ App per smartphone (web app installabile) per raccogliere idee: testo, dettatura
 | **Versione 13** (`fcb16ac`): protezione «chiave Dropbox cambiata» → l'app chiude il collegamento vecchio e fa ricollegare da zero con scelta della cartella; l'app ricorda con quale chiave è collegata | Prova M; usata dal vivo due volte (andata e ritorno) |
 | **Versione 14** (`d0e071f`): ritorno alla chiave della vecchia app Dropbox (cartella `09 - IDEE`) | Prova N (ritorno a una cartella con solo una parte delle idee: nessun avviso, niente perso, niente doppioni) |
 | **Versione 15** (`07ef5fd`): **difetto trovato** — una versione nuova installata entro 10 minuti dall'ultima apertura si riempiva di file vecchi dalla memoria del browser (la 14 è arrivata con la chiave sbagliata). Correzione: all'installazione i file si scaricano sempre dalla rete | Difetto riprodotto e correzione provata con un server di prova che imita GitHub Pages; dal vivo: dopo la 15 il telefono si è collegato a `09 - IDEE` |
+| **Versione 16** (`253e904`): categorie di esempio neutre (Lavoro, Clienti, Marketing, Organizzazione, Personale) per le app installate da zero; le categorie dell'utente non cambiano | 14 prove col Dropbox finto OK; online: app nuova crea le categorie neutre, nessun errore. Utente: telefono ok, categorie di sempre |
+| **`README.md` e `docs/` ripuliti** (`1f274e4`): tolti nomi di persone e azienda, nome utente negli indirizzi, descrizione degli account, categorie reali; `docs/` ora rimanda a `STATO.md` per le decisioni aggiornate | Ricerca dei nomi nei due file: nessuno rimasto. Online ok |
 | **Ritorno a `09 - IDEE`** | Controllo dei file da Dropbox: tutte le idee, categorie senza doppioni, allegati presenti, percorsi giusti. Utente: telefono ok |
 | Prove di recupero dal PC in sola lettura (con la 10 sulla copia di prova, con la 13 sulla cartella della nuova app) | Utente: idee, foto e audio ok; da Dropbox: nessun file cambiato |
 | **Pulizia** (con sì dell'utente per ogni voce): cartella `09 - IDEE prova`, cartella `Applicazioni/Idee` (nel cestino di Dropbox, recuperabili per un periodo), idee di prova cancellate dall'app, nuova app Dropbox cancellata dall'utente | Da Dropbox: in `09 - IDEE` restano le 3 idee vere, allegati di prova spariti. La cancellazione dell'app nella console non è verificabile da qui (fatta dall'utente) |
@@ -33,7 +35,7 @@ App per smartphone (web app installabile) per raccogliere idee: testo, dettatura
 
 ## Cose aperte, in ordine
 1. **Archivio GitHub (punto 3)** — sospeso, decide l'utente quando vuole.
-2. **Pulizia di `README.md` e `docs/`** (contengono ancora nomi; con sì). Il resto del README è di nuovo corretto (cartella `09 - IDEE`, accesso completo).
+2. **Nomi che restano** (decisioni legate al punto 1, sospeso): indirizzi in `config.js` e `server/worker.js` (nome utente GitHub e nome aziendale nel sottodominio Cloudflare), nome dell'archivio, e **lo storico di GitHub** (le versioni vecchie dei file contengono ancora nomi; si toglie solo riscrivendo lo storico o rendendo privato l'archivio, con sì).
 3. Da valutare (con sì): portare su `main` lo script di collaudo `test/sync-test.js`.
 4. Da valutare: provare dal vivo «Ripristina backup» (per esempio su un PC in un profilo di Chrome separato, senza collegare Dropbox).
 5. Dettaglio estetico lasciato apposta: in sola lettura la finestra di collegamento scrive comunque «Sincronizzazione completata ✓».
