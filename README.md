@@ -19,7 +19,7 @@ PWA (si installa dal browser come un'app, funziona anche offline). Nessun server
 | Promemoria | Preset (stasera, domani, lunedì, +1 settimana, +1 mese) o data/ora libera. Banner "da riprendere", notifica all'apertura dell'app, aggiunta a Google Calendar / Outlook / file .ics |
 | Sincronizzazione cloud | Dropbox attivo (cartella `/09 - IDEE`). OneDrive/SharePoint e Google Drive predisposti, da attivare |
 | Da fare | Pulsante in alto (con pallino rosso se ci sono promemoria scaduti) o scorciatoia "Da fare" sull'icona: idee *In valutazione* e *In corso* divise in Da riprendere ora / Prossimi promemoria / In corso / In valutazione, filtro per categoria principale, e da quanti giorni sono ferme |
-| Backup | ⚙ → *Scarica backup*: un file unico con idee, categorie e allegati. ⚙ → *Ripristina backup*: aggiunge solo le idee e le categorie che mancano (non sostituisce quelle esistenti); in un'app nuova toglie prima le categorie di esempio |
+| Backup | ⚙ → *Scarica backup*: un file unico con idee, categorie e allegati. ⚙ → *Ripristina backup*: aggiunge solo le idee e le categorie che mancano (non sostituisce quelle esistenti); in un'app nuova toglie prima le categorie di esempio. Dopo 30 giorni senza backup compare un avviso in home (✕ lo rinvia di 7 giorni); la data dell'ultimo backup è sotto «Esporta backup» |
 
 Scorciatoie: tenendo premuta l'icona dell'app (Android) → Nota vocale, Foto, Disegno.
 
@@ -80,6 +80,7 @@ Prove automatiche con un Dropbox finto (nessun accesso a Dropbox vero né al ser
 python3 -m http.server 8765        # dalla cartella del progetto
 node test/sync-test.js             # 14 prove di sincronizzazione (ONLY=<lettera> per una sola)
 node test/backup-test.js           # scarica e ripristina backup
+node test/promemoria-backup-test.js # avviso dei 30 giorni
 ```
 Richiedono Node.js e Playwright con Chromium.
 
