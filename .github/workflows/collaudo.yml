@@ -39,5 +39,10 @@ jobs:
           export NODE_PATH="$RUNNER_TEMP/pw/node_modules"
           node test/promemoria-backup-test.js | tee "$RUNNER_TEMP/promemoria.log"
           grep -q "PROMEMORIA BACKUP: OK" "$RUNNER_TEMP/promemoria.log"
+      - name: Prova dell'elenco delle ultime sincronizzazioni
+        run: |
+          export NODE_PATH="$RUNNER_TEMP/pw/node_modules"
+          node test/sync-log-test.js | tee "$RUNNER_TEMP/synclog.log"
+          grep -q "ELENCO SINCRONIZZAZIONI: OK" "$RUNNER_TEMP/synclog.log"
       - name: Il numero di versione in sw.js esiste
         run: grep -Eq "const V = 'idee-v[0-9]+'" sw.js
