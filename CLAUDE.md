@@ -18,6 +18,10 @@
 - Mai collegare l'app in modalità normale a una **copia** della cartella Dropbox: prove su copie solo in **sola lettura** (`?sololettura=1`).
 - Finché l'app è pubblicata da `main`, ogni invio a `main` ripubblica il sito: dopo l'invio controlla che l'app risponda ancora (pagina e file principali).
 
+## Decisioni dell'utente da non rimettere in discussione
+- **Cartella Dropbox: `09 - IDEE`**, con l'app Dropbox ad accesso completo. Scelta consapevole dell'utente (02/12/2026): **non riproporre** la cartella dedicata («Cartella dell'app», `Applicazioni`), nemmeno per motivi di sicurezza.
+- **Archivio GitHub pubblico o privato** (punto 3 del piano): lo decide l'utente più avanti; non toccarlo e non proporlo finché non lo riapre lui.
+
 ## Archivio PUBBLICO: cosa non deve mai finire nei file
 Niente nomi di persone o aziende, contenuto delle idee, descrizioni di account, chiavi, token o password. Vale per `STATO.md`, `CLAUDE.md` e per ogni file nuovo. (I file più vecchi `README.md` e `docs/` contengono ancora nomi: pulizia prevista nel piano, vedi `STATO.md`.)
 
