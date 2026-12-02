@@ -20,6 +20,7 @@ App per smartphone (web app installabile) per raccogliere idee: testo, dettatura
 | **Versione 18** (`41873f7`): la sincronizzazione parte anche se `sync.js` arriva dopo l'app (rete lenta). Prima, in quel caso, non partiva affatto (niente sincronizzazione, niente pannello Dropbox). Difetto vecchio, trovato provando il sito vero | Server di prova con rete lenta: fallisce con la 17, passa con la 18; online: avvio corretto in un browser nuovo. Utente: telefono ok con la 18 |
 | **Versione 19** (`43af8c0`): in sola lettura la finestra di collegamento scrive «Sola lettura: le idee vengono lette da…» e «Idee ricevute ✓ · sola lettura: niente scritto su Dropbox» (prima diceva «Sincronizzazione completata ✓») | Prova H controlla anche i testi; tutte le prove OK; online ok |
 | **Versione 20** (`df30d50`): **promemoria del backup** — avviso in home dopo 30 giorni senza backup (✕ = rinvio di 7 giorni, tocco = apre le impostazioni), data dell'ultimo backup sotto «Esporta backup»; il conteggio parte dal primo avvio; nessun avviso senza idee; data salvata solo sul telefono (non sincronizzata, non nei backup). Limite: su Android il backup passa da «Condividi», se si annulla dopo il menu l'app lo conta comunque fatto | Nuova prova `test/promemoria-backup-test.js` (11 controlli) OK in locale e sul sito vero; `sync-test.js` e `backup-test.js` OK; online: pagine e file 200, `sw.js` = v20 |
+| **Collaudo automatico su GitHub** (`adeee90`): `.github/workflows/collaudo.yml` lancia sync-test, backup-test, promemoria-backup-test e il controllo di `sw.js` a ogni invio. Non blocca la pubblicazione, avvisa dopo. Non toccata l'app (resta v20) | Eseguito sul ramo e su `main`: esito success. Mai visto fallire dal vivo (supposto: email di GitHub in caso di errore) |
 | **Backup verificato dal vivo** | Utente: backup del telefono ripristinato su PC in incognito (senza Dropbox), tutto ok. Prova automatica completa anche sul sito vero |
 | **`README.md` aggiornato** (`061a638`): sicurezza della sincronizzazione (sola lettura, allegato mancante, cambio cartella/chiave), backup, come lanciare il collaudo, regola del numero di versione in `sw.js` | — |
 | **Collaudo su `main`** (`a8e322e`, `061a638`): `test/sync-test.js` (14 prove) e `test/backup-test.js` | Tutte OK sul codice di `main` |
@@ -37,13 +38,14 @@ App per smartphone (web app installabile) per raccogliere idee: testo, dettatura
 4. (02/12) Su `main` con «salva tutto» vanno solo `STATO.md` e `CLAUDE.md`; il codice solo con sì esplicito ogni volta, in commit separati.
 5. (02/12) Prove su copie della cartella Dropbox solo in sola lettura.
 6. (02/12) Promemoria del backup a 30 giorni, rinvio 7 giorni (scelta mia, approvata con la pubblicazione).
-7. (02/12) Si continua nella stessa chat finché c'è contesto; messaggio per la chat nuova solo se richiesto.
+7. (02/12) Collaudo automatico su GitHub attivo (avvisa, non blocca; protezioni del ramo `main` non proposte).
+8. (02/12) Si continua nella stessa chat finché c'è contesto; messaggio per la chat nuova solo se richiesto.
 
 ## Cose aperte, in ordine
 Nessuna. (Archivio GitHub deciso il 02/12: resta pubblico.)
 
 ## Prossimo passo
-Lavoro concluso: uso normale dell'app. Alla prossima richiesta dell'utente, partire dalle cose aperte. Idee proposte, non decise: collaudo automatico su GitHub, controllo automatico «il sito risponde», ultime sincronizzazioni nel pannello Dropbox, esporta in CSV, condividi idea ai soci. Prima di ogni pubblicazione che tocca sincronizzazione o backup: lanciare il collaudo (inclusa `test/promemoria-backup-test.js`) (`README.md` → Collaudo) e aumentare il numero di versione in `sw.js`.
+Lavoro concluso: uso normale dell'app. Alla prossima richiesta dell'utente, partire dalle cose aperte. Idee proposte, non decise: controllo automatico «il sito risponde», ultime sincronizzazioni nel pannello Dropbox, esporta in CSV, condividi idea ai soci. Prima di ogni pubblicazione che tocca sincronizzazione o backup: lanciare il collaudo (inclusa `test/promemoria-backup-test.js`) (`README.md` → Collaudo) e aumentare il numero di versione in `sw.js`.
 
 ## Cosa deve fare l'utente
 1. Usare l'app normalmente e segnalare qualsiasi avviso strano (non toccare «Ignora e continua» senza aver guardato nella cartella `Allegati`).
