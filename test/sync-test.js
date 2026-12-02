@@ -115,8 +115,9 @@ async function scenario(name, { files, ro = false, prep, check, lastSync = null,
     await page.waitForSelector('[data-folder]', { timeout: 10000 });
     await page.click(`[data-folder="${FOLDER}"]`);
     await page.waitForFunction(() => Sync.cfg.lastSync && !Sync.busy, null, { timeout: 10000 });
-    const st = await page.evaluate(() => ({ ro: Sync.ro, ideas: S.ideas.length, url: location.href }));
-    const ok = urlDopo === BASE && st.ro && st.ideas === 3 && writes.length === 0;
+    await page.waitForTimeout(300);
+    const st = await page.evaluate(() => ({ ro: Sync.ro, ideas: S.ideas.length, url: location.href, testo: document.querySelector('#wizProgress')?.textContent, titolo: document.querySelector('#wizBody .lead')?.textContent }));
+    const ok = urlDopo === BASE && st.ro && st.ideas === 3 && writes.length === 0 && /sola lettura/i.test(st.testo) && !/completata/.test(st.testo) && /Sola lettura/.test(st.titolo);
     return { ok, info: { indirizzoDopoApertura: urlDopo, ...st } };
   } }));
   // I. copia della cartella: legge e cancella SOLO nella copia, mai nell'originale
