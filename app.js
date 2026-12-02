@@ -951,6 +951,8 @@ async function seed() {
   bind();
   renderList();
   Reminders.start();
+  // sync.js può arrivare dopo (rete lenta): in quel caso parte da solo quando si carica (vedi fondo di sync.js)
+  window.appReady = true;
   window.Sync?.init();
   navigator.storage?.persist?.().catch(() => {});
   if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(() => {});
