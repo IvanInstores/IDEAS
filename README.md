@@ -18,14 +18,14 @@ PWA (si installa dal browser come un'app, funziona anche offline). Nessun server
 | Stato dell'idea | Nuova → In valutazione → In corso → Fatta / Scartata. Ogni cambio è registrato con data e ora. Filtro per stato in home |
 | Promemoria | Preset (stasera, domani, lunedì, +1 settimana, +1 mese) o data/ora libera. Banner "da riprendere", notifica all'apertura dell'app, aggiunta a Google Calendar / Outlook / file .ics |
 | Sincronizzazione cloud | Dropbox attivo (cartella `/09 - IDEE`). OneDrive/SharePoint e Google Drive predisposti, da attivare |
-| Da fare | Pulsante in alto (con pallino rosso se ci sono promemoria scaduti) o scorciatoia "Da fare" sull'icona: idee *In valutazione* e *In corso* divise in Da riprendere ora / Prossimi promemoria / In corso / In valutazione, filtro per categoria principale (es. Store), e da quanti giorni sono ferme |
+| Da fare | Pulsante in alto (con pallino rosso se ci sono promemoria scaduti) o scorciatoia "Da fare" sull'icona: idee *In valutazione* e *In corso* divise in Da riprendere ora / Prossimi promemoria / In corso / In valutazione, filtro per categoria principale, e da quanti giorni sono ferme |
 | Backup | Esporta/importa un file unico |
 
 Scorciatoie: tenendo premuta l'icona dell'app (Android) → Nota vocale, Foto, Disegno.
 
 ## Pubblicazione
 GitHub Pages in modalità **Deploy from a branch** (`main`, cartella `/ (root)`): ogni modifica su `main` va online da sola in 1–2 minuti.
-Indirizzo: https://ivaninstores.github.io/IDEAS/ — da installare sul telefono (Android: ⋮ → Installa app; iPhone/Safari: Condividi → Aggiungi alla schermata Home).
+Indirizzo: quello di GitHub Pages del repository (`https://<utente-github>.github.io/IDEAS/`) — da installare sul telefono (Android: ⋮ → Installa app; iPhone/Safari: Condividi → Aggiungi alla schermata Home).
 
 ## Sincronizzazione Dropbox
 Struttura in `/09 - IDEE`:
@@ -38,16 +38,16 @@ Funzionamento: sincronizza da sola 3 secondi dopo ogni modifica, all'apertura de
 Collegamento per l'utente: app → ⚙ → *Collega Dropbox* → procedura guidata (scegli cloud → accedi → Consenti → scegli o crea la cartella → prima sincronizzazione).
 
 Configurazione una tantum del proprietario dell'app (vale per tutti gli utenti): creare l'app su https://www.dropbox.com/developers/apps
-1. *Create app* → **Scoped access** → **Full Dropbox** → nome es. `Idee Instores`
+1. *Create app* → **Scoped access** → **Full Dropbox** → nome a scelta
 2. *Permissions*: `files.content.write`, `files.content.read`, `files.metadata.read` → **Submit**
-3. *Settings → Redirect URIs*: `https://ivaninstores.github.io/IDEAS/` → **Add**
+3. *Settings → Redirect URIs*: l'indirizzo dell'app, con la barra finale (`https://<utente-github>.github.io/IDEAS/`) → **Add**
 4. Copiare l'**App key** in `config.js` (`dropboxAppKey`). L'App secret non serve e non va mai inserito.
 5. Fino a 500 utenti l'app può restare in stato *Development*; oltre serve *Apply for production*.
 
 OneDrive/SharePoint e Google Drive: richiedono la registrazione dell'app (Microsoft Entra ID / Google Cloud); il motore di sync è già pronto per aggiungerli.
 
 ## Notifiche promemoria (anche ad app chiusa)
-Server gratuito su **Cloudflare Workers + D1** (`server/`): https://idee-promemoria.idee-instores.workers.dev
+Server gratuito su **Cloudflare Workers + D1** (`server/`); indirizzo in `config.js` (`pushServer`).
 - Ogni minuto invia le notifiche dei promemoria scaduti (Web Push, VAPID).
 - Sul server ci sono solo: id casuale del dispositivo, id idea, ora, indirizzo push. **Nessun testo delle idee**: la notifica arriva vuota e il telefono la completa con i propri dati.
 - Attivazione: app → ⚙ → *Notifiche promemoria* → **Attiva notifiche** (o al primo promemoria). *Invia prova* per verificare.
@@ -59,12 +59,12 @@ Server gratuito su **Cloudflare Workers + D1** (`server/`): https://idee-promemo
 - Piano gratuito Cloudflare: 100.000 richieste/giorno, cron ogni minuto, D1 500 MB.
 
 ## Regole e decisioni
-- **Dove si salva il progetto Idee: SOLO su GitHub (questo repository).** Mai su SharePoint, OneDrive o nell'archivio aziendale Instores (Ivan, 25/11/2026). Decisioni e stato: `docs/Decisioni_App_Idee_2026-11-25.md`.
+- **Dove si salva il progetto Idee: SOLO su GitHub (questo repository).** Mai su SharePoint, OneDrive o archivi aziendali (decisione 25/11/2026). Stato e decisioni aggiornate: `STATO.md`; regole fisse: `CLAUDE.md`; decisioni iniziali: `docs/Decisioni_App_Idee_2026-11-25.md`.
 - OneDrive e Google Drive: si attivano solo quando un utente li chiederà (decisione 25/11/2026).
 - Nessun riepilogo email settimanale (decisione 25/11/2026).
 - Dati sul telefono (IndexedDB) + copia automatica su Dropbox `/09 - IDEE` quando collegato.
 - Eliminare una categoria non cancella idee: passano alla categoria superiore; le sottocategorie salgono di livello.
-- Categorie iniziali di esempio: Store (Allestimento, Cuneo – nuova apertura), Vendite (Venditori, Clienti), Marketing, Organizzazione (Automazioni), Personale. Modificabili.
+- Categorie iniziali di esempio (funzione `seed()` in `app.js`): create solo in un'app nuova, modificabili; non vengono portate su un Dropbox che contiene già idee.
 
 ## File
 `index.html` interfaccia · `styles.css` grafica · `app.js` logica · `sync.js` sincronizzazione cloud · `config.js` chiavi pubbliche · `reminder-core.js` logica promemoria (app + service worker) · `push.js` notifiche · `sw.js` offline · `manifest.webmanifest` installazione · `vendor/lucide.min.js` icone Lucide 0.468
