@@ -446,6 +446,12 @@ dialog::backdrop { background: rgba(16,24,43,.5); }
 .prov-head { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
 .prov-head svg { width: 20px; height: 20px; }
 .prov .hint { margin: 0 0 10px; }
+.synclog { margin: 0 0 10px; font-size: 13.5px; color: var(--ink-soft); }
+.synclog summary { cursor: pointer; font-weight: 600; padding: 4px 0; }
+.synclog ul { list-style: none; margin: 4px 0 0; padding: 0; }
+.synclog li { padding: 3px 0; border-top: 1px solid var(--line); }
+.synclog li span { font-weight: 600; color: var(--ink); }
+.synclog li.bad { color: var(--coral); }
 .pill { margin-left: auto; font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 99px; background: var(--paper); color: var(--ink-soft); }
 .pill.ok { background: color-mix(in srgb, var(--sage) 20%, transparent); color: var(--sage); }
 .sync-head.spin svg { animation: rot 1s linear infinite; }

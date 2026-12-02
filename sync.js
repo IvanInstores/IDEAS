@@ -99,6 +99,7 @@ const Sync = {
   cfg: null,          // { provider, folder, auth, lastSync, lastError }
   tomb: null,         // { ideas: {id: ts}, cats: {id: ts}, files: [paths da cancellare] }
   busy: false, timer: null, lastAuto: 0,
+  log: [], logOpen: false,   // elenco delle ultime sincronizzazioni (solo su questo telefono, mai su Dropbox)
 
   get p() { return this.cfg && PROVIDERS[this.cfg.provider]; },
   get on() { return !!(this.cfg?.auth?.refresh && this.p && this.cfg.folder); },
@@ -111,6 +112,7 @@ const Sync = {
     if (this.started) return; this.started = true;
     this.cfg = (await DB.getMeta('sync')) || { provider: 'dropbox', folder: null };
     this.tomb = (await DB.getMeta('tomb')) || { ideas: {}, cats: {}, files: [] };
+    this.log = (await DB.getMeta('synclog')) || [];
     // chiave Dropbox cambiata (nuova app): il collegamento vecchio non vale più, si riparte dalla scelta della cartella.
     // I collegamenti fatti prima di questa versione non hanno appKey: sono della chiave vecchia.
     if (this.cfg.auth && this.cfg.appKey !== CONFIG.dropboxAppKey) {
@@ -169,6 +171,7 @@ const Sync = {
     if (!this.on || this.busy) return;
     if (!navigator.onLine) { if (mode === 'manual') toast('Sei offline: sincronizzo appena torna la rete'); return; }
     this.busy = true; this.lastAuto = Date.now(); this.render('Sincronizzo…');
+    const entry = { t: Date.now(), mode, ro: this.ro, ok: false, pulled: 0, pushed: 0 };
     const p = this.p, auth = this.cfg.auth;
     try {
       // 1. leggi lo stato remoto
@@ -225,6 +228,7 @@ const Sync = {
 
       if (this.ro) {
         this.cfg.lastSync = Date.now(); this.cfg.lastError = null; this.cfg.authExpired = false; await this.saveAuth();
+        entry.ok = true; entry.pulled = pulled;
         renderList();
         toast(`Sola lettura: ${pulled} idee ricevute · niente scritto su ${p.label}`);
         return;
@@ -265,6 +269,7 @@ const Sync = {
 
       this.tomb.ideas = {}; this.tomb.cats = {}; await this.saveTomb();
       this.cfg.lastSync = Date.now(); this.cfg.lastError = null; this.cfg.authExpired = false; await this.saveAuth();
+      entry.ok = true; entry.pulled = pulled; entry.pushed = pushed;
       renderList();
       if (pulled) window.Push?.schedule();
       if (mode === 'manual' || pulled) toast(`Sincronizzato${pulled ? ` · ${pulled} idee ricevute` : ''}${pushed ? ` · ${pushed} allegati caricati` : ''}`);
@@ -272,10 +277,22 @@ const Sync = {
       console.error(e);
       this.cfg.lastError = e.message === 'auth' ? 'Accesso scaduto: ricollega ' + p.label : 'Ultimo tentativo non riuscito (' + e.message + ')';
       if (e.message === 'auth') this.cfg.authExpired = true;
+      entry.err = e.missing ? 'allegato mancante' : e.message === 'auth' ? 'accesso scaduto' : e.message;
       await this.saveAuth();
       if (e.missing) this.askMissing(e.missing);
       else if (mode === 'manual') toast(this.cfg.lastError);
-    } finally { this.busy = false; this.render(); }
+    } finally { this.busy = false; await this.pushLog(entry); this.render(); }
+  },
+  async pushLog(entry) {
+    try { this.log = [entry, ...this.log].slice(0, 20); await DB.setMeta('synclog', this.log); } catch {}
+  },
+  logHtml() {
+    if (!this.log.length) return '';
+    const when = t => new Date(t).toLocaleString('it-IT', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+    const what = e => !e.ok ? `✗ non riuscita (${e.err || 'errore'})`
+      : '✓ ' + ([e.pulled && `${e.pulled} idee ricevute`, e.pushed && `${e.pushed} allegati caricati`].filter(Boolean).join(', ') || 'nessuna novità') + (e.ro ? ' · sola lettura' : '');
+    return `<details class="synclog" ${this.logOpen ? 'open' : ''}><summary>Ultime sincronizzazioni</summary><ul>` +
+      this.log.slice(0, 10).map(e => `<li class="${e.ok ? '' : 'bad'}"><span>${when(e.t)}</span> ${e.mode === 'manual' ? 'a mano' : 'automatica'} · ${esc(what(e))}</li>`).join('') + '</ul></details>';
   },
   // allegato perso davvero: l'utente può scegliere di ignorarlo (l'idea resta, senza quell'allegato)
   async askMissing({ path, idea }) {
@@ -338,6 +355,7 @@ const Sync = {
         <div class="prov-head"><i data-lucide="${active ? 'cloud-upload' : 'cloud'}"></i><b>${p.label}</b>
           ${active ? `<span class="pill ok">Attivo</span>` : ''}${active && this.ro ? `<span class="pill">Sola lettura</span>` : ''}</div>
         <p class="hint">${esc(status)}${active ? `<br>Cartella: <b>${esc(this.cfg.folder)}</b>` : ''}</p>
+        ${active ? this.logHtml() : ''}
         <div class="row">${active
           ? (this.cfg.authExpired
               ? `<button class="btn primary" data-sync="relogin"><i data-lucide="log-in"></i>Accedi di nuovo</button>`
@@ -357,6 +375,7 @@ const Sync = {
       ({ now: () => this.run('manual'), off: () => this.disconnect(), connect: () => this.connect(),
          relogin: () => this.p.connect().catch(() => toast('Collegamento non disponibile')) })[b.dataset.sync]();
     };
+    $('#syncPanel').addEventListener('toggle', e => { if (e.target.classList?.contains('synclog')) this.logOpen = e.target.open; }, true);
     $('#syncHead').onclick = () => this.run('manual');
   },
 };
