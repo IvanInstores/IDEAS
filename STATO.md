@@ -69,8 +69,9 @@ App per smartphone (web app installabile) per raccogliere idee: testo, dettatura
 19. (15/12) **Niente condivisione di un'idea ai soci** con messaggio già composto: idea scartata dall'utente, non riproporre.
 
 ## Cose aperte, in ordine
-1. **Chiave Cloudflare**: scade il **15/12/2027**; prima di allora rifarla (stessa procedura del 15/12). Serve **solo per ripubblicare** il server: se scade, promemoria e accesso a Drive continuano a funzionare (il 15/12 avevo detto il contrario: sbagliato, corretto).
+1. **Chiave Cloudflare**: scade il **15/12/2027**; prima di allora rifarla (stessa procedura del 15/12). Promemoria nel Google Calendar dell'utente: **15/11/2027 ore 9**. Serve **solo per ripubblicare** il server: se scade, promemoria e accesso a Drive continuano a funzionare (il 15/12 avevo detto il contrario: sbagliato, corretto).
 2. **Dipendenza nuova da sapere**: la sincronizzazione con Google Drive passa dal server Cloudflare a ogni rinnovo dell'accesso (circa ogni ora). Se il server è fermo, la sincronizzazione si ferma (le idee restano sul telefono). Dal 15/12 il controllo giornaliero «sito risponde» verifica anche `/gtoken` (segreto giusto, Client ID uguale, altri siti rifiutati): un guasto arriva come errore su GitHub.
+3. **Controlli giornalieri di GitHub**: in un archivio pubblico GitHub li spegne dopo 60 giorni senza modifiche (supposto dalla documentazione: dal 15/12 sarebbe circa il 13/02/2027). Si riattivano da Actions → «Sito risponde» → «Enable workflow». Promemoria nel Google Calendar dell'utente: **10/02/2027 ore 9**.
 
 ## Prossimo passo
 Nessun lavoro in corso. Idea proposta, non decisa: pulsante «Dimentica» per il cloud messo da parte (oggi manca: c'è solo «Torna a …»), più una riga nel README su come togliere l'accesso dal sito del cloud. Prima di ogni pubblicazione che tocca sincronizzazione o backup: lanciare tutte le prove (`README.md` → Collaudo, più `test/worker-gtoken-test.js`) e aumentare la versione in `sw.js`.
