@@ -213,6 +213,32 @@ const confirm = async p => { await p.waitForSelector('#dlg[open]'); await p.clic
     await ctx.close();
   }
 
+  // I. passaggio interrotto: il login Google non riesce (annullato o rifiutato) → si torna a Dropbox senza perdere niente
+  for (const how of ['annullato', 'token rifiutato']) {
+    const D4 = fakeDrive(), X = fakeDropbox();
+    if (how === 'token rifiutato') { const orig = D4.route; D4.route = async rt => { const u = new URL(rt.request().url()); if (u.host === 'oauth2.googleapis.com' && u.pathname === '/token') return rt.fulfill({ status: 400, json: { error: 'invalid_request', error_description: 'client_secret is missing.' } }); return orig(rt); }; }
+    const { ctx, p, errors } = await page(b, D4, X);
+    await seedIdeas(p);
+    await p.evaluate(() => DB.setMeta('sync', { provider: 'dropbox', folder: '/09 - IDEE', auth: { refresh: 'r', access: 'x', exp: Date.now() + 1e7 }, appKey: self.IDEE_CONFIG.dropboxAppKey, lastSync: null }));
+    await p.reload(); await waitSync(p, 1);
+    await p.click('#btnSettings'); await p.waitForTimeout(200);
+    await p.click('[data-sync="switch"][data-p="gdrive"]'); await confirm(p);
+    for (let k = 0; k < 100 && !D4.authUrl; k++) await new Promise(res => setTimeout(res, 200));
+    const st = D4.authUrl.searchParams.get('state');
+    await p.goto(BASE + (how === 'annullato' ? '?error=access_denied&state=' + st : '?code=CODICE&state=' + st));
+    await p.waitForFunction(() => window.Sync && Sync.cfg && !Sync.busy); await p.waitForTimeout(500);
+    if (await p.$('#wizard:not([hidden]) [data-go="close"]')) await p.click('#wizard:not([hidden]) [data-go="close"]');
+    await p.waitForTimeout(200);
+    if (!(await p.evaluate(() => !document.querySelector('#settings').hidden))) { await p.click('#btnSettings'); await p.waitForTimeout(200); }
+    ok(`I1 login ${how}: niente collegato, «Torna a Dropbox» disponibile`, await p.evaluate(() => !Sync.on && Sync.cfg.parked?.provider === 'dropbox' && !!document.querySelector('[data-sync="switch"][data-p="dropbox"]')));
+    const before = await p.evaluate(() => S.ideas.length);
+    await p.click('[data-sync="switch"][data-p="dropbox"]'); await confirm(p);
+    await p.waitForFunction(() => Sync.cfg.provider === 'dropbox' && Sync.on && !Sync.busy && Sync.cfg.lastSync, null, { timeout: 20000 });
+    ok(`I2 login ${how}: di nuovo su Dropbox, sincronizzazione OK, idee tutte presenti`, await p.evaluate(n => !Sync.cfg.lastError && S.ideas.length === n && S.ideas.length === 2, before));
+    ok(`I3 login ${how}: nessun errore nella pagina`, errors.length === 0);
+    await ctx.close();
+  }
+
   // H. sola lettura con Google Drive: legge ma non scrive niente
   {
     const { ctx, p, errors } = await page(b, D);
