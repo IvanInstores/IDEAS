@@ -23,7 +23,6 @@
 - **Dal 15/12/2026 il cloud è Google Drive personale**, cartella `Il mio Drive/00 - ARCHIVIO/09 - IDEE` (passaggio fatto e verificato). L'app usa solo il permesso `drive.file`: crea lei le sue cartelle e ne ricorda gli id; per metterle altrove le sposta l'utente a mano. Dropbox **non è più in uso**: la cartella `09 - IDEE` è stata tolta da Dropbox dall'utente il 15/12/2026. Nell'app «Scollega» vale solo per il cloud **attivo** (oggi Google Drive): l'accesso a un cloud messo da parte si toglie dal sito del cloud (Dropbox → Impostazioni → «App connesse»).
 - Il **client secret di Google** sta solo su Cloudflare (segreto `GOOGLE_CLIENT_SECRET` del server dei promemoria, passaggio `/gtoken`). Mai nell'app, nell'archivio o in chat: lo inserisce l'utente nel pannello di Cloudflare. La chiave Cloudflare di questo ambiente scade il 15/12/2027 e serve solo per ripubblicare il server (se scade, il server continua a funzionare).
 - **Archivio GitHub: resta pubblico** e l'app resta su GitHub Pages (scelta dell'utente, 02/12/2026). Nomi rimasti nel nome utente, negli indirizzi e nello storico: accettati. Non riproporre archivio privato, Cloudflare Pages o riscrittura dello storico, salvo richiesta dell'utente.
-
 - **Niente funzione «condividi un'idea ai soci»** con messaggio già composto: scartata dall'utente il 15/12/2026, non riproporre.
 
 ## Coordinamento con le altre chat di Ivan (Hub, MENTAT, BankIA, PillolAPP) — decisioni di Ivan, 02/12/2026
