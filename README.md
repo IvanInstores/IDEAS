@@ -1,6 +1,6 @@
 # Idee — app smartphone per raccogliere idee
 
-PWA (si installa dal browser come un'app, funziona anche offline). Nessun server: i dati restano sul telefono.
+PWA (si installa dal browser come un'app, funziona anche offline). Le idee restano sul telefono e nel cloud collegato. Un piccolo server su Cloudflare serve solo per le notifiche e per l'accesso a Google Drive, e non vede mai il contenuto delle idee.
 
 ## Cosa fa
 | Funzione | Come |
@@ -59,8 +59,18 @@ Configurazione una tantum del proprietario dell'app (vale per tutti gli utenti):
 - Struttura uguale a Dropbox (`_app/idee.json`, `Elenco idee.md`, `Allegati/`). Le cancellazioni vanno nel **Cestino** di Drive (recuperabili), solo dopo aver aggiornato l'elenco.
 - La cartella creata dall'app si può **spostare a mano** in un'altra cartella del Drive: l'app la ritrova.
 - **Passare da Dropbox a Google Drive**: ⚙ → *Passa a Google Drive*. L'app fa un ultimo giro con il cloud attuale, poi ricarica idee e allegati dal telefono nel cloud nuovo. Il cloud vecchio resta **messo da parte**: non viene scollegato e i suoi file non vengono toccati; *Torna a …* riporta indietro senza nuovo login.
-- Google Drive compare solo se in `config.js` c'è `googleClientId` (identificativo pubblico). Il «client secret» non serve e non va mai inserito.
-- Configurazione una tantum nella console Google (account del proprietario): progetto → abilitare *Google Drive API* → Branding (home page = indirizzo dell'app, privacy = `privacy.html` dell'app, dominio autorizzato = dominio di GitHub Pages) → Accesso ai dati: solo `drive.file` → Client di tipo *Applicazione web* con URI di reindirizzamento = indirizzo dell'app con la barra finale → app **In produzione** (in «test» l'accesso scade ogni 7 giorni).
+- Google Drive compare solo se in `config.js` c'è `googleClientId` (identificativo pubblico). `googleTokenUrl` indica il passaggio `/gtoken` del server (vedi sotto).
+- Configurazione una tantum nella console Google (account del proprietario): progetto → abilitare *Google Drive API* → Branding (home page = indirizzo dell'app, privacy = `privacy.html` dell'app, dominio autorizzato = dominio di GitHub Pages) → Accesso ai dati: solo `drive.file` → Client di tipo *Applicazione web* con URI di reindirizzamento = indirizzo dell'app con la barra finale → app **In produzione** (in «test» l'accesso scade ogni 7 giorni). Poi: Client ID in `config.js` e in `server/wrangler.toml`, «client secret» **solo su Cloudflare** (vedi sotto).
+
+#### Accesso tramite il server (`/gtoken`)
+Google chiede il «client secret» anche alle app che girano nel browser, ma il segreto non può stare nell'app né in questo repository (che è pubblico). Per questo l'app non chiede l'accesso direttamente a Google: manda la richiesta al passaggio `/gtoken` del server dei promemoria, che aggiunge il segreto e la gira a Google.
+- Accetta solo richieste dall'indirizzo dell'app e con il suo Client ID, e solo due tipi: primo accesso e rinnovo dell'accesso. Gli altri campi vengono scartati.
+- Non salva niente (né codici né chiavi di accesso) e non restituisce mai il segreto all'app.
+- Il segreto si chiama `GOOGLE_CLIENT_SECRET` ed esiste **solo** come segreto del Worker su Cloudflare. Il Client ID (pubblico) sta in `config.js` (`googleClientId`) e in `server/wrangler.toml` (`GOOGLE_CLIENT_ID`): i due devono essere uguali.
+- Inserire o cambiare il segreto: pannello di Cloudflare → *Workers & Pages* → `idee-promemoria` → *Impostazioni* → *Variabili e segreti* → tipo **Segreto** (oppure `cd server && npx wrangler secret put GOOGLE_CLIENT_SECRET`). Mai nell'app, nel repository o in chat. L'app non va ripubblicata.
+- **Se il server non risponde**: il rinnovo dell'accesso (circa ogni ora) non riesce e la sincronizzazione con Drive si ferma. Le idee restano sul telefono e la sincronizzazione riprova da sola ai giri successivi.
+- **Se il segreto è sbagliato o è stato cambiato su Google**: l'app scrive «Accesso scaduto: ricollega». Ricollegarsi non basta: prima va corretto il segreto su Cloudflare.
+- Collaudo senza rete (Google finto): `node test/worker-gtoken-test.js`.
 
 OneDrive/SharePoint: richiede la registrazione dell'app (Microsoft Entra ID).
 
@@ -72,20 +82,21 @@ Server gratuito su **Cloudflare Workers + D1** (`server/`); indirizzo in `config
 - Pulsanti nella notifica: **⏰ Rimanda** (1 ora; dopo le 18 → domani alle 9) e **✓ Fatto**, senza aprire l'app.
 - Promemoria ricorrenti: ogni giorno, giorni feriali, ogni settimana, ogni 2 settimane, ogni mese. Allo scatto la serie passa alla data successiva e l'idea resta "da riprendere" finché non tocchi Fatto. "Rimanda" su un ricorrente aggiunge un avviso extra senza spostare la serie. Google Calendar e file .ics ricevono anche la ripetizione.
 - iPhone: solo con l'app installata sulla schermata Home (iOS 16.4+). I pulsanti nella notifica ci sono su Android; su iPhone si tocca la notifica e si usa Fatto/Rimanda nell'idea.
-- Chiave privata VAPID: solo come segreto del Worker (`VAPID_PRIVATE_JWK`), mai nel repository. Chiave pubblica in `config.js`.
-- Ripubblicare: `cd server && npx wrangler deploy` (token Cloudflare con permessi Workers + D1 Modifica, salvato nell'ambiente di lavoro).
+- Lo stesso server fa anche da passaggio per l'accesso a Google Drive (`/gtoken`, vedi *Google Drive*).
+- Segreti del Worker, mai nel repository: `VAPID_PRIVATE_JWK` (chiave privata VAPID; la chiave pubblica è in `config.js`) e `GOOGLE_CLIENT_SECRET`.
+- Ripubblicare: `cd server && npx wrangler deploy` (token Cloudflare con permessi Workers + D1 Modifica, salvato nell'ambiente di lavoro). Il token serve solo per ripubblicare: se scade, il server continua a funzionare, ma va rinnovato prima di poter pubblicare modifiche.
 - Piano gratuito Cloudflare: 100.000 richieste/giorno, cron ogni minuto, D1 500 MB.
 
 ## Regole e decisioni
 - **Dove si salva il progetto Idee: SOLO su GitHub (questo repository).** Mai su SharePoint, OneDrive o archivi aziendali (decisione 25/11/2026). Stato e decisioni aggiornate: `STATO.md`; regole fisse: `CLAUDE.md`; decisioni iniziali: `docs/Decisioni_App_Idee_2026-11-25.md`.
-- OneDrive e Google Drive: si attivano solo quando un utente li chiederà (decisione 25/11/2026).
+- OneDrive: si attiva solo quando un utente lo chiederà (decisione 25/11/2026). Google Drive: attivo dal 15/12/2026.
 - Nessun riepilogo email settimanale (decisione 25/11/2026).
-- Dati sul telefono (IndexedDB) + copia automatica su Dropbox `/09 - IDEE` quando collegato.
+- Dati sul telefono (IndexedDB) + copia automatica nel cloud collegato (Dropbox o Google Drive), cartella `09 - IDEE`.
 - Eliminare una categoria non cancella idee: passano alla categoria superiore; le sottocategorie salgono di livello.
 - Categorie iniziali di esempio (funzione `seed()` in `app.js`): create solo in un'app nuova, modificabili; non vengono portate su un Dropbox che contiene già idee.
 
 ## Collaudo
-Prove automatiche con un Dropbox finto (nessun accesso a Dropbox vero né al server), da lanciare prima di ogni pubblicazione che tocca sincronizzazione o backup:
+Prove automatiche con Dropbox, Drive e Google finti (nessun accesso ai servizi veri né al server), da lanciare prima di ogni pubblicazione che tocca sincronizzazione, backup o server:
 ```
 python3 -m http.server 8765        # dalla cartella del progetto
 node test/sync-test.js             # 14 prove di sincronizzazione (ONLY=<lettera> per una sola)
@@ -94,8 +105,9 @@ node test/promemoria-backup-test.js # avviso dei 30 giorni
 node test/sync-log-test.js         # elenco delle ultime sincronizzazioni
 node test/csv-test.js              # esporta in CSV
 node test/gdrive-test.js           # Google Drive (Drive finto) e passaggio da Dropbox
+node test/worker-gtoken-test.js    # passaggio /gtoken del server (Google finto)
 ```
-Richiedono Node.js e Playwright con Chromium.
+Richiedono Node.js e Playwright con Chromium (`worker-gtoken-test.js` solo Node.js, senza il server locale).
 
 **Collaudo automatico**: `.github/workflows/collaudo.yml` lancia queste prove su GitHub a ogni invio (su `main` e sui rami) e si può lanciare a mano da Actions. Segnala l'errore dopo l'invio, non blocca la pubblicazione.
 
@@ -105,4 +117,4 @@ Richiedono Node.js e Playwright con Chromium.
 Ogni pubblicazione che cambia i file dell'app deve aumentare il numero di versione in `sw.js` (`const V = 'idee-vNN'`): così il telefono scarica la versione nuova (sempre dalla rete, mai dalla memoria del browser). Il telefono la usa alla riapertura successiva dell'app.
 
 ## File
-`index.html` interfaccia · `styles.css` grafica · `app.js` logica · `sync.js` sincronizzazione cloud · `config.js` chiavi pubbliche · `reminder-core.js` logica promemoria (app + service worker) · `push.js` notifiche · `sw.js` offline · `manifest.webmanifest` installazione · `vendor/lucide.min.js` icone Lucide 0.468 · `privacy.html` informativa privacy (richiesta da Google)
+`index.html` interfaccia · `styles.css` grafica · `app.js` logica · `sync.js` sincronizzazione cloud · `config.js` chiavi pubbliche · `reminder-core.js` logica promemoria (app + service worker) · `push.js` notifiche · `sw.js` offline · `manifest.webmanifest` installazione · `vendor/lucide.min.js` icone Lucide 0.468 · `privacy.html` informativa privacy (richiesta da Google) · `server/worker.js` server dei promemoria e passaggio `/gtoken` (`server/wrangler.toml` configurazione pubblica, `server/schema.sql` database)
