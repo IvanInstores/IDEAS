@@ -66,13 +66,14 @@ App per smartphone (web app installabile) per raccogliere idee: testo, dettatura
 16. (15/12) Da questa sessione cloud non si può scrivere alle chat sul PC: i messaggi per MENTAT passano dall'utente, in un blocco unico da incollare.
 17. (15/12) Il «client secret» di Google sta **solo su Cloudflare** (segreto del server dei promemoria); l'app e l'archivio non lo contengono mai.
 18. (15/12) Cartella su Drive: `Il mio Drive/00 - ARCHIVIO/09 - IDEE` (creata dall'app, spostata a mano dall'utente).
+19. (15/12) **Niente condivisione di un'idea ai soci** con messaggio già composto: idea scartata dall'utente, non riproporre.
 
 ## Cose aperte, in ordine
 1. **Chiave Cloudflare**: scade il **15/12/2027**; prima di allora rifarla (stessa procedura del 15/12). Serve **solo per ripubblicare** il server: se scade, promemoria e accesso a Drive continuano a funzionare (il 15/12 avevo detto il contrario: sbagliato, corretto).
 2. **Dipendenza nuova da sapere**: la sincronizzazione con Google Drive passa dal server Cloudflare a ogni rinnovo dell'accesso (circa ogni ora). Se il server è fermo, la sincronizzazione si ferma (le idee restano sul telefono). Dal 15/12 il controllo giornaliero «sito risponde» verifica anche `/gtoken` (segreto giusto, Client ID uguale, altri siti rifiutati): un guasto arriva come errore su GitHub.
 
 ## Prossimo passo
-Nessun lavoro in corso. Idee proposte, non decise: (b) condividere un'idea ai soci con un messaggio già composto; (c) pulsante «Dimentica» per il cloud messo da parte (oggi manca: c'è solo «Torna a …»), più una riga nel README su come togliere l'accesso dal sito del cloud. Prima di ogni pubblicazione che tocca sincronizzazione o backup: lanciare tutte le prove (`README.md` → Collaudo, più `test/worker-gtoken-test.js`) e aumentare la versione in `sw.js`.
+Nessun lavoro in corso. Idea proposta, non decisa: pulsante «Dimentica» per il cloud messo da parte (oggi manca: c'è solo «Torna a …»), più una riga nel README su come togliere l'accesso dal sito del cloud. Prima di ogni pubblicazione che tocca sincronizzazione o backup: lanciare tutte le prove (`README.md` → Collaudo, più `test/worker-gtoken-test.js`) e aumentare la versione in `sw.js`.
 
 ## Cosa deve fare l'utente
 1. Nell'app **non toccare «Torna a Dropbox»** (l'accesso è revocato: darebbe «Accesso scaduto»; si rimedia con «Torna a Google Drive»). «Scollega» nell'app scollegherebbe Google Drive.
