@@ -4,7 +4,7 @@ Ultimo aggiornamento: **15/12/2026**. Regole fisse in `CLAUDE.md`, funzionamento
 
 ## Dove siamo
 App per smartphone (web app installabile) per raccogliere idee: testo, dettatura, audio, disegni, foto, video; categorie, stati, promemoria con notifiche, vista «Da fare», copia su Dropbox. In uso ogni giorno sul telefono dell'utente.
-**Versione online: `idee-v25`** (15/12/2026). **Il telefono sincronizza con Google Drive personale**, cartella `Il mio Drive/00 - ARCHIVIO/09 - IDEE` (3 idee, nessun allegato), verificato dal Drive. **Dropbox non è più in uso**: l'utente ha tolto la cartella `09 - IDEE` da Dropbox (15/12). Messaggio a MENTAT inoltrato. «Esporta in CSV» verificato in Excel dall'utente. **README aggiornato con `/gtoken` sul ramo**, in attesa del sì per `main`.
+**Versione online: `idee-v25`** (15/12/2026). **Il telefono sincronizza con Google Drive personale**, cartella `Il mio Drive/00 - ARCHIVIO/09 - IDEE` (3 idee, nessun allegato), verificato dal Drive. **Dropbox non è più in uso**: l'utente ha tolto la cartella `09 - IDEE` da Dropbox (15/12). Messaggio a MENTAT inoltrato. «Esporta in CSV» verificato in Excel dall'utente. **README aggiornato con `/gtoken`, su `main` dal 15/12** (sì dell'utente).
 
 ## Fatto e come è stato verificato
 | Cosa | Verifica |
@@ -32,7 +32,7 @@ App per smartphone (web app installabile) per raccogliere idee: testo, dettatura
 | **CSV in Excel** | Verificato dall'utente il 15/12: colonne, accenti e date a posto |
 | **Cartella `09 - IDEE` tolta da Dropbox** (15/12, dall'utente) | Dal connettore Dropbox: `/09 - IDEE` non esiste più e la ricerca per nome non la trova altrove. «Scollega» nell'app: non verificabile da qui. Recuperabile dal cestino di Dropbox per un periodo (supposto: 30 giorni) |
 | **Messaggio a MENTAT** sul passaggio a Drive | Inoltrato dall'utente (riferito il 15/12) |
-| **README aggiornato** (`5b4f699`, solo sul ramo): passaggio `/gtoken`, segreto solo su Cloudflare (corretta la frase sbagliata «il client secret non serve»), cosa succede se il server non risponde o il segreto è sbagliato, Google Drive attivo, prova `worker-gtoken-test` nell'elenco, file del server | `test/worker-gtoken-test.js` 9/9 OK; ricerca nomi nel README: nessuno. Il README non è tra i file dell'app in `sw.js`: niente cambio di versione |
+| **README aggiornato** (`5b4f699`, su `main` dal 15/12 con il sì dell'utente; solo `README.md`): passaggio `/gtoken`, segreto solo su Cloudflare (corretta la frase sbagliata «il client secret non serve»), cosa succede se il server non risponde o il segreto è sbagliato, Google Drive attivo, prova `worker-gtoken-test` nell'elenco, file del server | `test/worker-gtoken-test.js` 9/9 OK; ricerca nomi nel README: nessuno. Il README non è tra i file dell'app in `sw.js`: niente cambio di versione. Dopo l'invio su `main`: Collaudo, «Sito risponde» e pubblicazione verdi; pagina e file principali 200, `sw.js` = v25, README online con `/gtoken`, server promemoria 200 |
 | **Uso Cloudflare verificato (02/12)**: server promemoria, 1 solo cron (`* * * * *`) su 5 consentiti dal piano gratuito; ~1.440 richieste/giorno su 100.000 (circa 1,4%), 0 errori negli ultimi 7 giorni; database D1: ~1.440 righe lette/giorno su 5 milioni, ~0 scritte su 100.000, dimensione ~24 KB su 5 GB totali; CPU per invocazione non misurata (limite 10 ms, query leggera: supposto ampio margine) | Statistiche di Cloudflare in sola lettura; limiti del piano dalla documentazione ufficiale |
 | **Collaudo automatico su GitHub** (`adeee90`): `.github/workflows/collaudo.yml` lancia sync-test, backup-test, promemoria-backup-test e il controllo di `sw.js` a ogni invio. Non blocca la pubblicazione, avvisa dopo. Non toccata l'app (resta v20) | Eseguito sul ramo e su `main`: esito success. Mai visto fallire dal vivo (supposto: email di GitHub in caso di errore) |
 | **Controllo «il sito risponde»** (`c81c654`): `.github/workflows/sito.yml` + `test/sito-risponde.sh`. Dopo ogni invio su `main` aspetta la versione giusta online e controlla pagina, 13 file e server promemoria; ogni giorno alle 07:17 circa. Solo lettura, avvisa e non blocca. Aggiunta mia: controllo del server promemoria | Prove in locale: sito vero OK; indirizzo sbagliato → ERRORE; versione diversa → ERRORE. Su GitHub: success sul ramo e su `main` (insieme al collaudo); sito 200, `sw.js` = v20. Supposti: email di GitHub in caso di errore; spegnimento dei controlli giornalieri dopo 60 giorni senza attività |
@@ -67,15 +67,13 @@ App per smartphone (web app installabile) per raccogliere idee: testo, dettatura
 18. (15/12) Cartella su Drive: `Il mio Drive/00 - ARCHIVIO/09 - IDEE` (creata dall'app, spostata a mano dall'utente).
 
 ## Cose aperte, in ordine
-1. **README su `main`**: pronto sul ramo (`5b4f699`), serve il **sì** dell'utente per portarlo su `main`.
-2. **Chiave Cloudflare**: scade il **15/12/2027**; prima di allora rifarla (stessa procedura del 15/12). Serve **solo per ripubblicare** il server: se scade, promemoria e accesso a Drive continuano a funzionare (il 15/12 avevo detto il contrario: sbagliato, corretto).
-3. **Dipendenza nuova da sapere**: la sincronizzazione con Google Drive passa dal server Cloudflare a ogni rinnovo dell'accesso (circa ogni ora). Se il server è fermo, la sincronizzazione si ferma (le idee restano sul telefono). Il controllo giornaliero «sito risponde» guarda il server, non ancora `/gtoken`.
+1. **Chiave Cloudflare**: scade il **15/12/2027**; prima di allora rifarla (stessa procedura del 15/12). Serve **solo per ripubblicare** il server: se scade, promemoria e accesso a Drive continuano a funzionare (il 15/12 avevo detto il contrario: sbagliato, corretto).
+2. **Dipendenza nuova da sapere**: la sincronizzazione con Google Drive passa dal server Cloudflare a ogni rinnovo dell'accesso (circa ogni ora). Se il server è fermo, la sincronizzazione si ferma (le idee restano sul telefono). Il controllo giornaliero «sito risponde» guarda il server, non ancora `/gtoken`.
 
 ## Prossimo passo
-Attendere il sì per portare il README su `main`. Idee proposte, non decise: (a) far controllare anche `/gtoken` al controllo giornaliero «sito risponde» (prova senza toccare Google: risponde 400 se il segreto c'è, 503 se manca); (b) condividere un'idea ai soci con un messaggio già composto. Prima di ogni pubblicazione che tocca sincronizzazione o backup: lanciare tutte le prove (`README.md` → Collaudo, più `test/worker-gtoken-test.js`) e aumentare la versione in `sw.js`.
+Nessun lavoro in corso. Idee proposte, non decise: (a) far controllare anche `/gtoken` al controllo giornaliero «sito risponde» (prova senza toccare Google: risponde 400 se il segreto c'è, 503 se manca); (b) condividere un'idea ai soci con un messaggio già composto. Prima di ogni pubblicazione che tocca sincronizzazione o backup: lanciare tutte le prove (`README.md` → Collaudo, più `test/worker-gtoken-test.js`) e aumentare la versione in `sw.js`.
 
 ## Cosa deve fare l'utente
-1. Dire sì o no al README su `main`.
-2. Se non l'ha già fatto: nell'app, pannello di Dropbox → «Scollega» (così «Torna a Dropbox» non punta a una cartella che non c'è più).
-3. Usare l'app normalmente e segnalare qualsiasi avviso strano (non toccare «Ignora e continua» senza aver guardato nella cartella `Allegati`).
-4. Fare ogni tanto ⚙ → Scarica backup (l'app lo ricorda ogni 30 giorni).
+1. Se non l'ha già fatto: nell'app, pannello di Dropbox → «Scollega» (così «Torna a Dropbox» non punta a una cartella che non c'è più).
+2. Usare l'app normalmente e segnalare qualsiasi avviso strano (non toccare «Ignora e continua» senza aver guardato nella cartella `Allegati`).
+3. Fare ogni tanto ⚙ → Scarica backup (l'app lo ricorda ogni 30 giorni).
