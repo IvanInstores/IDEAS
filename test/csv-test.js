@@ -16,7 +16,7 @@ function parse(t) { // lettore CSV con separatore «;» e virgolette
   await p.goto(BASE); await p.waitForFunction(() => window.Sync && Sync.cfg);
   await p.evaluate(async () => {
     for (const k of await DB.all('cats')) await DB.del('cats', k.id); for (const k of await DB.all('ideas')) await DB.del('ideas', k.id);
-    const t = new Date(2026, 11, 2, 14, 5).getTime(); const cats = [{ id: 'c1', name: 'Lavoro', color: '#4C7BD9', parentId: null, createdAt: t }, { id: 'c2', name: 'Clienti', color: '#5E9A84', parentId: 'c1', createdAt: t }];
+    const t = new Date(2030, 11, 2, 14, 5).getTime(); const cats = [{ id: 'c1', name: 'Lavoro', color: '#4C7BD9', parentId: null, createdAt: t }, { id: 'c2', name: 'Clienti', color: '#5E9A84', parentId: 'c1', createdAt: t }];
     await DB.putMany('cats', cats);
     const mk = (id, o) => normalizeIdea({ id, text: '', catId: 'c2', createdAt: t, updatedAt: t, blocks: [], status: 'valutazione', ...o });
     await DB.putMany('ideas', [
@@ -40,8 +40,8 @@ function parse(t) { // lettore CSV con separatore «;» e virgolette
   ok('5 punto e virgola, virgolette, a capo e accenti restano intatti', rows[1][2] === 'Idea; con punto e virgola' && rows[1][3] === 'Riga 1\nRiga "2" con virgolette\nÈ à ù €');
   ok('6 testi che iniziano con = + - @ non diventano formule (apostrofo davanti)', rows.some(x => x[2] === "'=SOMMA(1;2)") && rows.some(x => x[3] === "'-5 e +3 e @x"));
   const c = rows.find(x => x[3] === 'Solo testo senza titolo');
-  ok('7 senza titolo: prima riga del testo; senza categoria: vuoto; promemoria e ripetizione', c[2] === 'Solo testo senza titolo' && c[4] === '' && c[5] === 'Nuova' && /^03\/12\/2026 14:05$/.test(c[6]) && c[7].length > 0);
-  ok('8 categoria con percorso e data nel formato GG/MM/AAAA hh:mm', rows[1][4].includes('Lavoro') && rows[1][4].includes('Clienti') && /^02\/12\/2026 14:04$/.test(rows[1][0]));
+  ok('7 senza titolo: prima riga del testo; senza categoria: vuoto; promemoria e ripetizione', c[2] === 'Solo testo senza titolo' && c[4] === '' && c[5] === 'Nuova' && /^03\/12\/2030 14:05$/.test(c[6]) && c[7].length > 0);
+  ok('8 categoria con percorso e data nel formato GG/MM/AAAA hh:mm', rows[1][4].includes('Lavoro') && rows[1][4].includes('Clienti') && /^02\/12\/2030 14:04$/.test(rows[1][0]));
   const d = rows.find(x => x[2] === 'Con allegati'); ok('9 allegati contati per tipo', d[8] === '2 foto, 1 audio');
   ok('10 ordine dal più recente e nessun allegato incluso', rows[1][2].startsWith('Idea;') && !txt.includes('data:') && raw.length < 3000);
   ok('11 il backup non viene toccato (data ultimo backup invariata)', await p.evaluate(() => !S.backup.last));
