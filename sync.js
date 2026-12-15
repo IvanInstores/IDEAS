@@ -142,8 +142,9 @@ const GoogleDrive = {
     catch (e) { if (!e.stale) throw e; this.ids.clear(); try { return await fn(); } catch (e2) { throw e2.stale ? new Error('cartella non trovata') : e2; } }
   },
   stale() { const e = new Error('stale'); e.stale = true; return e; },
+  // parent null = ovunque nel Drive (tra i file dell'app): così la cartella principale si ritrova anche se Ivan la sposta a mano
   async find(auth, parent, name, folder) {
-    const q = `name = '${this.esc(name)}' and '${parent}' in parents and trashed = false and mimeType ${folder ? '=' : '!='} 'application/vnd.google-apps.folder'`;
+    const q = `name = '${this.esc(name)}'${parent ? ` and '${parent}' in parents` : ''} and trashed = false and mimeType ${folder ? '=' : '!='} 'application/vnd.google-apps.folder'`;
     const r = await this.api(auth, 'https://www.googleapis.com/drive/v3/files?' + new URLSearchParams({ q, fields: 'files(id)', orderBy: 'createdTime', pageSize: '10', spaces: 'drive' }));
     if (r.status === 404) throw this.stale();
     if (!r.ok) throw new Error('find ' + r.status);
@@ -162,7 +163,7 @@ const GoogleDrive = {
       key += '/' + s;
       let id = this.ids.get(key);
       if (!id) {
-        id = await this.find(auth, parent, s, true);
+        id = await this.find(auth, parent === 'root' ? null : parent, s, true);
         if (!id && create) id = await this.mkfolder(auth, parent, s);
         if (!id) return null;
         this.ids.set(key, id);
@@ -216,10 +217,11 @@ const GoogleDrive = {
     });
   },
   async folders(auth) {
-    const q = "mimeType = 'application/vnd.google-apps.folder' and 'root' in parents and trashed = false";
+    const q = "mimeType = 'application/vnd.google-apps.folder' and trashed = false";
     const r = await this.api(auth, 'https://www.googleapis.com/drive/v3/files?' + new URLSearchParams({ q, fields: 'files(name)', pageSize: '100', spaces: 'drive' }));
     if (!r.ok) throw new Error('list ' + r.status);
-    return ((await r.json()).files || []).map(f => '/' + f.name).sort((a, b) => a.localeCompare(b, 'it'));
+    const names = ((await r.json()).files || []).map(f => f.name).filter(n => n !== 'Allegati' && n !== '_app');
+    return [...new Set(names)].map(n => '/' + n).sort((a, b) => a.localeCompare(b, 'it'));
   },
   async mkdir(auth, path) { await this.fresh(() => this.folderId(auth, this.segs(path), true)); },
   async revoke(auth) { try { await fetch('https://oauth2.googleapis.com/revoke', { method: 'POST', body: new URLSearchParams({ token: auth.refresh }) }); } catch {} this.ids.clear(); },

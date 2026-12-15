@@ -34,7 +34,7 @@ function fakeDrive() {
       const parent = (q.match(/'([^']+)' in parents/) || [])[1];
       const wantFolder = /mimeType = 'application\/vnd.google-apps.folder'/.test(q), noFolder = /mimeType != /.test(q);
       D.log.push('list ' + (name || '*'));
-      const out = [...files.values()].filter(f => visible(f) && !f.trashed && f.parents[0] === parent && (name === undefined || f.name === name)
+      const out = [...files.values()].filter(f => visible(f) && !f.trashed && (parent === undefined || f.parents[0] === parent) && (name === undefined || f.name === name)
         && (!wantFolder || f.mimeType === FOLDER_T) && (!noFolder || f.mimeType !== FOLDER_T)).sort((a, b) => a.createdTime - b.createdTime);
       return route.fulfill({ json: { files: out.map(f => ({ id: f.id, name: f.name })) } });
     }
@@ -237,6 +237,30 @@ const confirm = async p => { await p.waitForSelector('#dlg[open]'); await p.clic
     ok(`I2 login ${how}: di nuovo su Dropbox, sincronizzazione OK, idee tutte presenti`, await p.evaluate(n => !Sync.cfg.lastError && S.ideas.length === n && S.ideas.length === 2, before));
     ok(`I3 login ${how}: nessun errore nella pagina`, errors.length === 0);
     await ctx.close();
+  }
+
+  // J. Ivan sposta a mano «09 - IDEE» dentro «00 - ARCHIVIO» (cartella non creata dall'app): l'app la ritrova, niente cartella nuova
+  {
+    const arch = D.add({ name: '00 - ARCHIVIO', parents: ['root'], mimeType: FOLDER_T, external: true });
+    const top = D.byPath('/09 - IDEE')[0]; top.parents = [arch.id];
+    const { ctx, p, errors } = await page(b, D);
+    await setDrive(p); await p.reload(); await waitSync(p, 1);
+    await p.evaluate(async () => { const t = Date.now(); const i = normalizeIdea({ id: 'g9', title: 'Dopo lo spostamento', text: 'x', createdAt: t, updatedAt: t, blocks: [] }); await DB.put('ideas', i); S.ideas.push(i); });
+    await p.evaluate(() => Sync.run('manual')); await p.waitForFunction(() => !Sync.busy);
+    const json = D.byPath('/00 - ARCHIVIO/09 - IDEE/_app/idee.json', true)[0];
+    ok('J1 cartella spostata in 00 - ARCHIVIO: l\'app la ritrova e scrive lì', !!json && JSON.parse(json.data.toString()).ideas.some(i => i.id === 'g9') && await p.evaluate(() => !Sync.cfg.lastError));
+    ok('J2 nessuna nuova «09 - IDEE» creata nella radice', D.appFiles().filter(f => !f.trashed && f.name === '09 - IDEE').length === 1);
+    // telefono nuovo: nel collegamento guidato trova la cartella spostata
+    const q2 = await page(b, D);
+    await q2.p.evaluate(() => DB.setMeta('sync', { provider: 'gdrive', folder: null, auth: { refresh: 'gr', access: 'gx', exp: Date.now() + 3e6 }, appKey: 'cid-test' }));
+    await q2.p.reload(); await q2.p.waitForFunction(() => window.Sync && Sync.cfg);
+    await q2.p.evaluate(() => Wizard.open('folder')); await q2.p.waitForSelector('[data-folder]');
+    const list = await q2.p.$$eval('[data-folder]', els => els.map(e => e.dataset.folder));
+    ok('J3 telefono nuovo: il collegamento guidato propone «09 - IDEE» (non Allegati né _app)', list.join() === '/09 - IDEE');
+    await q2.p.click('[data-folder="/09 - IDEE"]'); await q2.p.waitForFunction(() => Sync.cfg.lastSync && !Sync.busy, null, { timeout: 20000 });
+    ok('J4 telefono nuovo: riceve tutte le idee dalla cartella spostata', await q2.p.evaluate(() => !Sync.cfg.lastError && S.ideas.some(i => i.id === 'g9') && S.ideas.some(i => i.id === 'g1')));
+    ok('J5 nessun errore nella pagina', errors.length === 0 && q2.errors.length === 0);
+    await ctx.close(); await q2.ctx.close();
   }
 
   // H. sola lettura con Google Drive: legge ma non scrive niente
