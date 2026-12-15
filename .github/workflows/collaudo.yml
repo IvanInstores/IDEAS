@@ -54,5 +54,9 @@ jobs:
           export NODE_PATH="$RUNNER_TEMP/pw/node_modules"
           node test/gdrive-test.js | tee "$RUNNER_TEMP/gdrive.log"
           grep -q "GOOGLE DRIVE: OK" "$RUNNER_TEMP/gdrive.log"
+      - name: Prova del passaggio /gtoken del server dei promemoria
+        run: |
+          node test/worker-gtoken-test.js | tee "$RUNNER_TEMP/gtoken.log"
+          grep -q "SERVER GTOKEN: OK" "$RUNNER_TEMP/gtoken.log"
       - name: Il numero di versione in sw.js esiste
         run: grep -Eq "const V = 'idee-v[0-9]+'" sw.js

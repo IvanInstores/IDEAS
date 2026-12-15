@@ -15,7 +15,8 @@ function fakeDrive() {
   D.route = async (route) => {
     const r = route.request(), u = new URL(r.url()), m = r.method();
     if (u.host === 'accounts.google.com') { D.authUrl = u; return route.fulfill({ body: '<html>login Google finto</html>', contentType: 'text/html' }); }
-    if (u.host === 'oauth2.googleapis.com') {
+    if (u.host === 'oauth2.googleapis.com' || u.pathname === '/gtoken') {
+      if (u.pathname === '/gtoken') D.viaServer = (D.viaServer || 0) + 1;
       if (u.pathname === '/revoke') { D.log.push('revoke'); return route.fulfill({ json: {} }); }
       const b = new URLSearchParams(r.postData() || '');
       D.log.push('token ' + b.get('grant_type'));
@@ -83,7 +84,7 @@ function fakeDropbox() {
 async function page(browser, D, X, { clientId = 'cid-test', url = BASE } = {}) {
   const ctx = await browser.newContext({ serviceWorkers: 'block' });
   await ctx.addInitScript(id => { Object.defineProperty(self, 'IDEE_CONFIG', { configurable: true, set(v) { Object.defineProperty(self, 'IDEE_CONFIG', { value: { ...v, googleClientId: id }, writable: true }); } }); }, clientId);
-  await ctx.route(/accounts\.google\.com|googleapis\.com/, D.route);
+  await ctx.route(/accounts\.google\.com|googleapis\.com|workers\.dev\/gtoken/, D.route);
   const other = [];
   await ctx.route(/dropboxapi\.com/, X ? X.route : (rt => { other.push(rt.request().url()); rt.fulfill({ status: 500, body: '' }); }));
   const p = await ctx.newPage(); const errors = [];
@@ -122,7 +123,7 @@ const confirm = async p => { await p.waitForSelector('#dlg[open]'); await p.clic
     ok('A2 nome proposto per la cartella: «09 - IDEE»', await p.inputValue('#wizNew') === '09 - IDEE');
     await p.click('[data-go="mkdir"]');
     await p.waitForFunction(() => Sync.cfg.lastSync && !Sync.busy, null, { timeout: 20000 });
-    ok('A3 nessun «client secret» inviato a Google', !D.secretSent);
+    ok('A3 l\'app non invia mai il «client secret»; l\'accesso passa dal server dei promemoria', !D.secretSent && D.viaServer > 0);
     const json = D.byPath('/09 - IDEE/_app/idee.json')[0], md = D.byPath('/09 - IDEE/Elenco idee.md')[0];
     const att = D.appFiles().filter(f => !f.trashed && D.path(f).startsWith('/09 - IDEE/Allegati/'));
     ok('A4 su Drive: cartella 09 - IDEE con _app/idee.json, Elenco idee.md e i 2 allegati', !!json && !!md && att.length === 2 && D.byPath('/09 - IDEE').length === 1);
@@ -216,7 +217,7 @@ const confirm = async p => { await p.waitForSelector('#dlg[open]'); await p.clic
   // I. passaggio interrotto: il login Google non riesce (annullato o rifiutato) → si torna a Dropbox senza perdere niente
   for (const how of ['annullato', 'token rifiutato']) {
     const D4 = fakeDrive(), X = fakeDropbox();
-    if (how === 'token rifiutato') { const orig = D4.route; D4.route = async rt => { const u = new URL(rt.request().url()); if (u.host === 'oauth2.googleapis.com' && u.pathname === '/token') return rt.fulfill({ status: 400, json: { error: 'invalid_request', error_description: 'client_secret is missing.' } }); return orig(rt); }; }
+    if (how === 'token rifiutato') { const orig = D4.route; D4.route = async rt => { const u = new URL(rt.request().url()); if (u.pathname === '/gtoken' || (u.host === 'oauth2.googleapis.com' && u.pathname === '/token')) return rt.fulfill({ status: 400, json: { error: 'invalid_request', error_description: 'client_secret is missing.' } }); return orig(rt); }; }
     const { ctx, p, errors } = await page(b, D4, X);
     await seedIdeas(p);
     await p.evaluate(() => DB.setMeta('sync', { provider: 'dropbox', folder: '/09 - IDEE', auth: { refresh: 'r', access: 'x', exp: Date.now() + 1e7 }, appKey: self.IDEE_CONFIG.dropboxAppKey, lastSync: null }));

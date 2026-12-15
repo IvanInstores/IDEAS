@@ -2,7 +2,9 @@
    Salva solo: id dispositivo (casuale), id idea, ora del promemoria, indirizzo push del telefono.
    Nessun testo delle idee: la notifica è "vuota" e il telefono la completa leggendo i propri dati.
    Ogni minuto (cron) invia le notifiche scadute.
-   Segreto richiesto: VAPID_PRIVATE_JWK (chiave privata VAPID in formato JWK). Variabile: VAPID_PUBLIC. */
+   Segreto richiesto: VAPID_PRIVATE_JWK (chiave privata VAPID in formato JWK). Variabile: VAPID_PUBLIC.
+   Google Drive: /gtoken aggiunge il «client secret» di Google (segreto GOOGLE_CLIENT_SECRET, solo su Cloudflare)
+   alle richieste di accesso dell'app e le gira a Google. Il server non salva niente: né codici né chiavi di accesso. */
 
 const ALLOWED_ORIGINS = ['https://ivaninstores.github.io', 'http://localhost:8765'];
 const SUBJECT = 'https://ivaninstores.github.io/IDEAS/';
@@ -45,10 +47,26 @@ async function sendPush(env, sub) {
   return r.status;
 }
 
+// Accesso a Google Drive: Google vuole il «client secret» anche con PKCE, e il segreto non può stare nell'app.
+// Solo dall'indirizzo dell'app, solo per il Client ID dell'app, solo verso il server di Google. Niente viene salvato.
+async function googleToken(req, env) {
+  if (!ALLOWED_ORIGINS.includes(req.headers.get('Origin'))) return json(req, { error: 'origin' }, 403);
+  if (!env.GOOGLE_CLIENT_SECRET || !env.GOOGLE_CLIENT_ID) return json(req, { error: 'not_configured' }, 503);
+  let f; try { f = new URLSearchParams(await req.text()); } catch { return json(req, { error: 'body' }, 400); }
+  const grant = f.get('grant_type');
+  if (f.get('client_id') !== env.GOOGLE_CLIENT_ID || !['authorization_code', 'refresh_token'].includes(grant)) return json(req, { error: 'invalid_request' }, 400);
+  const keep = grant === 'authorization_code' ? ['code', 'code_verifier', 'redirect_uri'] : ['refresh_token'];
+  const out = new URLSearchParams({ grant_type: grant, client_id: env.GOOGLE_CLIENT_ID, client_secret: env.GOOGLE_CLIENT_SECRET });
+  for (const k of keep) { const v = f.get(k); if (!v || v.length > 2048) return json(req, { error: 'invalid_request' }, 400); out.set(k, v); }
+  const r = await fetch('https://oauth2.googleapis.com/token', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: out });
+  return new Response(await r.text(), { status: r.status, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', ...cors(req) } });
+}
+
 async function handle(req, env) {
   if (req.method === 'OPTIONS') return new Response(null, { headers: cors(req) });
   const url = new URL(req.url);
   if (req.method === 'GET' && url.pathname === '/') return json(req, { ok: true, app: 'idee-promemoria' });
+  if (req.method === 'POST' && url.pathname === '/gtoken') return googleToken(req, env);
   if (req.method !== 'POST') return json(req, { error: 'method' }, 405);
   let b; try { b = await req.json(); } catch { return json(req, { error: 'json' }, 400); }
   if (!validDevice(b.device)) return json(req, { error: 'device' }, 400);
