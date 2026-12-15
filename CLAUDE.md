@@ -20,6 +20,7 @@
 
 ## Decisioni dell'utente da non rimettere in discussione
 - **Cartella Dropbox: `09 - IDEE`**, con l'app Dropbox ad accesso completo. Scelta consapevole dell'utente (02/12/2026): **non riproporre** la cartella dedicata («Cartella dell'app», `Applicazioni`), nemmeno per motivi di sicurezza.
+- **Dal 15/12/2026 `09 - IDEE` passa su Google Drive personale** (decisione dell'utente; lo spostamento lo coordina MENTAT). L'app usa solo il permesso `drive.file`. Percorso finale `Il mio Drive/00 - ARCHIVIO/09 - IDEE`. Dropbox resta **messo da parte** finché l'utente non ha controllato tutto: scollegarlo o togliere la cartella richiede un sì separato.
 - **Archivio GitHub: resta pubblico** e l'app resta su GitHub Pages (scelta dell'utente, 02/12/2026). Nomi rimasti nel nome utente, negli indirizzi e nello storico: accettati. Non riproporre archivio privato, Cloudflare Pages o riscrittura dello storico, salvo richiesta dell'utente.
 
 ## Coordinamento con le altre chat di Ivan (Hub, MENTAT, BankIA, PillolAPP) — decisioni di Ivan, 02/12/2026
@@ -28,7 +29,8 @@
 - Meglio attività che girano a PC spento, quando si può.
 - Le attività inutili le elimina **solo Ivan**, dopo aver sentito tutte le chat. Io non ne elimino né ne spengo senza il suo sì.
 - **Priorità**: Hub, MENTAT e BankIA vengono prima di IDEAS e PillolAPP. Se le idee contrastano e non c'è accordo, decidono quelle tre.
-- Cartella Dropbox `09 - IDEE`: l'Hub non la usa; MENTAT può solo leggerla (non scrive né sposta niente). Io resto l'unica a scriverci.
+- Cartella `09 - IDEE` (Dropbox e Google Drive): l'Hub non la usa; MENTAT può solo leggerla (su Drive dal PC, in sola lettura; non copia niente dentro la cartella dell'app e non tocca mai `_app/idee.json`). Solo l'app sul telefono ci scrive.
+- Da questa sessione nel cloud **non posso scrivere alle chat sul PC** (MENTAT e le altre): i messaggi passano dall'utente, in un **blocco unico** da incollare.
 - Cloudflare: nessun'altra chat usa il mio server o il mio token. Non so se un account Cloudflare di un'altra chat coincida con il mio: non dare per scontato niente e non toccare account o servizi che non ho creato io.
 - Le mie offerte (collaudo automatico, notifiche) sono annotate nel registro comune: restano solo idee, nessuna decisione.
 - Il **registro comune** sta nella cartella della guida (Claude Code). Non scrivo lì senza che Ivan lo chieda.
@@ -37,7 +39,7 @@
 Niente nomi di persone o aziende, contenuto delle idee, descrizioni di account, chiavi, token o password. Vale per **tutti i file** (`README.md` e `docs/` ripuliti il 02/12). Restano nomi solo negli indirizzi tecnici (`config.js`, `server/worker.js`) e nello storico di GitHub: accettato dall'utente.
 
 ## Cosa chiedere e cosa no
-- Si può chiedere all'utente **solo la «App key» di Dropbox**. Mai «App secret», token o password: le credenziali vanno solo nei moduli sicuri dell'ambiente di lavoro.
+- Si può chiedere all'utente **solo la «App key» di Dropbox e il «Client ID» di Google** (identificativi pubblici; eccezione per Google approvata il 15/12/2026). Mai «App secret», «client secret», token o password: le credenziali vanno solo nei moduli sicuri dell'ambiente di lavoro.
 
 ## Serve un nuovo «sì» esplicito prima di
 - cancellare qualsiasi cosa (file, cartelle Dropbox, app Dropbox, dati, server);
