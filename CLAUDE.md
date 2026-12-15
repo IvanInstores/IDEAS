@@ -24,6 +24,8 @@
 - Il **client secret di Google** sta solo su Cloudflare (segreto `GOOGLE_CLIENT_SECRET` del server dei promemoria, passaggio `/gtoken`). Mai nell'app, nell'archivio o in chat: lo inserisce l'utente nel pannello di Cloudflare. La chiave Cloudflare di questo ambiente scade il 15/12/2027 e serve solo per ripubblicare il server (se scade, il server continua a funzionare).
 - **Archivio GitHub: resta pubblico** e l'app resta su GitHub Pages (scelta dell'utente, 02/12/2026). Nomi rimasti nel nome utente, negli indirizzi e nello storico: accettati. Non riproporre archivio privato, Cloudflare Pages o riscrittura dello storico, salvo richiesta dell'utente.
 
+- **Niente funzione «condividi un'idea ai soci»** con messaggio già composto: scartata dall'utente il 15/12/2026, non riproporre.
+
 ## Coordinamento con le altre chat di Ivan (Hub, MENTAT, BankIA, PillolAPP) — decisioni di Ivan, 02/12/2026
 - Ognuna fa il proprio lavoro, anche se è un doppione.
 - Nessuna mia attività deve compromettere quella di un'altra chat (mai toccare posta, file o attività altrui).
