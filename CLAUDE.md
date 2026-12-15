@@ -14,12 +14,12 @@
 - Cosa può andare su `main`:
   - **file di memoria** (`STATO.md`, `CLAUDE.md`): sì, con il comando «salva tutto»;
   - **codice dell'app e ogni altro file**: solo con un **sì esplicito dell'utente ogni volta**. Prima del sì: elenco delle modifiche in italiano semplice + come si torna indietro in un minuto.
-- L'app è in uso ogni giorno: modifiche minime, collaudate prima sul ramo con il **Dropbox finto** (`test/sync-test.js`, `test/backup-test.js`); ogni pubblicazione del codice aumenta il numero di versione in `sw.js`. Codice e file di memoria sempre in **commit separati**, così «torna indietro» annulla solo il codice.
-- Mai collegare l'app in modalità normale a una **copia** della cartella Dropbox: prove su copie solo in **sola lettura** (`?sololettura=1`).
+- L'app è in uso ogni giorno: modifiche minime, collaudate prima sul ramo con le **prove finte** (Dropbox, Drive e Google finti: tutte quelle in `README.md` → Collaudo, compresa `test/worker-gtoken-test.js` se si tocca il server); ogni pubblicazione del codice aumenta il numero di versione in `sw.js`. Codice e file di memoria sempre in **commit separati**, così «torna indietro» annulla solo il codice.
+- Mai collegare l'app in modalità normale a una **copia** della cartella delle idee (Dropbox o Drive): prove su copie solo in **sola lettura** (`?sololettura=1`).
 - Finché l'app è pubblicata da `main`, ogni invio a `main` ripubblica il sito: dopo l'invio controlla che l'app risponda ancora (pagina e file principali).
 
 ## Decisioni dell'utente da non rimettere in discussione
-- **Cartella Dropbox: `09 - IDEE`**, con l'app Dropbox ad accesso completo. Scelta consapevole dell'utente (02/12/2026): **non riproporre** la cartella dedicata («Cartella dell'app», `Applicazioni`), nemmeno per motivi di sicurezza.
+- **Cartella Dropbox: `09 - IDEE`** (vale se Dropbox tornasse in uso), con l'app Dropbox ad accesso completo. Scelta consapevole dell'utente (02/12/2026): **non riproporre** la cartella dedicata («Cartella dell'app», `Applicazioni`), nemmeno per motivi di sicurezza.
 - **Dal 15/12/2026 il cloud è Google Drive personale**, cartella `Il mio Drive/00 - ARCHIVIO/09 - IDEE` (passaggio fatto e verificato). L'app usa solo il permesso `drive.file`: crea lei le sue cartelle e ne ricorda gli id; per metterle altrove le sposta l'utente a mano. Dropbox **non è più in uso**: la cartella `09 - IDEE` è stata tolta da Dropbox dall'utente il 15/12/2026.
 - Il **client secret di Google** sta solo su Cloudflare (segreto `GOOGLE_CLIENT_SECRET` del server dei promemoria, passaggio `/gtoken`). Mai nell'app, nell'archivio o in chat: lo inserisce l'utente nel pannello di Cloudflare. La chiave Cloudflare di questo ambiente scade il 15/12/2027 e serve solo per ripubblicare il server (se scade, il server continua a funzionare).
 - **Archivio GitHub: resta pubblico** e l'app resta su GitHub Pages (scelta dell'utente, 02/12/2026). Nomi rimasti nel nome utente, negli indirizzi e nello storico: accettati. Non riproporre archivio privato, Cloudflare Pages o riscrittura dello storico, salvo richiesta dell'utente.
@@ -30,7 +30,7 @@
 - Meglio attività che girano a PC spento, quando si può.
 - Le attività inutili le elimina **solo Ivan**, dopo aver sentito tutte le chat. Io non ne elimino né ne spengo senza il suo sì.
 - **Priorità**: Hub, MENTAT e BankIA vengono prima di IDEAS e PillolAPP. Se le idee contrastano e non c'è accordo, decidono quelle tre.
-- Cartella `09 - IDEE` (Dropbox e Google Drive): l'Hub non la usa; MENTAT può solo leggerla (su Drive dal PC, in sola lettura; non copia niente dentro la cartella dell'app e non tocca mai `_app/idee.json`). Solo l'app sul telefono ci scrive.
+- Cartella `09 - IDEE` (su Google Drive; da Dropbox tolta il 15/12/2026): l'Hub non la usa; MENTAT può solo leggerla (su Drive dal PC, in sola lettura; non copia niente dentro la cartella dell'app e non tocca mai `_app/idee.json`). Solo l'app sul telefono ci scrive.
 - Da questa sessione nel cloud **non posso scrivere alle chat sul PC** (MENTAT e le altre): i messaggi passano dall'utente, in un **blocco unico** da incollare.
 - Cloudflare: nessun'altra chat usa il mio server o il mio token. Non so se un account Cloudflare di un'altra chat coincida con il mio: non dare per scontato niente e non toccare account o servizi che non ho creato io.
 - Le mie offerte (collaudo automatico, notifiche) sono annotate nel registro comune: restano solo idee, nessuna decisione.
