@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Idee · Privacy</title>
+<style>
+  :root { --bg: #faf8f4; --ink: #1d1d1b; --soft: #5c5a55; --line: #e4e0d8; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #171716; --ink: #f1efe9; --soft: #b5b2aa; --line: #34332f; } }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 680px; margin: 0 auto; padding: 32px 16px 48px; }
+  h1 { font-size: 26px; margin: 0 0 4px; } h2 { font-size: 18px; margin: 28px 0 6px; }
+  p, li { color: var(--soft); } b { color: var(--ink); }
+  hr { border: 0; border-top: 1px solid var(--line); margin: 32px 0; }
+  a { color: inherit; }
+</style>
+</head>
+<body>
+<main>
+<h1>Idee — informativa sulla privacy</h1>
+<p>Ultimo aggiornamento: 15 dicembre 2026</p>
+
+<h2>Che cos'è</h2>
+<p>«Idee» è un'app web personale per annotare idee (testo, audio, foto, disegni) sul proprio telefono. Non ha pubblicità, non profila e non vende né cede dati a nessuno.</p>
+
+<h2>Dove stanno i dati</h2>
+<ul>
+  <li><b>Sul dispositivo</b>: idee e allegati sono salvati nella memoria del browser del telefono.</li>
+  <li><b>Nel cloud scelto dall'utente</b> (Dropbox o Google Drive), nel suo account personale: l'app vi copia le idee per non perderle e ritrovarle su altri dispositivi. Il gestore dell'app non ha accesso a questi account.</li>
+  <li><b>Nessun server dell'app riceve il contenuto delle idee.</b></li>
+</ul>
+
+<h2>Google Drive</h2>
+<ul>
+  <li>L'app chiede solo il permesso <b>drive.file</b>: vede e modifica <b>esclusivamente i file e le cartelle creati dall'app stessa</b> (per esempio la cartella «09 - IDEE»). Non può leggere né modificare gli altri file del Drive.</li>
+  <li>I dati ottenuti dalle API di Google sono usati solo per sincronizzare le idee dell'utente, non sono trasferiti a terzi e non sono usati per pubblicità. L'uso rispetta le <a href="https://developers.google.com/terms/api-services-user-data-policy">Norme sui dati utente dei servizi API di Google</a>, inclusi i requisiti di «Limited Use».</li>
+  <li>Le chiavi di accesso restano solo nel browser del dispositivo.</li>
+</ul>
+
+<h2>Notifiche dei promemoria</h2>
+<p>Per inviare le notifiche anche ad app chiusa, un piccolo server conserva solo: un codice casuale del dispositivo, il codice dell'idea, l'ora del promemoria e l'indirizzo tecnico per le notifiche. <b>Nessun testo delle idee.</b> I promemoria inviati vengono cancellati dopo 30 giorni.</p>
+
+<h2>Come revocare l'accesso</h2>
+<ul>
+  <li>Nell'app: ⚙ → Sincronizzazione → <b>Scollega</b>.</li>
+  <li>Per Google: dalle impostazioni dell'account, <a href="https://myaccount.google.com/permissions">myaccount.google.com/permissions</a>.</li>
+  <li>Cancellando i dati del sito dal browser si eliminano le idee salvate sul dispositivo (le copie nel cloud restano nell'account dell'utente).</li>
+</ul>
+
+<h2>Contatti</h2>
+<p>Tramite la <a href="https://github.com/IvanInstores/IDEAS">pagina del progetto</a>.</p>
+
+<hr>
+<p lang="en"><b>English summary.</b> «Idee» is a personal web app. Ideas are stored on the device and copied only to the user's own Dropbox or Google Drive. With Google Drive it requests only the <b>drive.file</b> scope, so it can access only files it created. Google user data is used solely to sync the user's ideas, is never shared with third parties or used for ads, and its use complies with the Google API Services User Data Policy, including the Limited Use requirements. No app server receives idea content; the reminder server stores only a random device id, idea id, reminder time and push endpoint.</p>
+</main>
+</body>
+</html>
