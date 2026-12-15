@@ -94,7 +94,6 @@ const Dropbox = {
 const GoogleDrive = {
   id: 'gdrive',
   label: 'Google Drive',
-  ids: new Map(),   // cartelle già trovate (solo in memoria)
   appKey() { return CONFIG.googleClientId || ''; },
   async connect() {
     const key = this.appKey();
@@ -115,7 +114,7 @@ const GoogleDrive = {
     if (!r.ok) throw new Error('token ' + r.status);
     const t = await r.json();
     if (!t.refresh_token) throw new Error('norefresh');
-    this.ids.clear();
+    this.checked.clear();
     return { refresh: t.refresh_token, access: t.access_token, exp: Date.now() + (t.expires_in - 60) * 1000 };
   },
   async token(auth) {
@@ -136,85 +135,106 @@ const GoogleDrive = {
   },
   esc: t => t.replace(/\\/g, '\\\\').replace(/'/g, "\\'"),
   segs: path => path.split('/').filter(Boolean),
-  // un id in cache che non esiste più (cartella tolta a mano): si svuota la cache e si riprova una volta
-  async fresh(fn) {
-    try { return await fn(); }
-    catch (e) { if (!e.stale) throw e; this.ids.clear(); try { return await fn(); } catch (e2) { throw e2.stale ? new Error('cartella non trovata') : e2; } }
+  /* La ricerca di Drive mostra le cose nuove con qualche secondo di ritardo: cercare per nome subito dopo averle create
+     porta a doppioni. Quindi l'app si ricorda l'id di ogni cartella e file (percorso → id, salvato con il collegamento)
+     e cerca per nome solo ciò che non conosce (per esempio da un telefono nuovo). La lettura per id è sempre aggiornata. */
+  checked: new Set(),   // id già verificati in questa sessione
+  ids(auth) { return auth.fid || (auth.fid = {}); },
+  remember(auth, path, id) { const m = this.ids(auth); if (m[path] !== id) { m[path] = id; this.dirty = true; } this.checked.add(id); },
+  forget(auth, path) { const m = this.ids(auth); if (path in m) { delete m[path]; this.dirty = true; } },
+  async save() { if (this.dirty) { this.dirty = false; await Sync.saveAuth(); } },
+  async alive(auth, id) {
+    if (this.checked.has(id)) return true;
+    const r = await this.api(auth, `https://www.googleapis.com/drive/v3/files/${id}?fields=id,trashed`);
+    if (r.status === 404) return false;
+    if (!r.ok) throw new Error('get ' + r.status);
+    if ((await r.json()).trashed) return false;
+    this.checked.add(id); return true;
   },
-  stale() { const e = new Error('stale'); e.stale = true; return e; },
-  // parent null = ovunque nel Drive (tra i file dell'app): così la cartella principale si ritrova anche se Ivan la sposta a mano
+  async known(auth, path) {
+    const id = this.ids(auth)[path];
+    if (!id) return null;
+    if (await this.alive(auth, id)) return id;
+    this.forget(auth, path); return null;
+  },
   async find(auth, parent, name, folder) {
     const q = `name = '${this.esc(name)}'${parent ? ` and '${parent}' in parents` : ''} and trashed = false and mimeType ${folder ? '=' : '!='} 'application/vnd.google-apps.folder'`;
-    const r = await this.api(auth, 'https://www.googleapis.com/drive/v3/files?' + new URLSearchParams({ q, fields: 'files(id)', orderBy: 'createdTime', pageSize: '10', spaces: 'drive' }));
-    if (r.status === 404) throw this.stale();
-    if (!r.ok) throw new Error('find ' + r.status);
-    return (await r.json()).files?.[0]?.id || null;
+    for (let k = 0; ; k++) {
+      const r = await this.api(auth, 'https://www.googleapis.com/drive/v3/files?' + new URLSearchParams({ q, fields: 'files(id)', orderBy: 'createdTime', pageSize: '10', spaces: 'drive' }));
+      if (r.status === 404 && k < 3) { await new Promise(res => setTimeout(res, 1500)); continue; }   // cartella appena creata: Drive non la «vede» ancora
+      if (!r.ok) throw new Error('find ' + r.status);
+      return (await r.json()).files?.[0]?.id || null;
+    }
   },
   async mkfolder(auth, parent, name) {
     const r = await this.api(auth, 'https://www.googleapis.com/drive/v3/files?fields=id', { method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ name, mimeType: 'application/vnd.google-apps.folder', parents: [parent] }) });
-    if (r.status === 404) throw this.stale();
     if (!r.ok) throw new Error('mkdir ' + r.status);
     return (await r.json()).id;
   },
+  // percorso di una cartella → id; con create crea ciò che manca. La cartella principale si cerca ovunque (si può spostare a mano).
   async folderId(auth, segs, create) {
-    let parent = 'root', key = auth.refresh.slice(-10);
+    let parent = 'root', key = '';
     for (const s of segs) {
       key += '/' + s;
-      let id = this.ids.get(key);
+      let id = await this.known(auth, key);
       if (!id) {
         id = await this.find(auth, parent === 'root' ? null : parent, s, true);
         if (!id && create) id = await this.mkfolder(auth, parent, s);
         if (!id) return null;
-        this.ids.set(key, id);
+        this.remember(auth, key, id);
       }
       parent = id;
     }
     return parent;
   },
-  async fileId(auth, path) {
-    const segs = this.segs(path), name = segs.pop();
-    const parent = await this.folderId(auth, segs, false);
-    return parent ? this.find(auth, parent, name, false) : null;
+  async fileId(auth, path, parent) {
+    let id = await this.known(auth, path);
+    if (id) return id;
+    if (parent === undefined) { const segs = this.segs(path); segs.pop(); parent = await this.folderId(auth, segs, false); }
+    if (!parent) return null;
+    id = await this.find(auth, parent, this.segs(path).pop(), false);
+    if (id) this.remember(auth, path, id);
+    return id;
   },
   async upload(auth, path, blob) {
-    return this.fresh(async () => {
-      const segs = this.segs(path), name = segs.pop();
-      const parent = await this.folderId(auth, segs, true);
-      const id = await this.find(auth, parent, name, false);
-      const type = blob.type || 'application/octet-stream';
-      let r;
-      if (id) r = await this.api(auth, `https://www.googleapis.com/upload/drive/v3/files/${id}?uploadType=media&fields=id`, { method: 'PATCH', headers: { 'Content-Type': type }, body: blob });
-      else {
-        const bd = 'idee' + b64url(crypto.getRandomValues(new Uint8Array(12)));
-        const body = new Blob([`--${bd}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify({ name, parents: [parent] })}\r\n--${bd}\r\nContent-Type: ${type}\r\n\r\n`, blob, `\r\n--${bd}--`]);
-        r = await this.api(auth, 'https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id', { method: 'POST', headers: { 'Content-Type': 'multipart/related; boundary=' + bd }, body });
-      }
-      if (r.status === 404) throw this.stale();
-      if (!r.ok) throw new Error('upload ' + r.status);
-      return r.json();
-    });
+    const segs = this.segs(path), name = segs.pop();
+    const parent = await this.folderId(auth, segs, true);
+    let id = await this.fileId(auth, path, parent);
+    const type = blob.type || 'application/octet-stream';
+    let r;
+    if (id) {
+      r = await this.api(auth, `https://www.googleapis.com/upload/drive/v3/files/${id}?uploadType=media&fields=id`, { method: 'PATCH', headers: { 'Content-Type': type }, body: blob });
+      if (r.status === 404) { this.forget(auth, path); id = null; }
+    }
+    if (!id) {
+      const bd = 'idee' + b64url(crypto.getRandomValues(new Uint8Array(12)));
+      const body = new Blob([`--${bd}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify({ name, parents: [parent] })}\r\n--${bd}\r\nContent-Type: ${type}\r\n\r\n`, blob, `\r\n--${bd}--`]);
+      r = await this.api(auth, 'https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id', { method: 'POST', headers: { 'Content-Type': 'multipart/related; boundary=' + bd }, body });
+    }
+    if (!r.ok) throw new Error('upload ' + r.status);
+    const out = await r.json();
+    this.remember(auth, path, out.id || id);
+    await this.save();
+    return out;
   },
   async download(auth, path) {
-    return this.fresh(async () => {
-      const id = await this.fileId(auth, path);
-      if (!id) return null;
-      const r = await this.api(auth, `https://www.googleapis.com/drive/v3/files/${id}?alt=media`);
-      if (r.status === 404) return null;
-      if (!r.ok) throw new Error('download ' + r.status);
-      return r.blob();
-    });
+    const id = await this.fileId(auth, path);
+    if (!id) { await this.save(); return null; }
+    const r = await this.api(auth, `https://www.googleapis.com/drive/v3/files/${id}?alt=media`);
+    if (r.status === 404) { this.forget(auth, path); await this.save(); return null; }
+    if (!r.ok) throw new Error('download ' + r.status);
+    await this.save();
+    return r.blob();
   },
   // «cancella» = Cestino di Drive (recuperabile), mai cancellazione definitiva
   async remove(auth, path) {
-    return this.fresh(async () => {
-      const id = await this.fileId(auth, path);
-      if (!id) return null;
-      const r = await this.api(auth, `https://www.googleapis.com/drive/v3/files/${id}?fields=id`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ trashed: true }) });
-      if (r.status === 404) return null;
-      if (!r.ok) throw new Error('delete ' + r.status);
-      return r.json();
-    });
+    const id = await this.fileId(auth, path);
+    if (!id) { this.forget(auth, path); await this.save(); return null; }
+    const r = await this.api(auth, `https://www.googleapis.com/drive/v3/files/${id}?fields=id`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ trashed: true }) });
+    if (!r.ok && r.status !== 404) throw new Error('delete ' + r.status);
+    this.forget(auth, path); this.checked.delete(id); await this.save();
+    return r.status === 404 ? null : r.json();
   },
   async folders(auth) {
     const q = "mimeType = 'application/vnd.google-apps.folder' and trashed = false";
@@ -223,8 +243,8 @@ const GoogleDrive = {
     const names = ((await r.json()).files || []).map(f => f.name).filter(n => n !== 'Allegati' && n !== '_app');
     return [...new Set(names)].map(n => '/' + n).sort((a, b) => a.localeCompare(b, 'it'));
   },
-  async mkdir(auth, path) { await this.fresh(() => this.folderId(auth, this.segs(path), true)); },
-  async revoke(auth) { try { await fetch('https://oauth2.googleapis.com/revoke', { method: 'POST', body: new URLSearchParams({ token: auth.refresh }) }); } catch {} this.ids.clear(); },
+  async mkdir(auth, path) { await this.folderId(auth, this.segs(path), true); await this.save(); },
+  async revoke(auth) { try { await fetch('https://oauth2.googleapis.com/revoke', { method: 'POST', body: new URLSearchParams({ token: auth.refresh }) }); } catch {} this.checked.clear(); },
 };
 
 // Provider pronti a essere attivati: servono le registrazioni app (Microsoft Entra / Google Cloud).
@@ -652,9 +672,11 @@ const Wizard = {
       if (go === 'auth') return this.prov.connect().catch(() => toast('Collegamento non disponibile'));
       if (go === 'close') return this.close();
       if (go === 'mkdir') {
-        const name = safeName($('#wizNew').value); if (!name) return;
+        const name = safeName($('#wizNew').value); if (!name || this.making) return;
+        this.making = true; b.disabled = true;
         if (Sync.ro) { toast('Sola lettura: scegli una cartella esistente'); return; }
-        try { await this.prov.mkdir(Sync.cfg.auth, '/' + name); } catch { toast('Non riesco a creare la cartella'); return; }
+        try { await this.prov.mkdir(Sync.cfg.auth, '/' + name); } catch { toast('Non riesco a creare la cartella'); this.making = false; b.disabled = false; return; }
+        this.making = false;
         return this.choose('/' + name);
       }
       this.show(go);
