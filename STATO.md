@@ -3,8 +3,8 @@
 Ultimo aggiornamento: **15/12/2026**. Regole fisse in `CLAUDE.md`, funzionamento tecnico in `README.md`.
 
 ## Dove siamo
-App per smartphone (web app installabile) per raccogliere idee: testo, dettatura, audio, disegni, foto, video; categorie, stati, promemoria con notifiche, vista «Da fare», copia su Dropbox. In uso ogni giorno sul telefono dell'utente.
-**Versione online: `idee-v25`** (15/12/2026). **Il telefono sincronizza con Google Drive personale**, cartella `Il mio Drive/00 - ARCHIVIO/09 - IDEE` (3 idee, nessun allegato), verificato dal Drive. **Dropbox non è più in uso**: l'utente ha tolto la cartella `09 - IDEE` da Dropbox e ha revocato l'accesso dell'app dal sito di Dropbox (15/12). Messaggio a MENTAT inoltrato. «Esporta in CSV» verificato in Excel dall'utente. **README aggiornato con `/gtoken`, su `main` dal 15/12** (sì dell'utente).
+App per smartphone (web app installabile) per raccogliere idee: testo, dettatura, audio, disegni, foto, video; categorie, stati, promemoria con notifiche, vista «Da fare», copia nel cloud (Google Drive). In uso ogni giorno sul telefono dell'utente.
+**Versione online: `idee-v25`** (15/12/2026). **Il telefono sincronizza con Google Drive personale**, cartella `Il mio Drive/00 - ARCHIVIO/09 - IDEE` (3 idee, nessun allegato), verificato dal Drive. **Dropbox non è più in uso**: l'utente ha tolto la cartella `09 - IDEE` da Dropbox e ha revocato l'accesso dell'app dal sito di Dropbox (15/12). Messaggio a MENTAT inoltrato. «Esporta in CSV» verificato in Excel dall'utente. **README aggiornato con `/gtoken`** e **controllo giornaliero di `/gtoken`** attivo, entrambi su `main` dal 15/12 (sì dell'utente). Nessun lavoro in corso.
 
 ## Fatto e come è stato verificato
 | Cosa | Verifica |
