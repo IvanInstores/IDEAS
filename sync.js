@@ -1,5 +1,5 @@
 /* Idee — sincronizzazione cloud.
-   Provider attivo: Dropbox (OAuth PKCE, nessun server). OneDrive e Google Drive: struttura pronta, da attivare.
+   Provider: Dropbox (OAuth PKCE, nessun server) e Google Drive (permesso ristretto drive.file; vede solo ciò che crea l'app). OneDrive: da attivare.
    Struttura nella cartella scelta (default "/09 - IDEE"):
      Elenco idee.md          → elenco leggibile da PC
      Allegati/…              → foto, video, audio, disegni con nomi leggibili
@@ -87,12 +87,152 @@ const Dropbox = {
   async revoke(auth) { try { await fetch('https://api.dropboxapi.com/2/auth/token/revoke', { method: 'POST', headers: { Authorization: 'Bearer ' + await this.token(auth) } }); } catch {} },
 };
 
+/* ---------------- Google Drive ----------------
+   Permesso «drive.file»: l'app vede solo cartelle e file creati da lei (mai il resto del Drive).
+   Drive lavora con id, non con percorsi: qui i percorsi (/09 - IDEE/_app/idee.json) vengono tradotti in id.
+   Non crea mai doppioni: prima cerca per nome nella cartella, poi crea. Cancellare = Cestino (recuperabile). */
+const GoogleDrive = {
+  id: 'gdrive',
+  label: 'Google Drive',
+  ids: new Map(),   // cartelle già trovate (solo in memoria)
+  appKey() { return CONFIG.googleClientId || ''; },
+  async connect() {
+    const key = this.appKey();
+    if (!key) throw new Error('nokey');
+    const verifier = b64url(crypto.getRandomValues(new Uint8Array(48)));
+    const challenge = b64url(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier)));
+    const state = b64url(crypto.getRandomValues(new Uint8Array(12)));
+    localStorage.setItem('idee-oauth', JSON.stringify({ verifier, state, provider: 'gdrive', reconnect: !!Sync.cfg?.folder }));
+    const u = new URL('https://accounts.google.com/o/oauth2/v2/auth');
+    Object.entries({ client_id: key, redirect_uri: REDIRECT, response_type: 'code', scope: 'https://www.googleapis.com/auth/drive.file',
+      code_challenge: challenge, code_challenge_method: 'S256', access_type: 'offline', prompt: 'consent', state }).forEach(([k, v]) => u.searchParams.set(k, v));
+    location.href = u.toString();
+  },
+  tokenUrl() { return CONFIG.googleTokenUrl || 'https://oauth2.googleapis.com/token'; },
+  async finish(code, pending) {
+    const body = new URLSearchParams({ code, grant_type: 'authorization_code', code_verifier: pending.verifier, client_id: this.appKey(), redirect_uri: REDIRECT });
+    const r = await fetch(this.tokenUrl(), { method: 'POST', body });
+    if (!r.ok) throw new Error('token ' + r.status);
+    const t = await r.json();
+    if (!t.refresh_token) throw new Error('norefresh');
+    this.ids.clear();
+    return { refresh: t.refresh_token, access: t.access_token, exp: Date.now() + (t.expires_in - 60) * 1000 };
+  },
+  async token(auth) {
+    if (auth.access && auth.exp > Date.now()) return auth.access;
+    const body = new URLSearchParams({ grant_type: 'refresh_token', refresh_token: auth.refresh, client_id: this.appKey() });
+    const r = await fetch(this.tokenUrl(), { method: 'POST', body });
+    if (r.status === 400 || r.status === 401) throw new Error('auth');
+    if (!r.ok) throw new Error('token ' + r.status);
+    const t = await r.json();
+    auth.access = t.access_token; auth.exp = Date.now() + (t.expires_in - 60) * 1000;
+    await Sync.saveAuth();
+    return auth.access;
+  },
+  async api(auth, url, init = {}) {
+    const r = await fetch(url, { ...init, headers: { Authorization: 'Bearer ' + await this.token(auth), ...(init.headers || {}) } });
+    if (r.status === 401) throw new Error('auth');
+    return r;
+  },
+  esc: t => t.replace(/\\/g, '\\\\').replace(/'/g, "\\'"),
+  segs: path => path.split('/').filter(Boolean),
+  // un id in cache che non esiste più (cartella tolta a mano): si svuota la cache e si riprova una volta
+  async fresh(fn) {
+    try { return await fn(); }
+    catch (e) { if (!e.stale) throw e; this.ids.clear(); try { return await fn(); } catch (e2) { throw e2.stale ? new Error('cartella non trovata') : e2; } }
+  },
+  stale() { const e = new Error('stale'); e.stale = true; return e; },
+  async find(auth, parent, name, folder) {
+    const q = `name = '${this.esc(name)}' and '${parent}' in parents and trashed = false and mimeType ${folder ? '=' : '!='} 'application/vnd.google-apps.folder'`;
+    const r = await this.api(auth, 'https://www.googleapis.com/drive/v3/files?' + new URLSearchParams({ q, fields: 'files(id)', orderBy: 'createdTime', pageSize: '10', spaces: 'drive' }));
+    if (r.status === 404) throw this.stale();
+    if (!r.ok) throw new Error('find ' + r.status);
+    return (await r.json()).files?.[0]?.id || null;
+  },
+  async mkfolder(auth, parent, name) {
+    const r = await this.api(auth, 'https://www.googleapis.com/drive/v3/files?fields=id', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name, mimeType: 'application/vnd.google-apps.folder', parents: [parent] }) });
+    if (r.status === 404) throw this.stale();
+    if (!r.ok) throw new Error('mkdir ' + r.status);
+    return (await r.json()).id;
+  },
+  async folderId(auth, segs, create) {
+    let parent = 'root', key = auth.refresh.slice(-10);
+    for (const s of segs) {
+      key += '/' + s;
+      let id = this.ids.get(key);
+      if (!id) {
+        id = await this.find(auth, parent, s, true);
+        if (!id && create) id = await this.mkfolder(auth, parent, s);
+        if (!id) return null;
+        this.ids.set(key, id);
+      }
+      parent = id;
+    }
+    return parent;
+  },
+  async fileId(auth, path) {
+    const segs = this.segs(path), name = segs.pop();
+    const parent = await this.folderId(auth, segs, false);
+    return parent ? this.find(auth, parent, name, false) : null;
+  },
+  async upload(auth, path, blob) {
+    return this.fresh(async () => {
+      const segs = this.segs(path), name = segs.pop();
+      const parent = await this.folderId(auth, segs, true);
+      const id = await this.find(auth, parent, name, false);
+      const type = blob.type || 'application/octet-stream';
+      let r;
+      if (id) r = await this.api(auth, `https://www.googleapis.com/upload/drive/v3/files/${id}?uploadType=media&fields=id`, { method: 'PATCH', headers: { 'Content-Type': type }, body: blob });
+      else {
+        const bd = 'idee' + b64url(crypto.getRandomValues(new Uint8Array(12)));
+        const body = new Blob([`--${bd}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify({ name, parents: [parent] })}\r\n--${bd}\r\nContent-Type: ${type}\r\n\r\n`, blob, `\r\n--${bd}--`]);
+        r = await this.api(auth, 'https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id', { method: 'POST', headers: { 'Content-Type': 'multipart/related; boundary=' + bd }, body });
+      }
+      if (r.status === 404) throw this.stale();
+      if (!r.ok) throw new Error('upload ' + r.status);
+      return r.json();
+    });
+  },
+  async download(auth, path) {
+    return this.fresh(async () => {
+      const id = await this.fileId(auth, path);
+      if (!id) return null;
+      const r = await this.api(auth, `https://www.googleapis.com/drive/v3/files/${id}?alt=media`);
+      if (r.status === 404) return null;
+      if (!r.ok) throw new Error('download ' + r.status);
+      return r.blob();
+    });
+  },
+  // «cancella» = Cestino di Drive (recuperabile), mai cancellazione definitiva
+  async remove(auth, path) {
+    return this.fresh(async () => {
+      const id = await this.fileId(auth, path);
+      if (!id) return null;
+      const r = await this.api(auth, `https://www.googleapis.com/drive/v3/files/${id}?fields=id`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ trashed: true }) });
+      if (r.status === 404) return null;
+      if (!r.ok) throw new Error('delete ' + r.status);
+      return r.json();
+    });
+  },
+  async folders(auth) {
+    const q = "mimeType = 'application/vnd.google-apps.folder' and 'root' in parents and trashed = false";
+    const r = await this.api(auth, 'https://www.googleapis.com/drive/v3/files?' + new URLSearchParams({ q, fields: 'files(name)', pageSize: '100', spaces: 'drive' }));
+    if (!r.ok) throw new Error('list ' + r.status);
+    return ((await r.json()).files || []).map(f => '/' + f.name).sort((a, b) => a.localeCompare(b, 'it'));
+  },
+  async mkdir(auth, path) { await this.fresh(() => this.folderId(auth, this.segs(path), true)); },
+  async revoke(auth) { try { await fetch('https://oauth2.googleapis.com/revoke', { method: 'POST', body: new URLSearchParams({ token: auth.refresh }) }); } catch {} this.ids.clear(); },
+};
+
 // Provider pronti a essere attivati: servono le registrazioni app (Microsoft Entra / Google Cloud).
 const PLANNED = [
   { id: 'onedrive', label: 'OneDrive', note: 'In arrivo' },
-  { id: 'gdrive', label: 'Google Drive', note: 'In arrivo' },
 ];
-const PROVIDERS = { dropbox: Dropbox };
+const PROVIDERS = { dropbox: Dropbox, gdrive: GoogleDrive };
+// Google Drive compare solo se in config.js c'è il suo identificativo pubblico (Client ID); altrimenti resta «In arrivo»
+const plannedList = () => [...PLANNED, ...(GoogleDrive.appKey() ? [] : [{ id: 'gdrive', label: 'Google Drive', note: 'In arrivo' }])];
+const available = () => Object.values(PROVIDERS).filter(p => p.id === 'dropbox' || p.appKey());
 
 /* ---------------- motore di sync ---------------- */
 const Sync = {
@@ -113,18 +253,19 @@ const Sync = {
     this.cfg = (await DB.getMeta('sync')) || { provider: 'dropbox', folder: null };
     this.tomb = (await DB.getMeta('tomb')) || { ideas: {}, cats: {}, files: [] };
     this.log = (await DB.getMeta('synclog')) || [];
-    // chiave Dropbox cambiata (nuova app): il collegamento vecchio non vale più, si riparte dalla scelta della cartella.
+    // chiave del cloud cambiata (nuova app Dropbox o nuovo Client ID Google): il collegamento vecchio non vale più, si riparte dalla scelta della cartella.
     // I collegamenti fatti prima di questa versione non hanno appKey: sono della chiave vecchia.
-    if (this.cfg.auth && this.cfg.appKey !== CONFIG.dropboxAppKey) {
+    if (this.cfg.auth && this.p && this.cfg.appKey !== this.p.appKey()) {
       Object.assign(this.cfg, { auth: null, folder: null, lastSync: null, lastError: null, authExpired: false });
       await this.saveAuth();
-      setTimeout(() => toast('Dropbox aggiornato: apri ⚙ e tocca «Collega Dropbox»'), 1500);
+      const lab = this.p.label;
+      setTimeout(() => toast(`${lab} aggiornato: apri ⚙ e tocca «Collega ${lab}»`), 1500);
     }
     const roParam = new URLSearchParams(location.search).get('sololettura');
     if (roParam !== null) {
       try { roParam === '1' ? localStorage.setItem('idee-sololettura', '1') : localStorage.removeItem('idee-sololettura'); } catch {}
       history.replaceState(null, '', location.pathname);
-      toast(this.ro ? 'Modalità sola lettura attiva: niente viene scritto su Dropbox' : 'Modalità sola lettura disattivata');
+      toast(this.ro ? `Modalità sola lettura attiva: niente viene scritto su ${this.p?.label || 'Dropbox'}` : 'Modalità sola lettura disattivata');
     }
     await this.handleRedirect();
     this.render();
@@ -145,7 +286,7 @@ const Sync = {
     try {
       this.cfg.provider = pending.provider;
       this.cfg.auth = await PROVIDERS[pending.provider].finish(code, pending);
-      this.cfg.appKey = CONFIG.dropboxAppKey;
+      this.cfg.appKey = PROVIDERS[pending.provider].appKey();
       this.cfg.lastError = null;
       if (!pending.reconnect) this.cfg.folder = null;
       await this.saveAuth();
@@ -328,6 +469,45 @@ const Sync = {
   },
 
   connect() { Wizard.open('provider'); },
+  // gli allegati vanno ricaricati nel cloud nuovo: si dimentica dove stavano in quello vecchio (solo quelli che il telefono ha)
+  async forgetRemotePaths() {
+    for (const i of S.ideas) {
+      let changed = false;
+      for (const b of i.blocks) if (b.blob && b.remotePath) { delete b.remotePath; changed = true; }
+      if (changed) await DB.put('ideas', i);
+    }
+    this.tomb.files = []; await this.saveTomb();
+  },
+  // Passa a un altro cloud. Il vecchio NON viene toccato né scollegato: resta «messo da parte» e si può tornare indietro.
+  async switchTo(id) {
+    const target = PROVIDERS[id];
+    if (!target || this.busy || this.ro || id === this.cfg.provider && this.on) return;
+    const parked = this.cfg.parked;
+    const back = parked?.provider === id;
+    if (!back && !target.appKey()) { toast(target.label + ' non è ancora attivo in questa versione'); return; }
+    const from = this.on ? this.p.label : null;
+    const r = await ask({ title: (back ? 'Tornare a ' : 'Passare a ') + target.label + '?', input: false, okText: back ? 'Torna a ' + target.label : 'Passa a ' + target.label,
+      msg: (from ? `Prima sincronizzo con ${from}, così il telefono ha tutto. ` : '') +
+        `Poi idee e allegati si ricaricano su ${target.label} dal telefono. ` +
+        (from ? `I file su ${from} non vengono toccati né cancellati: restano com'erano e puoi sempre tornare indietro.` : '') });
+    if (!r) return;
+    if (this.on) {
+      await this.run('manual');
+      if (this.cfg.lastError) { toast('Passaggio annullato: prima serve una sincronizzazione riuscita'); return; }
+    }
+    const current = this.on ? { provider: this.cfg.provider, auth: this.cfg.auth, folder: this.cfg.folder, appKey: this.cfg.appKey } : null;
+    await this.forgetRemotePaths();
+    Object.assign(this.cfg, { lastSync: null, lastError: null, authExpired: false, ignoreMissing: [] });
+    if (back) {
+      Object.assign(this.cfg, { provider: id, auth: parked.auth, folder: parked.folder, appKey: parked.appKey, parked: current });
+      await this.saveAuth(); this.render();
+      toast('Di nuovo su ' + target.label);
+      return this.run('manual');
+    }
+    Object.assign(this.cfg, { provider: id, auth: null, folder: null, appKey: undefined, parked: current || parked || null });
+    await this.saveAuth(); this.render();
+    try { await target.connect(); } catch { toast('Collegamento non disponibile'); }
+  },
   async disconnect() {
     const r = await ask({ title: 'Scollegare ' + this.p.label + '?', input: false, okText: 'Scollega',
       msg: 'Le idee restano sul telefono e i file restano nel cloud. La sincronizzazione si ferma.' });
@@ -346,10 +526,13 @@ const Sync = {
       head.classList.toggle('err', !!this.cfg?.lastError && !busyText);
       head.setAttribute('aria-label', busyText || (this.cfg?.lastError ? 'Sincronizzazione: errore' : 'Sincronizza ora'));
     }
-    const rows = Object.values(PROVIDERS).map(p => {
+    const parked = this.cfg?.parked;
+    const rows = available().map(p => {
       const active = this.on && this.cfg.provider === p.id;
+      const isParked = parked?.provider === p.id && !active;
       const status = busyText && active ? busyText
         : active ? (this.cfg.lastError || (this.cfg.lastSync ? 'Ultima sincronizzazione: ' + fmtFull(this.cfg.lastSync) : 'Collegato'))
+        : isParked ? `Messo da parte: i file su ${p.label} restano com'erano, l'app non ci scrive più`
         : this.on ? 'Disattivato: è attivo ' + this.p.label : 'Non collegato';
       return `<div class="prov ${active ? 'active' : ''}">
         <div class="prov-head"><i data-lucide="${active ? 'cloud-upload' : 'cloud'}"></i><b>${p.label}</b>
@@ -361,9 +544,11 @@ const Sync = {
               ? `<button class="btn primary" data-sync="relogin"><i data-lucide="log-in"></i>Accedi di nuovo</button>`
               : `<button class="btn" data-sync="now"><i data-lucide="refresh-cw"></i>Sincronizza ora</button>`) +
             `<button class="btn ghost" data-sync="off">Scollega</button>`
-          : this.on ? '' : `<button class="btn primary" data-sync="connect" data-p="${p.id}"><i data-lucide="link"></i>Collega ${p.label}</button>`}
+          : isParked ? `<button class="btn ghost" data-sync="switch" data-p="${p.id}"><i data-lucide="undo-2"></i>Torna a ${p.label}</button>`
+          : this.on ? (this.ro ? '' : `<button class="btn" data-sync="switch" data-p="${p.id}"><i data-lucide="arrow-right-left"></i>Passa a ${p.label}</button>`)
+          : `<button class="btn primary" data-sync="connect" data-p="${p.id}"><i data-lucide="link"></i>Collega ${p.label}</button>`}
         </div></div>`;
-    }).join('') + PLANNED.map(p => `<div class="prov off">
+    }).join('') + plannedList().map(p => `<div class="prov off">
         <div class="prov-head"><i data-lucide="cloud-off"></i><b>${p.label}</b><span class="pill">Da attivare</span></div>
         <p class="hint">${esc(p.note)}</p></div>`).join('');
     el.innerHTML = rows;
@@ -372,7 +557,7 @@ const Sync = {
   bind() {
     $('#syncPanel').onclick = e => {
       const b = e.target.closest('[data-sync]'); if (!b) return;
-      ({ now: () => this.run('manual'), off: () => this.disconnect(), connect: () => this.connect(),
+      ({ now: () => this.run('manual'), off: () => this.disconnect(), connect: () => this.connect(), switch: () => this.switchTo(b.dataset.p),
          relogin: () => this.p.connect().catch(() => toast('Collegamento non disponibile')) })[b.dataset.sync]();
     };
     $('#syncPanel').addEventListener('toggle', e => { if (e.target.classList?.contains('synclog')) this.logOpen = e.target.open; }, true);
@@ -387,36 +572,38 @@ const Wizard = {
   },
   close() { closeSheet('wizard'); Sync.render(); },
   steps: ['provider', 'login', 'folder', 'done'],
+  chosen: null,
+  get prov() { return PROVIDERS[this.chosen] || Sync.p || Dropbox; },
   show(step, extra) {
     const n = this.steps.indexOf(step);
     $('#wizDots').innerHTML = this.steps.map((_, k) => `<span class="${k <= n ? 'on' : ''}"></span>`).join('');
     const body = $('#wizBody');
-    const p = Dropbox;
+    const p = this.prov;
     if (step === 'provider') {
       body.innerHTML = `<h2>Dove salvo le tue idee?</h2>
         <p class="lead">Scegli il cloud: idee e allegati verranno copiati lì in automatico, così non li perdi e li ritrovi su altri telefoni.</p>
-        <button class="wiz-opt" data-go="login"><i data-lucide="box"></i><span><b>Dropbox</b><small>Pronto</small></span><i data-lucide="chevron-right"></i></button>
-        ${PLANNED.map(x => `<div class="wiz-opt off"><i data-lucide="cloud"></i><span><b>${x.label}</b><small>${x.note}</small></span></div>`).join('')}`;
+        ${available().map(x => `<button class="wiz-opt" data-go="login" data-p="${x.id}"><i data-lucide="${x.id === 'dropbox' ? 'box' : 'hard-drive'}"></i><span><b>${x.label}</b><small>Pronto</small></span><i data-lucide="chevron-right"></i></button>`).join('')}
+        ${plannedList().map(x => `<div class="wiz-opt off"><i data-lucide="cloud"></i><span><b>${x.label}</b><small>${x.note}</small></span></div>`).join('')}`;
     }
     if (step === 'login') {
       const ok = !!p.appKey();
-      body.innerHTML = `<h2>Accedi a Dropbox</h2>
+      body.innerHTML = `<h2>Accedi a ${p.label}</h2>
         <ol class="wiz-list">
-          <li>Tocca <b>Accedi a Dropbox</b>: si apre la pagina di Dropbox.</li>
+          <li>Tocca <b>Accedi a ${p.label}</b>: si apre la pagina di ${p.id === 'gdrive' ? 'Google' : p.label}.</li>
           <li>Entra con il tuo account (se non sei già dentro).</li>
-          <li>Tocca <b>Consenti</b>. L’app userà solo la cartella che scegli al passo successivo.</li>
+          <li>Tocca <b>${p.id === 'gdrive' ? 'Continua' : 'Consenti'}</b>. L’app userà solo la cartella che scegli al passo successivo${p.id === 'gdrive' ? ' e non vede il resto del tuo Drive' : ''}.</li>
           <li>Tornerai qui da solo per scegliere la cartella.</li>
         </ol>
-        ${ok ? `<button class="btn primary wide" data-go="auth"><i data-lucide="log-in"></i>Accedi a Dropbox</button>`
-             : `<p class="wiz-warn"><i data-lucide="triangle-alert"></i>Il collegamento a Dropbox non è ancora attivo in questa versione dell’app. Riprova dopo il prossimo aggiornamento.</p>`}
+        ${ok ? `<button class="btn primary wide" data-go="auth"><i data-lucide="log-in"></i>Accedi a ${p.label}</button>`
+             : `<p class="wiz-warn"><i data-lucide="triangle-alert"></i>Il collegamento a ${p.label} non è ancora attivo in questa versione dell’app. Riprova dopo il prossimo aggiornamento.</p>`}
         <button class="btn ghost wide" data-go="provider">Indietro</button>`;
     }
     if (step === 'folder') {
       body.innerHTML = `<h2>Scegli la cartella</h2>
-        <p class="lead">Le idee verranno salvate in questa cartella del tuo Dropbox.</p>
+        <p class="lead">Le idee verranno salvate in questa cartella del tuo ${p.label}.${p.id === 'gdrive' ? ' Qui vedi solo le cartelle create dall’app: la prima volta creane una.' : ''}</p>
         <div id="wizFolders" class="wiz-folders"><p class="hint">Carico le cartelle…</p></div>
         <div class="wiz-new">
-          <input id="wizNew" placeholder="Nome nuova cartella" value="Idee" maxlength="60">
+          <input id="wizNew" placeholder="Nome nuova cartella" value="${p.id === 'gdrive' ? '09 - IDEE' : 'Idee'}" maxlength="60">
           <button class="btn" data-go="mkdir"><i data-lucide="folder-plus"></i>Crea</button>
         </div>`;
       p.folders(Sync.cfg.auth).then(list => {
@@ -440,7 +627,7 @@ const Wizard = {
     }
     if (step === 'error') {
       body.innerHTML = `<h2>Collegamento non riuscito</h2>
-        <p class="lead">Dropbox non ha confermato l’accesso. Controlla la connessione e riprova.</p>
+        <p class="lead">${p.label} non ha confermato l’accesso. Controlla la connessione e riprova.</p>
         <button class="btn primary wide" data-go="login">Riprova</button>
         <button class="btn ghost wide" data-go="close">Chiudi</button>`;
     }
@@ -451,7 +638,7 @@ const Wizard = {
     this.show('done');
     await Sync.run('wizard');
     const el = $('#wizProgress');
-    if (el) el.textContent = Sync.cfg.lastError || (Sync.ro ? 'Idee ricevute ✓ · sola lettura: niente scritto su Dropbox' : 'Sincronizzazione completata ✓');
+    if (el) el.textContent = Sync.cfg.lastError || (Sync.ro ? `Idee ricevute ✓ · sola lettura: niente scritto su ${this.prov.label}` : 'Sincronizzazione completata ✓');
   },
   bind() {
     $('#wizClose').onclick = () => this.close();
@@ -459,12 +646,13 @@ const Wizard = {
       const f = e.target.closest('[data-folder]'); if (f) return this.choose(f.dataset.folder);
       const b = e.target.closest('[data-go]'); if (!b) return;
       const go = b.dataset.go;
-      if (go === 'auth') return Dropbox.connect().catch(() => toast('Collegamento non disponibile'));
+      if (b.dataset.p) this.chosen = b.dataset.p;
+      if (go === 'auth') return this.prov.connect().catch(() => toast('Collegamento non disponibile'));
       if (go === 'close') return this.close();
       if (go === 'mkdir') {
         const name = safeName($('#wizNew').value); if (!name) return;
         if (Sync.ro) { toast('Sola lettura: scegli una cartella esistente'); return; }
-        try { await Dropbox.mkdir(Sync.cfg.auth, '/' + name); } catch { toast('Non riesco a creare la cartella'); return; }
+        try { await this.prov.mkdir(Sync.cfg.auth, '/' + name); } catch { toast('Non riesco a creare la cartella'); return; }
         return this.choose('/' + name);
       }
       this.show(go);
