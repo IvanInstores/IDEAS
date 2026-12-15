@@ -17,9 +17,10 @@ PWA (si installa dal browser come un'app, funziona anche offline). Nessun server
 | Condividi | Invia idea e allegati via WhatsApp, email, Teams… |
 | Stato dell'idea | Nuova → In valutazione → In corso → Fatta / Scartata. Ogni cambio è registrato con data e ora. Filtro per stato in home |
 | Promemoria | Preset (stasera, domani, lunedì, +1 settimana, +1 mese) o data/ora libera. Banner "da riprendere", notifica all'apertura dell'app, aggiunta a Google Calendar / Outlook / file .ics |
-| Sincronizzazione cloud | Dropbox attivo (cartella `/09 - IDEE`). OneDrive/SharePoint e Google Drive predisposti, da attivare |
+| Sincronizzazione cloud | **Dropbox** o **Google Drive** (cartella `/09 - IDEE`), uno alla volta; si passa dall'uno all'altro da ⚙. OneDrive/SharePoint da attivare |
 | Da fare | Pulsante in alto (con pallino rosso se ci sono promemoria scaduti) o scorciatoia "Da fare" sull'icona: idee *In valutazione* e *In corso* divise in Da riprendere ora / Prossimi promemoria / In corso / In valutazione, filtro per categoria principale, e da quanti giorni sono ferme |
 | Backup | ⚙ → *Scarica backup*: un file unico con idee, categorie e allegati. ⚙ → *Ripristina backup*: aggiunge solo le idee e le categorie che mancano (non sostituisce quelle esistenti); in un'app nuova toglie prima le categorie di esempio. Dopo 30 giorni senza backup compare un avviso in home (✕ lo rinvia di 7 giorni); la data dell'ultimo backup è sotto «Esporta backup» |
+| Esporta in CSV | ⚙ → *Esporta elenco*: un foglio per Excel (separatore «;», accenti corretti) con data, titolo, testo, categoria, stato, promemoria e numero di allegati. Non è un backup |
 
 Scorciatoie: tenendo premuta l'icona dell'app (Android) → Nota vocale, Foto, Disegno.
 
@@ -27,7 +28,7 @@ Scorciatoie: tenendo premuta l'icona dell'app (Android) → Nota vocale, Foto, D
 GitHub Pages in modalità **Deploy from a branch** (`main`, cartella `/ (root)`): ogni modifica su `main` va online da sola in 1–2 minuti.
 Indirizzo: quello di GitHub Pages del repository (`https://<utente-github>.github.io/IDEAS/`) — da installare sul telefono (Android: ⋮ → Installa app; iPhone/Safari: Condividi → Aggiungi alla schermata Home).
 
-## Sincronizzazione Dropbox
+## Sincronizzazione cloud (Dropbox o Google Drive)
 Struttura in `/09 - IDEE`:
 - `Elenco idee.md` — elenco leggibile da PC, per categoria, con stato e promemoria (riscritto a ogni sync)
 - `Allegati/` — foto, video, audio, disegni con nome `data ora titolo`
@@ -53,7 +54,15 @@ Configurazione una tantum del proprietario dell'app (vale per tutti gli utenti):
 4. Copiare l'**App key** in `config.js` (`dropboxAppKey`). L'App secret non serve e non va mai inserito.
 5. Fino a 500 utenti l'app può restare in stato *Development*; oltre serve *Apply for production*.
 
-OneDrive/SharePoint e Google Drive: richiedono la registrazione dell'app (Microsoft Entra ID / Google Cloud); il motore di sync è già pronto per aggiungerli.
+### Google Drive
+- Permesso **`drive.file`**: l'app vede e modifica **solo** le cartelle e i file creati da lei, mai il resto del Drive. File copiati a mano nella stessa cartella non vengono visti: non copiare niente dentro la cartella dell'app.
+- Struttura uguale a Dropbox (`_app/idee.json`, `Elenco idee.md`, `Allegati/`). Le cancellazioni vanno nel **Cestino** di Drive (recuperabili), solo dopo aver aggiornato l'elenco.
+- La cartella creata dall'app si può **spostare a mano** in un'altra cartella del Drive: l'app la ritrova.
+- **Passare da Dropbox a Google Drive**: ⚙ → *Passa a Google Drive*. L'app fa un ultimo giro con il cloud attuale, poi ricarica idee e allegati dal telefono nel cloud nuovo. Il cloud vecchio resta **messo da parte**: non viene scollegato e i suoi file non vengono toccati; *Torna a …* riporta indietro senza nuovo login.
+- Google Drive compare solo se in `config.js` c'è `googleClientId` (identificativo pubblico). Il «client secret» non serve e non va mai inserito.
+- Configurazione una tantum nella console Google (account del proprietario): progetto → abilitare *Google Drive API* → Branding (home page = indirizzo dell'app, privacy = `privacy.html` dell'app, dominio autorizzato = dominio di GitHub Pages) → Accesso ai dati: solo `drive.file` → Client di tipo *Applicazione web* con URI di reindirizzamento = indirizzo dell'app con la barra finale → app **In produzione** (in «test» l'accesso scade ogni 7 giorni).
+
+OneDrive/SharePoint: richiede la registrazione dell'app (Microsoft Entra ID).
 
 ## Notifiche promemoria (anche ad app chiusa)
 Server gratuito su **Cloudflare Workers + D1** (`server/`); indirizzo in `config.js` (`pushServer`).
@@ -83,6 +92,8 @@ node test/sync-test.js             # 14 prove di sincronizzazione (ONLY=<lettera
 node test/backup-test.js           # scarica e ripristina backup
 node test/promemoria-backup-test.js # avviso dei 30 giorni
 node test/sync-log-test.js         # elenco delle ultime sincronizzazioni
+node test/csv-test.js              # esporta in CSV
+node test/gdrive-test.js           # Google Drive (Drive finto) e passaggio da Dropbox
 ```
 Richiedono Node.js e Playwright con Chromium.
 
@@ -94,4 +105,4 @@ Richiedono Node.js e Playwright con Chromium.
 Ogni pubblicazione che cambia i file dell'app deve aumentare il numero di versione in `sw.js` (`const V = 'idee-vNN'`): così il telefono scarica la versione nuova (sempre dalla rete, mai dalla memoria del browser). Il telefono la usa alla riapertura successiva dell'app.
 
 ## File
-`index.html` interfaccia · `styles.css` grafica · `app.js` logica · `sync.js` sincronizzazione cloud · `config.js` chiavi pubbliche · `reminder-core.js` logica promemoria (app + service worker) · `push.js` notifiche · `sw.js` offline · `manifest.webmanifest` installazione · `vendor/lucide.min.js` icone Lucide 0.468
+`index.html` interfaccia · `styles.css` grafica · `app.js` logica · `sync.js` sincronizzazione cloud · `config.js` chiavi pubbliche · `reminder-core.js` logica promemoria (app + service worker) · `push.js` notifiche · `sw.js` offline · `manifest.webmanifest` installazione · `vendor/lucide.min.js` icone Lucide 0.468 · `privacy.html` informativa privacy (richiesta da Google)
