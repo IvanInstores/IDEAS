@@ -8,7 +8,8 @@ const FOLDER_T = 'application/vnd.google-apps.folder';
 function fakeDrive() {
   const files = new Map(); let n = 0, clock = 0;
   const D = { files, log: [], refreshFails: false, appFiles: () => [...files.values()].filter(f => !f.external) };
-  D.add = (o) => { const f = { id: 'f' + (++n), trashed: false, createdTime: ++clock, data: Buffer.alloc(0), ...o }; files.set(f.id, f); return f; };
+  D.lag = 0;   // ritardo della ricerca di Drive: le cose nuove compaiono nelle ricerche dopo D.lag millisecondi
+  D.add = (o) => { const f = { id: 'f' + (++n), trashed: false, createdTime: ++clock, visibleAt: Date.now() + D.lag, data: Buffer.alloc(0), ...o }; files.set(f.id, f); return f; };
   D.path = f => { const p = []; let x = f; while (x) { p.unshift(x.name); x = files.get(x.parents[0]); } return '/' + p.join('/'); };
   D.byPath = (p, all) => [...files.values()].filter(f => !f.trashed && (all || !f.external) && D.path(f) === p);
   const visible = f => !f.external;   // drive.file: solo ciò che ha creato l'app
@@ -35,7 +36,9 @@ function fakeDrive() {
       const parent = (q.match(/'([^']+)' in parents/) || [])[1];
       const wantFolder = /mimeType = 'application\/vnd.google-apps.folder'/.test(q), noFolder = /mimeType != /.test(q);
       D.log.push('list ' + (name || '*'));
-      const out = [...files.values()].filter(f => visible(f) && !f.trashed && (parent === undefined || f.parents[0] === parent) && (name === undefined || f.name === name)
+      const pf = parent && parent !== 'root' && files.get(parent);
+      if (pf && Date.now() < pf.visibleAt) return route.fulfill({ status: 404, json: { error: { message: 'File not found: ' + parent } } });
+      const out = [...files.values()].filter(f => visible(f) && !f.trashed && Date.now() >= f.visibleAt && (parent === undefined || f.parents[0] === parent) && (name === undefined || f.name === name)
         && (!wantFolder || f.mimeType === FOLDER_T) && (!noFolder || f.mimeType !== FOLDER_T)).sort((a, b) => a.createdTime - b.createdTime);
       return route.fulfill({ json: { files: out.map(f => ({ id: f.id, name: f.name })) } });
     }
@@ -59,6 +62,7 @@ function fakeDrive() {
     const f = files.get(id);
     if (!f || !visible(f)) return route.fulfill({ status: 404, json: {} });
     if (m === 'GET' && u.searchParams.get('alt') === 'media') { D.log.push('download ' + D.path(f)); return route.fulfill({ body: f.data }); }
+    if (m === 'GET') return route.fulfill({ json: { id: f.id, trashed: f.trashed } });
     if (m === 'PATCH' && up) { f.data = r.postDataBuffer(); D.log.push('update ' + D.path(f)); return route.fulfill({ json: { id } }); }
     if (m === 'PATCH') { const b = JSON.parse(r.postData()); if (b.trashed) { f.trashed = true; D.log.push('trash ' + D.path(f)); } return route.fulfill({ json: { id } }); }
     if (m === 'DELETE') { D.log.push('DELETE ' + D.path(f)); files.delete(id); return route.fulfill({ status: 204, body: '' }); }
@@ -262,6 +266,47 @@ const confirm = async p => { await p.waitForSelector('#dlg[open]'); await p.clic
     ok('J4 telefono nuovo: riceve tutte le idee dalla cartella spostata', await q2.p.evaluate(() => !Sync.cfg.lastError && S.ideas.some(i => i.id === 'g9') && S.ideas.some(i => i.id === 'g1')));
     ok('J5 nessun errore nella pagina', errors.length === 0 && q2.errors.length === 0);
     await ctx.close(); await q2.ctx.close();
+  }
+
+  // K. ritardo della ricerca di Drive (com'è successo dal vivo il 15/12): niente doppioni
+  {
+    const D5 = fakeDrive(); D5.lag = 2500;
+    const { ctx, p, errors } = await page(b, D5);
+    await seedIdeas(p);
+    await p.evaluate(() => GoogleDrive.connect()).catch(() => {});
+    for (let k = 0; k < 50 && !D5.authUrl; k++) await new Promise(res => setTimeout(res, 100));
+    await p.goto(BASE + '?code=CODICE&state=' + D5.authUrl.searchParams.get('state'));
+    await p.waitForSelector('#wizNew');
+    await p.evaluate(() => { const x = document.querySelector('[data-go="mkdir"]'); x.click(); x.click(); });   // doppio tocco su «Crea»
+    const done = () => p.waitForFunction(() => !Sync.busy && (Sync.cfg.lastSync || Sync.cfg.lastError), null, { timeout: 30000 }).catch(() => {});
+    await done();
+    for (let k = 0; k < 3; k++) { await p.evaluate(() => Sync.run('manual')); await done(); }
+    const live = D5.appFiles().filter(f => !f.trashed), paths = live.map(f => D5.path(f)).sort();
+    const dup = paths.filter((x, i) => paths.indexOf(x) !== i);
+    ok('K1 con il ritardo della ricerca: una sola «09 - IDEE», nessun doppione dopo 4 giri ravvicinati', live.filter(f => f.name === '09 - IDEE').length === 1 && dup.length === 0);
+    ok('K2 tutto nella stessa cartella: idee.json, elenco e 2 allegati', paths.includes('/09 - IDEE/_app/idee.json') && paths.includes('/09 - IDEE/Elenco idee.md') && paths.filter(x => x.startsWith('/09 - IDEE/Allegati/')).length === 2);
+    await p.reload(); await waitSync(p, 1).catch(() => {}); await p.evaluate(() => Sync.run('manual')); await done();
+    const paths2 = D5.appFiles().filter(f => !f.trashed).map(f => D5.path(f)).sort();
+    ok('K3 dopo il riavvio (id ricordati): ancora nessun doppione', JSON.stringify(paths2) === JSON.stringify(paths) && await p.evaluate(() => !Sync.cfg.lastError));
+    ok('K4 nessun errore nella pagina', errors.length === 0);
+    await ctx.close();
+  }
+  // L. il Drive di oggi: due «09 - IDEE» (elenco in una, idee.json nell'altra). L'app usa sempre la più vecchia, senza crearne altre
+  {
+    const D6 = fakeDrive();
+    const A = D6.add({ name: '09 - IDEE', parents: ['root'], mimeType: FOLDER_T });
+    const B = D6.add({ name: '09 - IDEE', parents: ['root'], mimeType: FOLDER_T });
+    const bApp = D6.add({ name: '_app', parents: [B.id], mimeType: FOLDER_T });
+    D6.add({ name: 'idee.json', parents: [bApp.id], mimeType: 'application/json', data: Buffer.from(JSON.stringify({ app: 'idee', version: 2, cats: [], ideas: [], deleted: {}, deletedCats: {} })) });
+    D6.add({ name: 'Elenco idee.md', parents: [A.id], mimeType: 'text/markdown', data: Buffer.from('# Idee') });
+    const { ctx, p, errors } = await page(b, D6);
+    await seedIdeas(p); await setDrive(p); await p.reload(); await waitSync(p, 1);
+    for (let k = 0; k < 2; k++) { await p.evaluate(() => Sync.run('manual')); await p.waitForFunction(() => !Sync.busy); }
+    const json = D6.byPath('/09 - IDEE/_app/idee.json').filter(f => f.parents[0] !== bApp.id);
+    const inA = json.length === 1 && (() => { let x = json[0]; while (x.parents[0] !== 'root') x = D6.files.get(x.parents[0]); return x.id === A.id; })();
+    ok('L1 due cartelle con lo stesso nome: l\'app scrive sempre nella più vecchia, con tutte le idee', inA && JSON.parse(json[0].data.toString()).ideas.length === 2);
+    ok('L2 nessuna terza cartella creata, nessun errore', D6.appFiles().filter(f => f.name === '09 - IDEE').length === 2 && errors.length === 0 && await p.evaluate(() => !Sync.cfg.lastError));
+    await ctx.close();
   }
 
   // H. sola lettura con Google Drive: legge ma non scrive niente
