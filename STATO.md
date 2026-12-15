@@ -4,7 +4,7 @@ Ultimo aggiornamento: **15/12/2026**. Regole fisse in `CLAUDE.md`, funzionamento
 
 ## Dove siamo
 App per smartphone (web app installabile) per raccogliere idee: testo, dettatura, audio, disegni, foto, video; categorie, stati, promemoria con notifiche, vista «Da fare», copia su Dropbox. In uso ogni giorno sul telefono dell'utente.
-**Versione online: `idee-v25`** (15/12/2026). **Il telefono sincronizza con Google Drive personale**, cartella `Il mio Drive/00 - ARCHIVIO/09 - IDEE` (3 idee, nessun allegato), verificato dal Drive. **Dropbox è messo da parte**: non scollegato, cartella `09 - IDEE` intatta, l'app non ci scrive più; «Torna a Dropbox» è ancora possibile. «Esporta in CSV» verificato in Excel dall'utente. Lavoro concluso, restano solo decisioni dell'utente.
+**Versione online: `idee-v25`** (15/12/2026). **Il telefono sincronizza con Google Drive personale**, cartella `Il mio Drive/00 - ARCHIVIO/09 - IDEE` (3 idee, nessun allegato), verificato dal Drive. **Dropbox non è più in uso**: l'utente ha tolto la cartella `09 - IDEE` da Dropbox (15/12). Messaggio a MENTAT inoltrato. «Esporta in CSV» verificato in Excel dall'utente. **README aggiornato con `/gtoken` sul ramo**, in attesa del sì per `main`.
 
 ## Fatto e come è stato verificato
 | Cosa | Verifica |
@@ -30,6 +30,9 @@ App per smartphone (web app installabile) per raccogliere idee: testo, dettatura
 | **Versione 25** (`3d1e5c9`, online dal 15/12): **niente doppioni su Drive**. Difetto visto dal vivo: la ricerca di Drive mostra le cose nuove con qualche secondo di ritardo, e al primo collegamento erano nate due «09 - IDEE» (elenco in una, dati nell'altra). Ora l'app ricorda l'id di cartelle e file e cerca per nome solo ciò che non conosce; «Crea» non si tocca due volte; con due cartelle uguali usa la più vecchia | Drive finto con ritardo della ricerca: la prova fallisce con la v24 e passa con la v25. Dal vivo: dopo la v25 tutto nella cartella più vecchia, nessuna nuova cartella |
 | **Passaggio a Google Drive fatto dal telefono** (15/12) e sistemazione: cartella doppia nel **cestino di Drive** (dall'utente, recuperabile 30 giorni), cartella giusta **spostata a mano** in `00 - ARCHIVIO` | Dal Drive (connettore, sola lettura): percorso `00 - ARCHIVIO/09 - IDEE`, `_app/idee.json` ed `Elenco idee.md` aggiornati dopo lo spostamento, una sola «09 - IDEE». Il connettore Drive nel cloud legge i file dell'app: verificato |
 | **CSV in Excel** | Verificato dall'utente il 15/12: colonne, accenti e date a posto |
+| **Cartella `09 - IDEE` tolta da Dropbox** (15/12, dall'utente) | Dal connettore Dropbox: `/09 - IDEE` non esiste più e la ricerca per nome non la trova altrove. «Scollega» nell'app: non verificabile da qui. Recuperabile dal cestino di Dropbox per un periodo (supposto: 30 giorni) |
+| **Messaggio a MENTAT** sul passaggio a Drive | Inoltrato dall'utente (riferito il 15/12) |
+| **README aggiornato** (`5b4f699`, solo sul ramo): passaggio `/gtoken`, segreto solo su Cloudflare (corretta la frase sbagliata «il client secret non serve»), cosa succede se il server non risponde o il segreto è sbagliato, Google Drive attivo, prova `worker-gtoken-test` nell'elenco, file del server | `test/worker-gtoken-test.js` 9/9 OK; ricerca nomi nel README: nessuno. Il README non è tra i file dell'app in `sw.js`: niente cambio di versione |
 | **Uso Cloudflare verificato (02/12)**: server promemoria, 1 solo cron (`* * * * *`) su 5 consentiti dal piano gratuito; ~1.440 richieste/giorno su 100.000 (circa 1,4%), 0 errori negli ultimi 7 giorni; database D1: ~1.440 righe lette/giorno su 5 milioni, ~0 scritte su 100.000, dimensione ~24 KB su 5 GB totali; CPU per invocazione non misurata (limite 10 ms, query leggera: supposto ampio margine) | Statistiche di Cloudflare in sola lettura; limiti del piano dalla documentazione ufficiale |
 | **Collaudo automatico su GitHub** (`adeee90`): `.github/workflows/collaudo.yml` lancia sync-test, backup-test, promemoria-backup-test e il controllo di `sw.js` a ogni invio. Non blocca la pubblicazione, avvisa dopo. Non toccata l'app (resta v20) | Eseguito sul ramo e su `main`: esito success. Mai visto fallire dal vivo (supposto: email di GitHub in caso di errore) |
 | **Controllo «il sito risponde»** (`c81c654`): `.github/workflows/sito.yml` + `test/sito-risponde.sh`. Dopo ogni invio su `main` aspetta la versione giusta online e controlla pagina, 13 file e server promemoria; ogni giorno alle 07:17 circa. Solo lettura, avvisa e non blocca. Aggiunta mia: controllo del server promemoria | Prove in locale: sito vero OK; indirizzo sbagliato → ERRORE; versione diversa → ERRORE. Su GitHub: success sul ramo e su `main` (insieme al collaudo); sito 200, `sw.js` = v20. Supposti: email di GitHub in caso di errore; spegnimento dei controlli giornalieri dopo 60 giorni senza attività |
@@ -57,23 +60,22 @@ App per smartphone (web app installabile) per raccogliere idee: testo, dettatura
 11. (02/12) Regola «salva tutto» uguale per tutte le chat (tabella: file, cosa è cambiato, salvato sì/no; messaggio per la chat nuova se richiesto o intorno al 40% di contesto, da controllare alla fine di ogni lavoro): in `CLAUDE.md`.
 12. (02/12) Si continua nella stessa chat finché c'è contesto; messaggio per la chat nuova solo se richiesto o intorno al 40% di contesto.
 13. (15/12) **`09 - IDEE` passa su Google Drive personale** (decisione dell'utente); lo spostamento lo coordina MENTAT. Percorso finale: `Il mio Drive/00 - ARCHIVIO/09 - IDEE` (l'app crea `09 - IDEE`, poi l'utente la sposta a mano). MENTAT non copia niente nella cartella dell'app e la legge dal PC in sola lettura.
-14. (15/12) Dropbox resta **messo da parte** (non scollegato, file intatti) finché l'utente non ha controllato tutto; togliere la cartella da Dropbox richiede un **sì esplicito separato** (prima «Scollega» nell'app, poi cestino di Dropbox).
+14. (15/12) Dropbox messo da parte, poi **cartella `09 - IDEE` tolta da Dropbox** dall'utente lo stesso giorno: Dropbox non è più in uso.
 15. (15/12) Eccezione approvata: all'utente si può chiedere anche il **Client ID di Google** (pubblico). Mai il client secret.
 16. (15/12) Da questa sessione cloud non si può scrivere alle chat sul PC: i messaggi per MENTAT passano dall'utente, in un blocco unico da incollare.
 17. (15/12) Il «client secret» di Google sta **solo su Cloudflare** (segreto del server dei promemoria); l'app e l'archivio non lo contengono mai.
 18. (15/12) Cartella su Drive: `Il mio Drive/00 - ARCHIVIO/09 - IDEE` (creata dall'app, spostata a mano dall'utente).
 
 ## Cose aperte, in ordine
-1. **Dropbox**: dopo qualche giorno senza avvisi, l'utente decide se togliere `09 - IDEE` da Dropbox. Serve un **sì separato**; ordine: prima «Scollega» nell'app (sul pannello di Dropbox «messo da parte»), poi cestino di Dropbox. Fino ad allora «Torna a Dropbox» resta possibile.
-2. **Messaggio a MENTAT** sul passaggio fatto (testo dato all'utente il 15/12): l'utente lo inoltra; MENTAT controlla la cartella in sola lettura.
-3. **README**: aggiungere il passaggio `/gtoken` e il segreto su Cloudflare (file di codice/documentazione: serve il sì dell'utente per `main`).
-4. **Chiave Cloudflare**: scade il **15/12/2027**; prima di allora rifarla (stessa procedura del 15/12).
+1. **README su `main`**: pronto sul ramo (`5b4f699`), serve il **sì** dell'utente per portarlo su `main`.
+2. **Chiave Cloudflare**: scade il **15/12/2027**; prima di allora rifarla (stessa procedura del 15/12). Serve **solo per ripubblicare** il server: se scade, promemoria e accesso a Drive continuano a funzionare (il 15/12 avevo detto il contrario: sbagliato, corretto).
+3. **Dipendenza nuova da sapere**: la sincronizzazione con Google Drive passa dal server Cloudflare a ogni rinnovo dell'accesso (circa ogni ora). Se il server è fermo, la sincronizzazione si ferma (le idee restano sul telefono). Il controllo giornaliero «sito risponde» guarda il server, non ancora `/gtoken`.
 
 ## Prossimo passo
-Nessun lavoro in corso. Alla prossima richiesta partire dalle cose aperte. Idea proposta, non decisa: condividere un'idea ai soci con un messaggio già composto. Prima di ogni pubblicazione che tocca sincronizzazione o backup: lanciare tutte le prove (`README.md` → Collaudo, più `test/worker-gtoken-test.js`) e aumentare la versione in `sw.js`.
+Attendere il sì per portare il README su `main`. Idee proposte, non decise: (a) far controllare anche `/gtoken` al controllo giornaliero «sito risponde» (prova senza toccare Google: risponde 400 se il segreto c'è, 503 se manca); (b) condividere un'idea ai soci con un messaggio già composto. Prima di ogni pubblicazione che tocca sincronizzazione o backup: lanciare tutte le prove (`README.md` → Collaudo, più `test/worker-gtoken-test.js`) e aumentare la versione in `sw.js`.
 
 ## Cosa deve fare l'utente
-1. Inoltrare a MENTAT il messaggio sul passaggio fatto.
-2. Usare l'app normalmente e segnalare qualsiasi avviso strano (non toccare «Ignora e continua» senza aver guardato nella cartella `Allegati`).
-3. Fra qualche giorno decidere se togliere la cartella da Dropbox (sì separato).
+1. Dire sì o no al README su `main`.
+2. Se non l'ha già fatto: nell'app, pannello di Dropbox → «Scollega» (così «Torna a Dropbox» non punta a una cartella che non c'è più).
+3. Usare l'app normalmente e segnalare qualsiasi avviso strano (non toccare «Ignora e continua» senza aver guardato nella cartella `Allegati`).
 4. Fare ogni tanto ⚙ → Scarica backup (l'app lo ricorda ogni 30 giorni).
