@@ -64,5 +64,5 @@ Quando l'utente scrive «salva tutto», nell'ordine:
 2. **`CLAUDE.md`**: tieni aggiornate le regole fisse, senza doppioni.
 3. Porta su `main` **solo `STATO.md` e `CLAUDE.md`** e inviali a GitHub (il codice dell'app resta sul ramo finché l'utente non dice sì). Se non si può, spiega all'utente cosa deve toccare.
 4. Rileggi i file da GitHub e conferma con una tabella: **file | cosa è cambiato | salvato sì/no**.
-5. **Messaggio per la chat nuova** (in un blocco da copiare): lo scrivi se l'utente lo chiede, oppure **da solo quando il contesto è intorno al 40%**. Controlla il contesto **alla fine di ogni lavoro**, non solo con «salva tutto».
+5. **Messaggio per la chat nuova**: lo scrivi solo se l'utente lo chiede. Con «salva tutto e nuova chat» (o «salva tutto e cambia chat») segui la skill `.claude/skills/salva-tutto-e-nuova-chat/SKILL.md`: il messaggio va in `PROSSIMA CHAT.md`, su `main` insieme ai file di memoria. Controlla il contesto **alla fine di ogni lavoro**: intorno al 40% **avvisa** l'utente, ma la chat non cambia da sola.
 Se il salvataggio fa ripartire la pubblicazione, controlla che l'app funzioni ancora.
