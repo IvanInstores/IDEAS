@@ -17,7 +17,7 @@ PWA (si installa dal browser come un'app, funziona anche offline). Le idee resta
 | Condividi | Invia idea e allegati via WhatsApp, email, Teams… |
 | Stato dell'idea | Nuova → In valutazione → In corso → Fatta / Scartata. Ogni cambio è registrato con data e ora. Filtro per stato in home |
 | Promemoria | Preset (stasera, domani, lunedì, +1 settimana, +1 mese) o data/ora libera. Banner "da riprendere", notifica all'apertura dell'app, aggiunta a Google Calendar / Outlook / file .ics |
-| Sincronizzazione cloud | **Dropbox** o **Google Drive** (cartella `/09 - IDEE`), uno alla volta; si passa dall'uno all'altro da ⚙. OneDrive/SharePoint da attivare |
+| Sincronizzazione cloud | **Google Drive** (in uso dal 15/12/2026) o Dropbox (non più in uso), uno alla volta, cartella `09 - IDEE`; si passa dall'uno all'altro da ⚙. OneDrive/SharePoint da attivare |
 | Da fare | Pulsante in alto (con pallino rosso se ci sono promemoria scaduti) o scorciatoia "Da fare" sull'icona: idee *In valutazione* e *In corso* divise in Da riprendere ora / Prossimi promemoria / In corso / In valutazione, filtro per categoria principale, e da quanti giorni sono ferme |
 | Backup | ⚙ → *Scarica backup*: un file unico con idee, categorie e allegati. ⚙ → *Ripristina backup*: aggiunge solo le idee e le categorie che mancano (non sostituisce quelle esistenti); in un'app nuova toglie prima le categorie di esempio. Dopo 30 giorni senza backup compare un avviso in home (✕ lo rinvia di 7 giorni); la data dell'ultimo backup è sotto «Esporta backup» |
 | Esporta in CSV | ⚙ → *Esporta elenco*: un foglio per Excel (separatore «;», accenti corretti) con data, titolo, testo, categoria, stato, promemoria e numero di allegati. Non è un backup |
@@ -28,24 +28,27 @@ Scorciatoie: tenendo premuta l'icona dell'app (Android) → Nota vocale, Foto, D
 GitHub Pages in modalità **Deploy from a branch** (`main`, cartella `/ (root)`): ogni modifica su `main` va online da sola in 1–2 minuti.
 Indirizzo: quello di GitHub Pages del repository (`https://<utente-github>.github.io/IDEAS/`) — da installare sul telefono (Android: ⋮ → Installa app; iPhone/Safari: Condividi → Aggiungi alla schermata Home).
 
-## Sincronizzazione cloud (Dropbox o Google Drive)
-Struttura in `/09 - IDEE`:
+## Sincronizzazione cloud (Google Drive; Dropbox non più in uso)
+Cloud in uso: **Google Drive** dal 15/12/2026. Dropbox resta nel codice ma non è più usato. Struttura della cartella `09 - IDEE`, uguale per i due cloud:
 - `Elenco idee.md` — elenco leggibile da PC, per categoria, con stato e promemoria (riscritto a ogni sync)
 - `Allegati/` — foto, video, audio, disegni con nome `data ora titolo`
 - `_app/idee.json` — dati dell'app, **non modificare a mano**
 
-Funzionamento: sincronizza da sola 3 secondi dopo ogni modifica, all'apertura dell'app e al ritorno della rete. Più telefoni con lo stesso Dropbox si uniscono (vince la modifica più recente). Le idee cancellate vengono tolte anche dal cloud.
+Funzionamento: sincronizza da sola 3 secondi dopo ogni modifica, all'apertura dell'app e al ritorno della rete. Più telefoni collegati allo stesso account del cloud si uniscono (vince la modifica più recente). Le idee cancellate vengono tolte anche dal cloud.
 
-Collegamento per l'utente: app → ⚙ → *Collega Dropbox* → procedura guidata (scegli cloud → accedi → Consenti → scegli o crea la cartella → prima sincronizzazione).
+Collegamento per l'utente: app → ⚙ → *Sincronizzazione cloud* → *Collega Google Drive* → procedura guidata (scegli il cloud → accedi → *Continua* → scegli o crea la cartella → prima sincronizzazione).
 
-Sicurezza della sincronizzazione:
-- **Sola lettura / recupero**: aprire l'app con `?sololettura=1` (si spegne con `?sololettura=0`). L'app riceve idee e allegati da Dropbox ma non scrive mai niente; resta accesa anche dopo il login. Da usare per le prove su un PC o su copie della cartella.
-- **Allegato mancante**: se un allegato elencato non è su Dropbox, la sincronizzazione si ferma senza scrivere e apre una finestra. Prima guardare nella cartella `Allegati`; *Ignora e continua* toglie l'allegato dall'idea.
+Sicurezza della sincronizzazione (vale per tutti e due i cloud):
+- **Sola lettura / recupero**: aprire l'app con `?sololettura=1` (si spegne con `?sololettura=0`). L'app riceve idee e allegati dal cloud ma non scrive mai niente; resta accesa anche dopo il login. Da usare per le prove su un PC o su copie della cartella.
+- **Allegato mancante**: se un allegato elencato non è nel cloud, la sincronizzazione si ferma senza scrivere e apre una finestra. Prima guardare nella cartella `Allegati`; *Ignora e continua* toglie l'allegato dall'idea.
 - Gli allegati si cercano sempre nella cartella `Allegati` della cartella collegata (conta il nome del file); cambiando cartella vengono ricaricati in quella nuova.
-- I file su Dropbox si cancellano solo dopo aver aggiornato l'elenco: un'interruzione non lascia allegati «mancanti».
-- Se cambia la chiave dell'app Dropbox in `config.js`, l'app chiude il collegamento vecchio e chiede di ricollegarsi da zero.
-- Un'app nuova collegata a un Dropbox con dati non vi porta le sue categorie di esempio.
-- **Ultime sincronizzazioni**: nel pannello Dropbox (⚙) l'elenco degli ultimi 10 giri (data, automatica o a mano, ✓ con idee ricevute e allegati caricati, ✗ con il motivo breve). Resta solo sul telefono (ultime 20 voci), senza titoli o testi; non va su Dropbox né nel backup. Collaudo: `test/sync-log-test.js`.
+- I file nel cloud si cancellano solo dopo aver aggiornato l'elenco: un'interruzione non lascia allegati «mancanti».
+- Se cambia la chiave del cloud in `config.js` (App key di Dropbox o Client ID di Google), l'app chiude il collegamento vecchio e chiede di ricollegarsi da zero.
+- Un'app nuova collegata a un cloud che contiene già idee non vi porta le sue categorie di esempio.
+- **Ultime sincronizzazioni**: in ⚙ → *Sincronizzazione cloud*, sotto il cloud attivo, l'elenco degli ultimi 10 giri (data, automatica o a mano, ✓ con idee ricevute e allegati caricati, ✗ con il motivo breve). Resta solo sul telefono (ultime 20 voci), senza titoli o testi; non va nel cloud né nel backup. Collaudo: `test/sync-log-test.js`.
+
+### Dropbox (non più in uso)
+Dal 15/12/2026 la cartella è stata tolta da Dropbox e l'accesso dell'app revocato. Le istruzioni restano per un eventuale ritorno.
 
 Configurazione una tantum del proprietario dell'app (vale per tutti gli utenti): creare l'app su https://www.dropbox.com/developers/apps
 1. *Create app* → **Scoped access** → **Full Dropbox** → nome a scelta
@@ -58,7 +61,8 @@ Configurazione una tantum del proprietario dell'app (vale per tutti gli utenti):
 - Permesso **`drive.file`**: l'app vede e modifica **solo** le cartelle e i file creati da lei, mai il resto del Drive. File copiati a mano nella stessa cartella non vengono visti: non copiare niente dentro la cartella dell'app.
 - Struttura uguale a Dropbox (`_app/idee.json`, `Elenco idee.md`, `Allegati/`). Le cancellazioni vanno nel **Cestino** di Drive (recuperabili), solo dopo aver aggiornato l'elenco.
 - La cartella creata dall'app si può **spostare a mano** in un'altra cartella del Drive: l'app la ritrova.
-- **Passare da Dropbox a Google Drive**: ⚙ → *Passa a Google Drive*. L'app fa un ultimo giro con il cloud attuale, poi ricarica idee e allegati dal telefono nel cloud nuovo. Il cloud vecchio resta **messo da parte**: non viene scollegato e i suoi file non vengono toccati; *Torna a …* riporta indietro senza nuovo login.
+- **Passare da Dropbox a Google Drive**: ⚙ → *Passa a Google Drive*. L'app fa un ultimo giro con il cloud attuale, poi ricarica idee e allegati dal telefono nel cloud nuovo. Il cloud vecchio resta **messo da parte**: non viene scollegato e i suoi file non vengono toccati; *Torna a …* riporta indietro senza nuovo login (se nel frattempo l'accesso a quel cloud è stato revocato, l'app scrive «Accesso scaduto»: si rimedia con *Torna a* il cloud di prima).
+- **Scollega** vale solo per il cloud **attivo**. L'accesso a un cloud messo da parte si toglie dal sito del cloud (Dropbox: Impostazioni → *App connesse*; Google: Account Google → *Sicurezza* → collegamenti ad app e servizi di terze parti, `myaccount.google.com/connections`).
 - Google Drive compare solo se in `config.js` c'è `googleClientId` (identificativo pubblico). `googleTokenUrl` indica il passaggio `/gtoken` del server (vedi sotto).
 - Configurazione una tantum nella console Google (account del proprietario): progetto → abilitare *Google Drive API* → Branding (home page = indirizzo dell'app, privacy = `privacy.html` dell'app, dominio autorizzato = dominio di GitHub Pages) → Accesso ai dati: solo `drive.file` → Client di tipo *Applicazione web* con URI di reindirizzamento = indirizzo dell'app con la barra finale → app **In produzione** (in «test» l'accesso scade ogni 7 giorni). Poi: Client ID in `config.js` e in `server/wrangler.toml`, «client secret» **solo su Cloudflare** (vedi sotto).
 
@@ -91,9 +95,9 @@ Server gratuito su **Cloudflare Workers + D1** (`server/`); indirizzo in `config
 - **Dove si salva il progetto Idee: SOLO su GitHub (questo repository).** Mai su SharePoint, OneDrive o archivi aziendali (decisione 25/11/2026). Stato e decisioni aggiornate: `STATO.md`; regole fisse: `CLAUDE.md`; decisioni iniziali: `docs/Decisioni_App_Idee_2026-11-25.md`.
 - OneDrive: si attiva solo quando un utente lo chiederà (decisione 25/11/2026). Google Drive: attivo dal 15/12/2026.
 - Nessun riepilogo email settimanale (decisione 25/11/2026).
-- Dati sul telefono (IndexedDB) + copia automatica nel cloud collegato (Dropbox o Google Drive), cartella `09 - IDEE`.
+- Dati sul telefono (IndexedDB) + copia automatica nel cloud collegato (Google Drive dal 15/12/2026; prima Dropbox), cartella `09 - IDEE`.
 - Eliminare una categoria non cancella idee: passano alla categoria superiore; le sottocategorie salgono di livello.
-- Categorie iniziali di esempio (funzione `seed()` in `app.js`): create solo in un'app nuova, modificabili; non vengono portate su un Dropbox che contiene già idee.
+- Categorie iniziali di esempio (funzione `seed()` in `app.js`): create solo in un'app nuova, modificabili; non vengono portate su un cloud che contiene già idee.
 
 ## Collaudo
 Prove automatiche con Dropbox, Drive e Google finti (nessun accesso ai servizi veri né al server), da lanciare prima di ogni pubblicazione che tocca sincronizzazione, backup o server:
