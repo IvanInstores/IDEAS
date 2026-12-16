@@ -105,6 +105,7 @@ node test/promemoria-backup-test.js # avviso dei 30 giorni
 node test/sync-log-test.js         # elenco delle ultime sincronizzazioni
 node test/csv-test.js              # esporta in CSV
 node test/gdrive-test.js           # Google Drive (Drive finto) e passaggio da Dropbox
+node test/modifica-test.js         # modifica di un'idea dalla matita (telefono simulato)
 node test/worker-gtoken-test.js    # passaggio /gtoken del server (Google finto)
 ```
 Richiedono Node.js e Playwright con Chromium (`worker-gtoken-test.js` solo Node.js, senza il server locale).
