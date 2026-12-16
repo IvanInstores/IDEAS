@@ -1,6 +1,6 @@
 # Messaggio per la chat nuova di IDEAS
 
-**Scritto il 16/12/2026 alle 14:40 (ora italiana).** Ogni cosa qui era vera a quest'ora, ma può essere cambiata: prima di agire su un file, un dato o un servizio, controlla che sia ancora così.
+**Scritto il 16/12/2026 alle 14:40, ricontrollato alle 18:07 (ora italiana).** Ogni cosa qui era vera a quest'ora, ma può essere cambiata: prima di agire su un file, un dato o un servizio, controlla che sia ancora così.
 
 ## Compiti della chat nuova
 a. Leggere questo messaggio e i file indicati, e verificare di avere tutto. Guardare data e ora del messaggio: ciò che è segnato «non verificato», o che può essere cambiato da allora, si controlla prima di usarlo.
@@ -14,7 +14,7 @@ c. Dire all'utente in due righe com'è andato il cambio, poi il punto della situ
 4. Dal ramo della chat vecchia, solo se si lavora al design: `docs/analisi-design-2026-12-16.md` (risultati dell'analisi e ordine delle modifiche) e `test/design-kit/` (kit con idee finte e strumento per le anteprime).
 
 ## Dove siamo
-- Online c'è **`idee-v26`** (pubblicata da `main`). Controllato alle 14:38: sito e file principali rispondono, «Sito risponde» e pubblicazione verdi (il collaudo dell'ultimo invio era ancora in corso: **non verificato**).
+- Online c'è **`idee-v26`** (pubblicata da `main`). Controllato alle 18:07: sito e file principali rispondono con la v26; collaudo, «Sito risponde» e pubblicazione verdi sull'ultimo invio a `main`.
 - **Analisi del design fatta** con 4 skill: critique 25/40, audit 12/20, break-ui 22 rotture, mobile-native 10 punti. I passi falliti sono stati rifatti; i punti che si possono provare solo sul telefono vero restano «supposti».
 - **Modifica 1 «testi lunghi»**: anteprima approvata dall'utente, poi collaudata come **`idee-v27`**. Ci sono 8 prove finte OK più una prova nuova, che fallisce con la v26 e passa con la v27; collaudo su GitHub verde sul ramo. **Non è su `main`**: l'utente ha detto «non ancora».
 
@@ -44,7 +44,7 @@ Per pubblicare la v27, solo dopo il sì dell'utente: `git cherry-pick 55d3b6d` s
 3. Le modifiche successive, una alla volta, nell'ordine del documento di analisi.
 
 **Per lavorare al design** servono, nella sessione nuova:
-- **Le skill da reinstallare.** Sono impeccable, make-interfaces-feel-better, better-icons e le skill di animazione e rifinitura (break-ui, mobile-native…). Vanno messe solo in `~/.claude/skills`, senza i loro hook. Si scaricano con `git clone --depth 1`: le API di GitHub erano bloccate, git funzionava (**non verificato per la sessione nuova**). Gli indirizzi degli archivi non li scrivo qui perché contengono nomi di persone: cercarli per nome della skill oppure chiederli all'utente.
+- **Le skill da reinstallare.** Sono impeccable, make-interfaces-feel-better, better-icons e le skill di animazione e rifinitura (break-ui, mobile-native…). Vanno messe solo in `~/.claude/skills`, senza i loro hook. Si scaricano con `git clone --depth 1`: le API di GitHub erano bloccate, git funzionava (controllato alle 18:07; **non verificato per la sessione nuova**). Gli indirizzi degli archivi non li scrivo qui perché contengono nomi di persone: cercarli per nome della skill oppure chiederli all'utente.
 - **Una copia dell'app fuori dall'archivio** (`git archive HEAD | tar -x -C <cartella>`), servita con `python3 -m http.server 8790` e usata con il kit.
 
 ## Cosa richiede il sì dell'utente
