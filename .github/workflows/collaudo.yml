@@ -59,6 +59,11 @@ jobs:
           export NODE_PATH="$RUNNER_TEMP/pw/node_modules"
           node test/modifica-test.js | tee "$RUNNER_TEMP/modifica.log"
           grep -q "MODIFICA IDEA: OK" "$RUNNER_TEMP/modifica.log"
+      - name: Prova dei testi lunghi (link e categorie non allargano la pagina)
+        run: |
+          export NODE_PATH="$RUNNER_TEMP/pw/node_modules"
+          node test/testi-lunghi-test.js | tee "$RUNNER_TEMP/testilunghi.log"
+          grep -q "TESTI LUNGHI: OK" "$RUNNER_TEMP/testilunghi.log"
       - name: Prova del passaggio /gtoken del server dei promemoria
         run: |
           node test/worker-gtoken-test.js | tee "$RUNNER_TEMP/gtoken.log"

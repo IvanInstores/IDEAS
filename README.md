@@ -110,6 +110,7 @@ node test/sync-log-test.js         # elenco delle ultime sincronizzazioni
 node test/csv-test.js              # esporta in CSV
 node test/gdrive-test.js           # Google Drive (Drive finto) e passaggio da Dropbox
 node test/modifica-test.js         # modifica di un'idea dalla matita (telefono simulato)
+node test/testi-lunghi-test.js     # link e categorie lunghi non allargano la pagina
 node test/worker-gtoken-test.js    # passaggio /gtoken del server (Google finto)
 ```
 Richiedono Node.js e Playwright con Chromium (`worker-gtoken-test.js` solo Node.js, senza il server locale).
