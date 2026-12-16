@@ -137,6 +137,7 @@ function ask({ title, value = '', color = null, msg = '', okText = 'OK', input =
     cw.appendChild(b);
   });
   inp.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); d.close('ok'); } };
+  d.returnValue = ''; // a close without an answer (back gesture) must never reuse the previous «OK»
   d.showModal();
   if (input) setTimeout(() => inp.focus(), 50);
   return new Promise(res => {
@@ -323,7 +324,7 @@ function countBlocks(i) {
 }
 
 /* ---------------- COMPOSER ---------------- */
-let draft = null, editingId = null;
+let draft = null, editingId = null, cmpStart = '';
 
 function catOptions(sel) {
   return `<option value="">Senza categoria</option>` + flatTree().map(({ c, depth }) =>
@@ -341,6 +342,7 @@ function openComposer(idea = null, preset = null) {
   $('#cmpCat').innerHTML = catOptions(draft.catId);
   updateStamp();
   renderBlocks();
+  cmpStart = cmpState();
   openSheet('composer');
   if (preset) preset();
   else if (!idea) setTimeout(() => $('#cmpText').focus(), 350);
@@ -402,11 +404,19 @@ async function saveDraft() {
   renderList(id);
   toast(wasEdit ? 'Idea aggiornata' : 'Idea salvata');
 }
+// what the editor shows now: compared with the state at opening to spot unsaved changes to a saved idea
+function cmpState() {
+  return JSON.stringify([$('#cmpTitle').value.trim(), $('#cmpText').value.trim(), $('#cmpCat').value, $('#cmpStatus').value,
+    draft.remindAt || null, draft.remindRepeat || null, !!draft.remindDone, draft.blocks.map(b => b.id)]);
+}
 async function closeComposer() {
   stopDictation();
-  const dirty = draft && ($('#cmpTitle').value.trim() || $('#cmpText').value.trim() || draft.blocks.length);
-  if (dirty && !editingId) {
-    const r = await ask({ title: 'Scartare questa idea?', msg: 'Testo e allegati non salvati andranno persi.', okText: 'Scarta', input: false });
+  const dirty = draft && (editingId ? cmpState() !== cmpStart
+    : ($('#cmpTitle').value.trim() || $('#cmpText').value.trim() || draft.blocks.length));
+  if (dirty) {
+    const r = await ask(editingId
+      ? { title: 'Scartare le modifiche?', msg: 'Le modifiche a questa idea non sono salvate e andranno perse.', okText: 'Scarta', input: false }
+      : { title: 'Scartare questa idea?', msg: 'Testo e allegati non salvati andranno persi.', okText: 'Scarta', input: false });
     if (!r) return;
   }
   draft = null; closeSheet('composer');
@@ -988,7 +998,7 @@ function bind() {
 function topLayerCloser() {
   if (!$('#recorder').hidden) return () => $('#recCancel').click();
   if (!$('#draw').hidden) return () => { $('#draw').hidden = true; };
-  if ($('#dlg').open) return () => $('#dlg').close();
+  if ($('#dlg').open) return () => $('#dlg').close('cancel');
   if ($('#remDlg').open) return () => $('#remCancel').click();
   if (!$('#composer').hidden) return closeComposer;
   for (const s of ['detail', 'todo', 'cats', 'settings']) if (!$('#' + s).hidden) return () => closeSheet(s);

@@ -64,6 +64,11 @@ jobs:
           export NODE_PATH="$RUNNER_TEMP/pw/node_modules"
           node test/testi-lunghi-test.js | tee "$RUNNER_TEMP/testilunghi.log"
           grep -q "TESTI LUNGHI: OK" "$RUNNER_TEMP/testilunghi.log"
+      - name: Prova della conferma prima di perdere una modifica (telefono simulato)
+        run: |
+          export NODE_PATH="$RUNNER_TEMP/pw/node_modules"
+          node test/conferma-modifica-test.js | tee "$RUNNER_TEMP/conferma.log"
+          grep -q "CONFERMA MODIFICA: OK" "$RUNNER_TEMP/conferma.log"
       - name: Prova del passaggio /gtoken del server dei promemoria
         run: |
           node test/worker-gtoken-test.js | tee "$RUNNER_TEMP/gtoken.log"
