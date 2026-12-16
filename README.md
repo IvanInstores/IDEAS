@@ -114,6 +114,7 @@ node test/modifica-test.js         # modifica di un'idea dalla matita (telefono 
 node test/testi-lunghi-test.js     # link e categorie lunghi non allargano la pagina
 node test/conferma-modifica-test.js # conferma prima di perdere una modifica (X o gesto indietro)
 node test/bozza-test.js            # bozza sul telefono: app chiusa con l'editor aperto
+node test/disegno-registrazione-test.js # disegno e registrazione: conferma prima di buttarli
 node test/worker-gtoken-test.js    # passaggio /gtoken del server (Google finto)
 ```
 Richiedono Node.js e Playwright con Chromium (`worker-gtoken-test.js` solo Node.js, senza il server locale).

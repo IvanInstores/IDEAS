@@ -122,11 +122,11 @@ function closeSheet(id, fancy = false) {
 function track(url) { S.urls.push(url); return url; }
 function freeUrls() { S.urls.forEach(u => URL.revokeObjectURL(u)); S.urls = []; }
 
-function ask({ title, value = '', color = null, msg = '', okText = 'OK', input = true }) {
+function ask({ title, value = '', color = null, msg = '', okText = 'OK', cancelText = 'Annulla', input = true }) {
   const d = $('#dlg');
   $('#dlgTitle').textContent = title;
   $('#dlgMsg').textContent = msg;
-  $('#dlgOk').textContent = okText;
+  $('#dlgOk').textContent = okText; $('#dlg button[value=cancel]').textContent = cancelText;
   const inp = $('#dlgInput'); inp.hidden = !input; inp.value = value;
   const cw = $('#dlgColors'); cw.innerHTML = ''; cw.hidden = !color;
   let chosen = color;
@@ -487,6 +487,13 @@ function stopDictation() {
 }
 
 /* ---- audio recorder ---- */
+// «Annulla» o gesto indietro: dopo 3 secondi di registrazione chiede prima di buttarla (la registrazione intanto continua)
+async function cancelRecording() {
+  const s = Math.floor((Date.now() - recStart) / 1000);
+  if (s >= 3 && !await ask({ title: 'Scartare la registrazione?', msg: `Hai registrato ${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}. Se scarti, la nota vocale non viene aggiunta all’idea.`, okText: 'Scarta', cancelText: 'Continua a registrare', input: false })) return;
+  if ($('#recorder').hidden) return;
+  recCancelled = true; mr?.state !== 'inactive' && mr.stop();
+}
 let mr = null, recChunks = [], recStart = 0, recTimer, recStream, recCancelled = false, audioCtx, raf;
 async function startAudio() {
   stopDictation();
@@ -538,6 +545,11 @@ function openDraw() {
   D.undo = [];
   $('#swatches').innerHTML = DRAW_COLORS.map(c => `<button class="sw ${c === D.color ? 'on' : ''}" style="--c:${c}" data-c="${c}" aria-label="Colore${c === '#FFFFFF' ? ' bianco (gomma)' : ''}"></button>`).join('');
   $('#sizes').innerHTML = DRAW_SIZES.map(s => `<button class="sz ${s === D.size ? 'on' : ''}" data-s="${s}" aria-label="Spessore ${s}"><span style="width:${Math.min(s, 22)}px;height:${Math.min(s, 22)}px"></span></button>`).join('');
+}
+// X o gesto indietro: se c'è qualcosa disegnato, chiede prima di buttarlo
+async function closeDraw() {
+  if (D.undo.length && !await ask({ title: 'Scartare il disegno?', msg: 'Il disegno non è ancora stato aggiunto all’idea.', okText: 'Scarta', cancelText: 'Continua a disegnare', input: false })) return;
+  $('#draw').hidden = true;
 }
 function snapshot() { const cv = $('#canvas'); D.undo.push(D.ctx.getImageData(0, 0, cv.width, cv.height)); if (D.undo.length > 25) D.undo.shift(); }
 function drawPoint(e, start) {
@@ -970,7 +982,7 @@ function bind() {
 
   // recorder
   $('#recStop').onclick = () => mr?.state !== 'inactive' && mr.stop();
-  $('#recCancel').onclick = () => { recCancelled = true; mr?.state !== 'inactive' && mr.stop(); };
+  $('#recCancel').onclick = cancelRecording;
 
   // draw
   const cv = $('#canvas');
@@ -982,7 +994,7 @@ function bind() {
   $('#sizes').onclick = e => { const b = e.target.closest('.sz'); if (!b) return; D.size = +b.dataset.s; $('#sizes').querySelectorAll('.sz').forEach(x => x.classList.toggle('on', x === b)); };
   $('#drwUndo').onclick = () => { const s = D.undo.pop(); if (s) D.ctx.putImageData(s, 0, 0); };
   $('#drwClear').onclick = () => { snapshot(); D.ctx.fillStyle = '#fff'; D.ctx.fillRect(0, 0, innerWidth, innerHeight); };
-  $('#drwCancel').onclick = () => { $('#draw').hidden = true; };
+  $('#drwCancel').onclick = closeDraw;
   $('#drwDone').onclick = () => {
     if (!D.undo.length) { $('#draw').hidden = true; return; }
     cv.toBlob(b => { $('#draw').hidden = true; if (b) addBlock('drawing', b); }, 'image/png');
@@ -1036,10 +1048,10 @@ function bind() {
 }
 
 function topLayerCloser() {
-  if (!$('#recorder').hidden) return () => $('#recCancel').click();
-  if (!$('#draw').hidden) return () => { $('#draw').hidden = true; };
   if ($('#dlg').open) return () => $('#dlg').close('cancel');
   if ($('#remDlg').open) return () => $('#remCancel').click();
+  if (!$('#recorder').hidden) return cancelRecording;
+  if (!$('#draw').hidden) return closeDraw;
   if (!$('#composer').hidden) return closeComposer;
   for (const s of ['detail', 'todo', 'cats', 'settings']) if (!$('#' + s).hidden) return () => closeSheet(s);
   return null;
