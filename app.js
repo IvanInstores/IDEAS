@@ -107,9 +107,15 @@ const dayKey = ts => new Date(ts).toDateString();
 
 /* ---------------- ui helpers ---------------- */
 let toastT;
-function toast(msg) {
-  const t = $('#toast'); t.textContent = msg; t.classList.add('show');
-  clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 2600);
+function toast(msg, action = null, ms = 2600) {
+  const t = $('#toast'); t.textContent = msg;
+  if (action) { // avviso con un tasto (es. «Annulla» dopo Elimina)
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'toast-act'; b.textContent = action.label;
+    b.onclick = () => { clearTimeout(toastT); t.classList.remove('show', 'act'); action.run(); };
+    t.append(' ', b);
+  }
+  t.classList.toggle('act', !!action); t.classList.add('show');
+  clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show', 'act'), ms);
 }
 function openSheet(id) { const el = $('#' + id); el.hidden = false; el.classList.remove('leaving'); }
 function closeSheet(id, fancy = false) {
@@ -609,14 +615,33 @@ function openDetail(id) {
   $('#toast').classList.remove('show');
   openSheet('detail'); icons();
 }
+// Elimina: l'idea sparisce subito dalla lista, ma si cancella davvero dopo 6 secondi (o appena si esce dall'app):
+// fino ad allora «Annulla» la rimette com'era. Il giro di sincronizzazione già in programma viene rimandato.
+const UNDO_MS = 6000;
+let pendingDel = null;
 async function deleteCurrent() {
   const r = await ask({ title: 'Eliminare questa idea?', msg: 'Verranno eliminati anche foto, video, audio e disegni collegati.', okText: 'Elimina', input: false });
   if (!r) return;
-  const dead = S.ideas.find(x => x.id === currentId);
-  window.Sync?.tombstone(currentId, dead.blocks.filter(b => b.remotePath).map(b => b.remotePath));
-  await DB.del('ideas', currentId);
-  S.ideas = S.ideas.filter(x => x.id !== currentId);
-  closeSheet('detail'); renderList(); toast('Idea eliminata');
+  const dead = S.ideas.find(x => x.id === currentId); if (!dead) return;
+  await commitDelete(); // un'eliminazione precedente ancora in attesa diventa definitiva
+  window.Sync?.schedule(UNDO_MS + 1000);
+  S.ideas = S.ideas.filter(x => x.id !== dead.id);
+  pendingDel = { idea: dead, timer: setTimeout(commitDelete, UNDO_MS) };
+  closeSheet('detail'); renderList();
+  toast('Idea eliminata', { label: 'Annulla', run: undoDelete }, UNDO_MS);
+}
+async function commitDelete() {
+  const p = pendingDel; if (!p) return;
+  pendingDel = null; clearTimeout(p.timer);
+  window.Sync?.tombstone(p.idea.id, p.idea.blocks.filter(b => b.remotePath).map(b => b.remotePath));
+  await DB.del('ideas', p.idea.id);
+  if (S.ideas.some(x => x.id === p.idea.id)) { S.ideas = S.ideas.filter(x => x.id !== p.idea.id); renderList(); }
+}
+function undoDelete() {
+  const p = pendingDel; if (!p) return;
+  pendingDel = null; clearTimeout(p.timer);
+  if (!S.ideas.some(x => x.id === p.idea.id)) S.ideas.push(p.idea);
+  renderList(p.idea.id); toast('Idea ripristinata');
 }
 async function shareCurrent() {
   const i = S.ideas.find(x => x.id === currentId); if (!i) return;
@@ -938,8 +963,8 @@ function bind() {
   $('#statuschips').onclick = e => { const b = e.target.closest('.chip'); if (!b) return; S.status = b.dataset.s || null; renderList(); };
   $('#dueBanner').onclick = () => { S.due = !S.due; renderList(); scrollTo({ top: 0, behavior: 'smooth' }); };
   $('#composer').addEventListener('input', keepDraft); $('#composer').addEventListener('change', keepDraft);
-  document.addEventListener('visibilitychange', () => document.visibilityState === 'hidden' && storeDraft());
-  addEventListener('pagehide', storeDraft);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') { storeDraft(); commitDelete(); } });
+  addEventListener('pagehide', () => { storeDraft(); commitDelete(); });
   $('#cmpRemind').onclick = async () => { const r = await pickReminder(RC.active(draft) ? draft.remindAt : null, draft.remindRepeat); if (applyReminder(draft, r)) renderCmpRemind(); };
   $('#detBody').onclick = e => {
     const st = e.target.closest('[data-status]'); if (st) return changeStatus(currentId, st.dataset.status);
