@@ -23,7 +23,7 @@ const { chromium } = require('playwright'); const BASE = 'http://localhost:8765/
   await p.click('#backupBanner .bn-act'); await p.waitForTimeout(300);
   ok('8 tocco sull\'avviso: apre le impostazioni', await p.evaluate(() => !$('#settings').hidden));
   const [dl] = await Promise.all([p.waitForEvent('download'), p.click('#btnExport')]); await p.waitForTimeout(600);
-  ok('9 dopo «Scarica backup»: file scaricato, avviso sparito, data aggiornata', !!dl.suggestedFilename() && !(await banner()) && await p.evaluate(() => Date.now() - S.backup.last < 5000 && /Ultimo backup: .*\(0 giorni fa\)/.test($('#backupInfo').textContent)));
+  ok('9 dopo «Scarica backup»: file scaricato, avviso sparito, data aggiornata', !!dl.suggestedFilename() && !(await banner()) && await p.evaluate(() => Date.now() - S.backup.last < 5000 && /Ultimo backup: .*\(oggi\)/.test($('#backupInfo').textContent)));
   await p.reload(); await p.waitForFunction(() => S.backup && S.backup.last);
   ok('10 dopo riavvio: data del backup ricordata, nessun avviso', !(await banner()));
   ok('11 nessun errore nella pagina', errors.length === 0);
