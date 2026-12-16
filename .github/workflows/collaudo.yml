@@ -74,6 +74,11 @@ jobs:
           export NODE_PATH="$RUNNER_TEMP/pw/node_modules"
           node test/bozza-test.js | tee "$RUNNER_TEMP/bozza.log"
           grep -q "BOZZA: OK" "$RUNNER_TEMP/bozza.log"
+      - name: Prova di disegno e registrazione (non si perdono per sbaglio)
+        run: |
+          export NODE_PATH="$RUNNER_TEMP/pw/node_modules"
+          node test/disegno-registrazione-test.js | tee "$RUNNER_TEMP/disegnoreg.log"
+          grep -q "DISEGNO E REGISTRAZIONE: OK" "$RUNNER_TEMP/disegnoreg.log"
       - name: Prova del passaggio /gtoken del server dei promemoria
         run: |
           node test/worker-gtoken-test.js | tee "$RUNNER_TEMP/gtoken.log"
