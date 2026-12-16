@@ -203,6 +203,8 @@ svg.lucide { width: 22px; height: 22px; stroke-width: 2; flex: none; }
   animation: sheetIn .38s cubic-bezier(.2,.85,.25,1) both;
   transform-origin: 50% 100%;
 }
+/* l'editor si apre anche dal dettaglio (matita): deve stare sopra le altre schermate */
+#composer { z-index: 21; }
 @keyframes sheetIn {
   from { transform: perspective(900px) rotateX(14deg) translateY(60%); opacity: 0; }
   to { transform: none; opacity: 1; }

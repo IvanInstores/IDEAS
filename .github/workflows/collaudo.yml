@@ -54,6 +54,11 @@ jobs:
           export NODE_PATH="$RUNNER_TEMP/pw/node_modules"
           node test/gdrive-test.js | tee "$RUNNER_TEMP/gdrive.log"
           grep -q "GOOGLE DRIVE: OK" "$RUNNER_TEMP/gdrive.log"
+      - name: Prova di «Modifica idea» dalla matita (telefono simulato)
+        run: |
+          export NODE_PATH="$RUNNER_TEMP/pw/node_modules"
+          node test/modifica-test.js | tee "$RUNNER_TEMP/modifica.log"
+          grep -q "MODIFICA IDEA: OK" "$RUNNER_TEMP/modifica.log"
       - name: Prova del passaggio /gtoken del server dei promemoria
         run: |
           node test/worker-gtoken-test.js | tee "$RUNNER_TEMP/gtoken.log"
