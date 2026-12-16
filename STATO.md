@@ -1,6 +1,6 @@
 # STATO del progetto IDEAS
 
-Ultimo aggiornamento: **16/12/2026, 14:40** (cambio chat). Regole fisse in `CLAUDE.md`, funzionamento tecnico in `README.md`.
+Ultimo aggiornamento: **16/12/2026, 18:07** (cambio chat). Regole fisse in `CLAUDE.md`, funzionamento tecnico in `README.md`.
 
 ## Dove siamo
 App per smartphone (web app installabile) per raccogliere idee: testo, dettatura, audio, disegni, foto, video; categorie, stati, promemoria con notifiche, vista «Da fare», copia nel cloud (Google Drive). In uso ogni giorno sul telefono dell'utente.
