@@ -19,7 +19,7 @@ const voci = cfg.voci.map((v, k) => `
     </div>
   </section>`).join('');
 fs.writeFileSync(out, `<!DOCTYPE html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>${esc(cfg.titolo)}</title><style>
+<title>${esc(cfg.titolo)}</title><meta name="claude:search" content="Confronto prima e dopo di una modifica grafica di un'app per telefono: per ogni schermata pulsanti Oggi, Modificata e Affiancate per passare da una versione all'altra. Schermate di un telefono simulato con dati di prova."><style>
 :root{--ink:#1b2333;--soft:#5b6478;--bg:#eef1f6;--card:#fff;--acc:#1b2333}
 @media (prefers-color-scheme:dark){:root{--ink:#e8ebf2;--soft:#a2aabb;--bg:#141821;--card:#1e2430;--acc:#e8ebf2}}
 *{box-sizing:border-box}body{margin:0;font:16px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink)}
