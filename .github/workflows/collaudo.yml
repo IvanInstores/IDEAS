@@ -84,6 +84,11 @@ jobs:
           export NODE_PATH="$RUNNER_TEMP/pw/node_modules"
           node test/annulla-elimina-test.js | tee "$RUNNER_TEMP/annullaelimina.log"
           grep -q "ANNULLA ELIMINA: OK" "$RUNNER_TEMP/annullaelimina.log"
+      - name: Prova dei titoli e del testo intero (idee senza titolo)
+        run: |
+          export NODE_PATH="$RUNNER_TEMP/pw/node_modules"
+          node test/titoli-test.js | tee "$RUNNER_TEMP/titoli.log"
+          grep -q "TITOLI: OK" "$RUNNER_TEMP/titoli.log"
       - name: Prova dell'apertura con poco campo (service worker attivo, server di prova proprio)
         run: |
           export NODE_PATH="$RUNNER_TEMP/pw/node_modules"
