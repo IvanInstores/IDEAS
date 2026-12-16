@@ -6,6 +6,7 @@ PWA (si installa dal browser come un'app, funziona anche offline). Le idee resta
 | Funzione | Come |
 |---|---|
 | Data e ora | Registrate in automatico all'apertura della nuova idea; se la modifichi resta l'ora originale + "Modificata il…" |
+| Bozza | Se l'app viene chiusa con l'editor aperto (dal telefono, batteria, app recenti), alla riapertura l'editor torna com'era. La bozza resta solo sul telefono: non va nel cloud né nel backup |
 | Categorie e sottocategorie | Livelli illimitati, colore per categoria, filtro a chip in home, ricerca testo |
 | Testo | Titolo facoltativo + testo libero |
 | Dettatura | Voce → testo (italiano). Chrome Android ok; su iPhone usa il microfono della tastiera |
@@ -112,6 +113,7 @@ node test/gdrive-test.js           # Google Drive (Drive finto) e passaggio da D
 node test/modifica-test.js         # modifica di un'idea dalla matita (telefono simulato)
 node test/testi-lunghi-test.js     # link e categorie lunghi non allargano la pagina
 node test/conferma-modifica-test.js # conferma prima di perdere una modifica (X o gesto indietro)
+node test/bozza-test.js            # bozza sul telefono: app chiusa con l'editor aperto
 node test/worker-gtoken-test.js    # passaggio /gtoken del server (Google finto)
 ```
 Richiedono Node.js e Playwright con Chromium (`worker-gtoken-test.js` solo Node.js, senza il server locale).
