@@ -231,8 +231,9 @@ function renderList(enterId) {
 }
 function cardHtml(i, enterId, timeLabel, note) {
   const col = catColor(i.catId);
-  const title = i.title || firstLine(i.text) || mediaTitle(i);
-  const body = i.title ? i.text : restLines(i.text);
+  const sp = splitText(i.text);
+  const title = i.title || sp.head || mediaTitle(i);
+  const body = i.title ? i.text : sp.rest;
   const imgs = i.blocks.filter(b => b.type === 'image' || b.type === 'drawing').slice(0, 3);
   const counts = countBlocks(i);
   return `<button class="idea ${i.id === enterId ? 'enter' : ''}" data-id="${i.id}" ${col ? `style="--c:${col}"` : ''}>
@@ -313,7 +314,21 @@ function fmtRemind(ts) {
   return d.toLocaleDateString('it-IT', { weekday: 'short', day: 'numeric', month: 'short' }) + ' ' + hm;
 }
 const firstLine = t => (t || '').trim().split('\n')[0].slice(0, 90);
-const restLines = t => (t || '').trim().split('\n').slice(1).join(' ').trim() || ((t || '').trim().length > 90 ? (t || '').trim().slice(90) : '');
+// Idee senza titolo: titolo = prima riga; se supera 90 caratteri, la prima frase (se finisce entro 90)
+// oppure le parole intere che ci stanno, con «…». rest = tutto il resto del testo: niente si perde.
+const graphemes = s => window.Intl?.Segmenter ? Array.from(new Intl.Segmenter('it', { granularity: 'grapheme' }).segment(s), x => x.segment) : Array.from(s);
+function splitText(t) {
+  t = (t || '').trim();
+  const nl = t.indexOf('\n'), first = (nl < 0 ? t : t.slice(0, nl)).trim(), after = nl < 0 ? '' : t.slice(nl + 1).trim();
+  const g = graphemes(first);
+  if (g.length <= 90) return { head: first, rest: after };
+  const win = g.slice(0, 90).join('');
+  let cut = -1, cutWord = true;
+  for (const m of win.matchAll(/[.!?…](?=\s)/g)) if (m.index >= 19) { cut = m.index + 1; cutWord = false; break; }
+  if (cut < 0) { const sp = win.search(/\s\S*$/); cut = sp >= 30 ? sp : win.length; }
+  const head = win.slice(0, cut).trim(), tail = first.slice(cut).trim();
+  return { head: cutWord ? head + '…' : head, rest: [cutWord ? '…' + tail : tail, after].filter(Boolean).join('\n') };
+}
 function mediaTitle(i) {
   const t = i.blocks[0]?.type;
   return ({ image: 'Foto', video: 'Video', audio: 'Nota vocale', drawing: 'Disegno' })[t] || 'Idea';
@@ -574,13 +589,13 @@ function openDetail(id) {
   const i = S.ideas.find(x => x.id === id); if (!i) return;
   currentId = id;
   $('#detStamp').innerHTML = `<b>${fmtTime(i.createdAt)}</b>${new Date(i.createdAt).toLocaleDateString('it-IT', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })}`;
-  const col = catColor(i.catId);
+  const col = catColor(i.catId), sp = splitText(i.text), detText = i.title ? i.text : sp.rest;
   const body = $('#detBody');
   body.querySelectorAll('[data-url]').forEach(el => URL.revokeObjectURL(el.dataset.url));
   body.innerHTML = `
     <span class="det-cat">${i.catId ? `<span class="dot" style="--c:${col}"></span>${esc(catPath(i.catId))}` : 'Senza categoria'}</span>
-    <h2 class="det-title">${esc(i.title || firstLine(i.text) || mediaTitle(i))}</h2>
-    ${(i.title ? i.text : (i.text || '').trim().split('\n').slice(1).join('\n').trim()) ? `<p class="det-text">${esc(i.title ? i.text : (i.text || '').trim().split('\n').slice(1).join('\n').trim())}</p>` : ''}
+    <h2 class="det-title">${esc(i.title || sp.head || mediaTitle(i))}</h2>
+    ${detText ? `<p class="det-text">${esc(detText)}</p>` : ''}
     <div class="det-section">
       <h3>Stato</h3>
       <div class="status-pills">${STATUSES.map(st => `<button class="spill ${st.id === i.status ? 'on' : ''}" data-status="${st.id}" style="--c:${st.color}"><i data-lucide="${st.icon}"></i>${st.label}</button>`).join('')}</div>
@@ -771,7 +786,7 @@ function ideasCsv() {
   for (const i of [...S.ideas].sort((x, y) => y.createdAt - x.createdAt)) {
     const cnt = {}; for (const b of i.blocks) cnt[tipi[b.type] || 'file'] = (cnt[tipi[b.type] || 'file'] || 0) + 1;
     const rem = RC.active(i);
-    rows.push([csvDate(i.createdAt), csvDate(i.updatedAt), i.title || firstLine(i.text) || mediaTitle(i), i.text || '',
+    rows.push([csvDate(i.createdAt), csvDate(i.updatedAt), i.title || splitText(i.text).head || mediaTitle(i), i.text || '',
       i.catId ? catPath(i.catId) : '', statusOf(i.status).label, rem ? csvDate(i.remindAt) : '',
       rem && i.remindRepeat ? RC.repeatLabel(i.remindRepeat) : '', Object.entries(cnt).map(([k, n]) => `${n} ${k}`).join(', ')]);
   }
@@ -898,7 +913,7 @@ const reminderDone = id => reminderAct(id, i => RC.done(i), 'Fatto' );
 const reminderSnooze = id => { const sn = RC.snoozeChoice(); return reminderAct(id, i => RC.snooze(i, sn.ts), 'Rimandato: ' + fmtRemind(sn.ts)); };
 const reminderClear = id => reminderAct(id, i => applyReminder(i, 0), 'Promemoria tolto');
 function calendarLink(i, kind) {
-  const title = '💡 ' + (i.title || firstLine(i.text) || 'Idea');
+  const title = '💡 ' + (i.title || splitText(i.text).head || 'Idea');
   const desc = [i.text, i.catId ? 'Categoria: ' + catPath(i.catId) : '', 'Apri Idee: ' + location.origin + location.pathname].filter(Boolean).join('\n\n');
   const start = new Date(i.remindAt), end = new Date(i.remindAt + 15 * 6e4);
   const z = d => d.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
