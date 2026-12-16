@@ -113,7 +113,7 @@ svg.lucide { width: 22px; height: 22px; stroke-width: 2; flex: none; }
 }
 .day small { font-family: var(--body); font-weight: 500; font-size: 13px; color: var(--ink-soft); letter-spacing: 0; }
 .idea {
-  display: grid; grid-template-columns: 54px 1fr; gap: 0 12px;
+  display: grid; grid-template-columns: 54px minmax(0, 1fr); gap: 0 12px;
   width: 100%; text-align: left;
   background: var(--card); border-radius: var(--r-lg);
   padding: 14px 16px 14px 12px; margin-bottom: 10px;
@@ -293,6 +293,8 @@ textarea {
 
 /* detail */
 .det-cat { display: inline-flex; gap: 8px; align-items: center; font-weight: 700; font-size: 14px; color: var(--ink-soft); }
+/* testi lunghi senza spazi (link incollati, parole lunghissime): vanno a capo invece di allargare la pagina */
+.idea h4, .idea p, .det-cat, .det-title, .det-text, .toast, .dlg p { overflow-wrap: anywhere; }
 .det-title { font-family: var(--display); font-weight: 800; font-size: 30px; letter-spacing: -0.03em; line-height: 1.1; margin: 10px 0 12px; }
 .det-text { white-space: pre-wrap; font-size: 17px; line-height: 1.55; margin: 0 0 18px; max-width: 70ch; }
 .det-media { display: flex; flex-direction: column; gap: 12px; }
