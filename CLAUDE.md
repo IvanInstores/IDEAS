@@ -25,6 +25,14 @@
 - **Archivio GitHub: resta pubblico** e l'app resta su GitHub Pages (scelta dell'utente, 02/12/2026). Nomi rimasti nel nome utente, negli indirizzi e nello storico: accettati. Non riproporre archivio privato, Cloudflare Pages o riscrittura dello storico, salvo richiesta dell'utente.
 - **Niente funzione «condividi un'idea ai soci»** con messaggio già composto: scartata dall'utente il 15/12/2026, non riproporre.
 
+## Modifiche grafiche dell'app (regole dell'utente, 16/12/2026)
+- Prima un'analisi completa, **una skill alla volta**: mai due skill in parallelo, nemmeno il rifacimento di una mentre parte la successiva (errore del 16/12, segnalato dall'utente). Poi il responso all'utente.
+- Le modifiche si presentano **una alla volta**, ognuna già pronta con la sua anteprima: mai un elenco di pacchetti da approvare in blocco (segnalato dall'utente il 16/12). In base alla complessità **propongo io** se fare una modifica alla volta o più modifiche insieme.
+- Per ogni modifica: **anteprima del prima e dopo** con pulsanti per passare dalla versione di oggi a quella modificata, **pubblicata come pagina privata che si apre a fianco della chat** (non come file allegato; strumento `test/design-kit/anteprima.js`, sul ramo); si va avanti **solo con l'approvazione dell'utente**. Poi valgono le regole di sempre (prove finte, versione in `sw.js`, sì per `main`).
+- Le skill di design (impeccable, make-interfaces-feel-better, better-icons, le skill di animazione e rifinitura) nel cloud non ci sono: si installano a ogni sessione dai loro archivi pubblici, **solo** nella cartella delle skill della sessione e **senza i loro hook** (controlli automatici). Mai nell'archivio del progetto.
+- Prima del responso controllo che **ogni analisi sia completa**: le prove che un sotto-agente non ha portato a termine le faccio **rifare** (regola dell'utente, 16/12/2026).
+- Le analisi girano su una **copia dell'app fuori dall'archivio** con idee finte: i file di lavoro delle skill (per esempio `.impeccable/`) non devono finire nell'archivio.
+
 ## Coordinamento con le altre chat di Ivan (Hub, MENTAT, BankIA, PillolAPP) — decisioni di Ivan, 02/12/2026
 - Ognuna fa il proprio lavoro, anche se è un doppione.
 - Nessuna mia attività deve compromettere quella di un'altra chat (mai toccare posta, file o attività altrui).
