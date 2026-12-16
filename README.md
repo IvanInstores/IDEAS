@@ -8,7 +8,7 @@ PWA (si installa dal browser come un'app, funziona anche offline). Le idee resta
 | Data e ora | Registrate in automatico all'apertura della nuova idea; se la modifichi resta l'ora originale + "Modificata il…" |
 | Bozza | Se l'app viene chiusa con l'editor aperto (dal telefono, batteria, app recenti), alla riapertura l'editor torna com'era. La bozza resta solo sul telefono: non va nel cloud né nel backup |
 | Categorie e sottocategorie | Livelli illimitati, colore per categoria, filtro a chip in home, ricerca testo |
-| Testo | Titolo facoltativo + testo libero |
+| Testo | Titolo facoltativo + testo libero. Senza titolo, il titolo è la prima riga; se è più lunga di 90 caratteri, la prima frase o le parole intere che ci stanno, con «…», e il resto del testo sotto |
 | Dettatura | Voce → testo (italiano). Chrome Android ok; su iPhone usa il microfono della tastiera |
 | Nota audio | Registrazione in-app con timer |
 | Disegno | Tela a schermo intero, 7 colori, 4 spessori, annulla |
@@ -116,6 +116,7 @@ node test/conferma-modifica-test.js # conferma prima di perdere una modifica (X 
 node test/bozza-test.js            # bozza sul telefono: app chiusa con l'editor aperto
 node test/disegno-registrazione-test.js # disegno e registrazione: conferma prima di buttarli
 node test/annulla-elimina-test.js  # «Annulla» per 6 secondi dopo Elimina
+node test/titoli-test.js           # idee senza titolo: titolo a fine parola o frase, testo intero
 node test/apertura-test.js         # apertura con poco campo e aggiornamenti (service worker attivo; server proprio su 8766)
 node test/worker-gtoken-test.js    # passaggio /gtoken del server (Google finto)
 ```
