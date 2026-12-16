@@ -368,6 +368,8 @@ dialog::backdrop { background: rgba(16,24,43,.5); }
   opacity: 0; pointer-events: none; transition: .25s; z-index: 50; max-width: calc(100vw - 32px); text-align: center;
 }
 .toast.show { opacity: 1; transform: translate(-50%, 0); }
+.toast.act { pointer-events: auto; display: flex; align-items: center; gap: 4px; padding: 2px 4px 2px 18px; }
+.toast-act { background: none; border: 0; color: inherit; font: inherit; font-weight: 800; text-decoration: underline; min-height: 44px; padding: 0 14px; cursor: pointer; }
 
 /* ---------- stati ---------- */
 .chips.status { padding-top: 0; }
