@@ -1,6 +1,6 @@
 # STATO del progetto IDEAS
 
-Ultimo aggiornamento: **16/12/2026**. Regole fisse in `CLAUDE.md`, funzionamento tecnico in `README.md`.
+Ultimo aggiornamento: **16/12/2026, 14:40** (cambio chat). Regole fisse in `CLAUDE.md`, funzionamento tecnico in `README.md`.
 
 ## Dove siamo
 App per smartphone (web app installabile) per raccogliere idee: testo, dettatura, audio, disegni, foto, video; categorie, stati, promemoria con notifiche, vista «Da fare», copia nel cloud (Google Drive). In uso ogni giorno sul telefono dell'utente.
@@ -74,6 +74,7 @@ App per smartphone (web app installabile) per raccogliere idee: testo, dettatura
 20. (16/12) **Skill di design per l'app**: impeccable, le skill di animazione e rifinitura (soprattutto break-ui e mobile-native), make-interfaces-feel-better, better-icons (solo se servono icone). Scartate: taste-skill, three.js, GSAP, genjutsu, humanizer; no-ai-slop facoltativa. Nel cloud si reinstallano a ogni sessione, senza hook.
 21. (16/12) **Una skill alla volta e una modifica alla volta**, ogni modifica con **anteprima a fianco** (pagina privata con «Oggi / Modificata / Affiancate») e approvazione dell'utente; prove fallite dei sotto-agenti sempre rifatte prima del responso. Regole in `CLAUDE.md`.
 22. (16/12) La **v27** (testi lunghi) resta sul ramo: l'utente ha detto «non ancora» per `main`.
+23. (16/12) **Skill «salva tutto e nuova chat»** dell'utente, adattata al cloud (memoria e `PROSSIMA CHAT.md` anche su `main`, nomi tolti): in `.claude/skills/salva-tutto-e-nuova-chat/SKILL.md`, su ramo e `main` con il sì dell'utente. In `CLAUDE.md` il messaggio per la chat nuova non si scrive più da soli al 40%: si avvisa l'utente.
 
 ## Cose aperte, in ordine
 1. **Design dell'app**: v27 (testi lunghi) pronta sul ramo, in attesa del sì per `main`. Poi le modifiche successive, una alla volta con anteprima (la prossima proposta: conferma prima di chiudere una modifica cambiata). Le altre, in ordine di valore, sono in `docs/analisi-design-2026-12-16.md` (sul ramo).
