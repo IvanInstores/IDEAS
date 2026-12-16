@@ -26,7 +26,8 @@
 - **Niente funzione «condividi un'idea ai soci»** con messaggio già composto: scartata dall'utente il 15/12/2026, non riproporre.
 
 ## Modifiche grafiche dell'app (regole dell'utente, 16/12/2026)
-- Prima un'analisi completa, **una skill alla volta**; poi il responso all'utente. In base alla complessità **propongo io** se fare una modifica alla volta o più modifiche insieme.
+- Prima un'analisi completa, **una skill alla volta**: mai due skill in parallelo, nemmeno il rifacimento di una mentre parte la successiva (errore del 16/12, segnalato dall'utente). Poi il responso all'utente.
+- Le modifiche si presentano **una alla volta**, ognuna già pronta con la sua anteprima: mai un elenco di pacchetti da approvare in blocco (segnalato dall'utente il 16/12). In base alla complessità **propongo io** se fare una modifica alla volta o più modifiche insieme.
 - Per ogni modifica: **anteprima del prima e dopo** con pulsanti per passare dalla versione di oggi a quella modificata; si va avanti **solo con l'approvazione dell'utente**. Poi valgono le regole di sempre (prove finte, versione in `sw.js`, sì per `main`).
 - Le skill di design (impeccable, make-interfaces-feel-better, better-icons, le skill di animazione e rifinitura) nel cloud non ci sono: si installano a ogni sessione dai loro archivi pubblici, **solo** nella cartella delle skill della sessione e **senza i loro hook** (controlli automatici). Mai nell'archivio del progetto.
 - Prima del responso controllo che **ogni analisi sia completa**: le prove che un sotto-agente non ha portato a termine le faccio **rifare** (regola dell'utente, 16/12/2026).
