@@ -367,7 +367,7 @@ function renderBlocks() {
       <span class="kind"><i data-lucide="${ic}"></i>${label}</span>
       <button class="rm" data-rm="${idx}" aria-label="Rimuovi ${label}"><i data-lucide="x"></i></button></div>`;
   }).join('');
-  icons();
+  icons(); keepDraft();
 }
 function addBlock(type, blob) {
   draft.blocks.push({ id: uid(), type, blob, mime: blob.type, addedAt: Date.now() });
@@ -397,7 +397,7 @@ async function saveDraft() {
   const i = S.ideas.findIndex(x => x.id === draft.id);
   if (i >= 0) S.ideas[i] = draft; else S.ideas.push(draft);
   const id = draft.id, wasEdit = !!editingId;
-  draft = null;
+  draft = null; clearDraft();
   $('#cmpBlocks').innerHTML = '';
   closeSheet('composer', true);
   if (wasEdit) { closeSheet('detail'); }
@@ -409,17 +409,52 @@ function cmpState() {
   return JSON.stringify([$('#cmpTitle').value.trim(), $('#cmpText').value.trim(), $('#cmpCat').value, $('#cmpStatus').value,
     draft.remindAt || null, draft.remindRepeat || null, !!draft.remindDone, draft.blocks.map(b => b.id)]);
 }
+const cmpDirty = () => !!draft && (editingId ? cmpState() !== cmpStart
+  : !!($('#cmpTitle').value.trim() || $('#cmpText').value.trim() || draft.blocks.length));
 async function closeComposer() {
   stopDictation();
-  const dirty = draft && (editingId ? cmpState() !== cmpStart
-    : ($('#cmpTitle').value.trim() || $('#cmpText').value.trim() || draft.blocks.length));
-  if (dirty) {
+  if (cmpDirty()) {
     const r = await ask(editingId
       ? { title: 'Scartare le modifiche?', msg: 'Le modifiche a questa idea non sono salvate e andranno perse.', okText: 'Scarta', input: false }
       : { title: 'Scartare questa idea?', msg: 'Testo e allegati non salvati andranno persi.', okText: 'Scarta', input: false });
     if (!r) return;
   }
-  draft = null; closeSheet('composer');
+  draft = null; clearDraft(); closeSheet('composer');
+}
+
+/* ---- bozza sul telefono: se l'app viene chiusa con l'editor aperto, alla riapertura l'editor torna com'era ----
+   Solo sul telefono (archivio «meta»): non va nel cloud né nel backup. Gli allegati già salvati nell'idea non si copiano. */
+let draftTimer = null, draftBlocksKey = '';
+function keepDraft() { clearTimeout(draftTimer); if (draft) draftTimer = setTimeout(storeDraft, 800); }
+function storeDraft() {
+  clearTimeout(draftTimer);
+  if (!draft) return;
+  if (!cmpDirty()) return clearDraft();
+  const own = new Set((S.ideas.find(x => x.id === editingId)?.blocks || []).map(b => b.id));
+  const key = draft.blocks.map(b => b.id).join(), blocksChanged = key !== draftBlocksKey;
+  const rec = { at: Date.now(), editingId, blocks: key, idea: { ...draft, blocks: [] },
+    form: { title: $('#cmpTitle').value, text: $('#cmpText').value, catId: $('#cmpCat').value || null, status: $('#cmpStatus').value } };
+  draftBlocksKey = key;
+  DB.write('meta', st => { st.put(rec, 'draft'); if (blocksChanged) st.put(draft.blocks.map(b => own.has(b.id) ? { id: b.id, own: 1 } : b), 'draftBlocks'); })
+    .catch(() => { draftBlocksKey = ''; });
+}
+function clearDraft() {
+  clearTimeout(draftTimer); draftBlocksKey = '';
+  DB.write('meta', st => { st.delete('draft'); st.delete('draftBlocks'); }).catch(() => {});
+}
+async function resumeDraft() {
+  const s = S.resume; S.resume = null;
+  if (!s?.idea || !s.form) return;
+  const orig = s.editingId ? S.ideas.find(x => x.id === s.editingId) : null;
+  let blocks = ((await DB.getMeta('draftBlocks')) || []).map(b => b.own ? orig?.blocks.find(x => x.id === b.id) : b).filter(Boolean);
+  if (blocks.map(b => b.id).join() !== s.blocks) blocks = orig ? orig.blocks : blocks; // allegati incompleti: si tengono quelli dell'idea
+  openComposer(orig || null);
+  draft = { ...s.idea, blocks: blocks.map(b => ({ ...b })) };
+  if (!orig && s.editingId) draft.id = uid(); // idea eliminata nel frattempo: torna come idea nuova
+  $('#cmpTitle').value = s.form.title; $('#cmpText').value = s.form.text;
+  $('#cmpCat').innerHTML = catOptions(s.form.catId); $('#cmpStatus').value = s.form.status;
+  updateStamp(); renderCmpRemind(); renderBlocks(); storeDraft();
+  toast(orig ? 'Riprese le modifiche che non avevi salvato' : 'Ripresa l’idea che non avevi salvato');
 }
 
 /* ---- dictation (speech-to-text) ---- */
@@ -434,7 +469,7 @@ function startDictation() {
       const r = e.results[k];
       if (r.isFinal) {
         const ta = $('#cmpText'), t = r[0].transcript.trim();
-        ta.value = (ta.value ? ta.value.replace(/\s*$/, ' ') : '') + t.charAt(0).toUpperCase() + t.slice(1);
+        ta.value = (ta.value ? ta.value.replace(/\s*$/, ' ') : '') + t.charAt(0).toUpperCase() + t.slice(1); keepDraft();
       } else interim += r[0].transcript;
     }
     $('#interim').textContent = interim;
@@ -796,6 +831,7 @@ function pickReminder(current, repeat) {
 }
 function renderCmpRemind() {
   const has = RC.active(draft);
+  keepDraft();
   $('#cmpRemind').innerHTML = `<i data-lucide="${has ? (draft.remindRepeat ? 'repeat' : 'bell') : 'bell-plus'}"></i><span>${has ? esc(fmtRemind(draft.remindAt)) + (draft.remindRepeat ? ' · ' + esc(RC.repeatLabel(draft.remindRepeat).toLowerCase()) : '') : 'Promemoria'}</span>`;
   $('#cmpRemind').classList.toggle('set', !!has);
   icons();
@@ -889,6 +925,9 @@ function bind() {
   $('#chips').onclick = onChip; $('#subchips').onclick = onChip;
   $('#statuschips').onclick = e => { const b = e.target.closest('.chip'); if (!b) return; S.status = b.dataset.s || null; renderList(); };
   $('#dueBanner').onclick = () => { S.due = !S.due; renderList(); scrollTo({ top: 0, behavior: 'smooth' }); };
+  $('#composer').addEventListener('input', keepDraft); $('#composer').addEventListener('change', keepDraft);
+  document.addEventListener('visibilitychange', () => document.visibilityState === 'hidden' && storeDraft());
+  addEventListener('pagehide', storeDraft);
   $('#cmpRemind').onclick = async () => { const r = await pickReminder(RC.active(draft) ? draft.remindAt : null, draft.remindRepeat); if (applyReminder(draft, r)) renderCmpRemind(); };
   $('#detBody').onclick = e => {
     const st = e.target.closest('[data-status]'); if (st) return changeStatus(currentId, st.dataset.status);
@@ -981,13 +1020,14 @@ function bind() {
   });
 
   // shortcuts from the home-screen icon (manifest shortcuts)
-  const openId = new URLSearchParams(location.search).get('open');
+  if (S.resume) setTimeout(resumeDraft, 300);
+  const openId = !S.resume && new URLSearchParams(location.search).get('open');
   if (openId) setTimeout(() => openDetail(openId), 300);
   navigator.serviceWorker?.addEventListener('message', async e => {
     if (e.data?.reload) { S.ideas = (await DB.all('ideas')).map(normalizeIdea); renderList(); if (!$('#detail').hidden && currentId) openDetail(currentId); window.Sync?.schedule(); }
     if (e.data?.open) openDetail(e.data.open);
   });
-  const a = new URLSearchParams(location.search).get('a');
+  const a = !S.resume && new URLSearchParams(location.search).get('a');
   if (a) {
     if (a === 'dafare') return setTimeout(openTodo, 300);
     const presets = { foto: () => $('#inPhoto').click(), voce: startAudio, disegno: openDraw, detta: startDictation };
@@ -1030,6 +1070,7 @@ async function seed() {
   S.ideas = (await DB.all('ideas')).map(normalizeIdea);
   if (!S.cats.length && !S.ideas.length && !localStorage.getItem('idee-seeded')) { S.cats = await seed(); try { localStorage.setItem('idee-seeded', '1'); } catch {} }
   await loadBackupMeta();
+  S.resume = await DB.getMeta('draft');
   bind();
   renderList();
   Reminders.start();
