@@ -84,6 +84,11 @@ jobs:
           export NODE_PATH="$RUNNER_TEMP/pw/node_modules"
           node test/annulla-elimina-test.js | tee "$RUNNER_TEMP/annullaelimina.log"
           grep -q "ANNULLA ELIMINA: OK" "$RUNNER_TEMP/annullaelimina.log"
+      - name: Prova dell'apertura con poco campo (service worker attivo, server di prova proprio)
+        run: |
+          export NODE_PATH="$RUNNER_TEMP/pw/node_modules"
+          node test/apertura-test.js | tee "$RUNNER_TEMP/apertura.log"
+          grep -q "APERTURA: OK" "$RUNNER_TEMP/apertura.log"
       - name: Prova del passaggio /gtoken del server dei promemoria
         run: |
           node test/worker-gtoken-test.js | tee "$RUNNER_TEMP/gtoken.log"
