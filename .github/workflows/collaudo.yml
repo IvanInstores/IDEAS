@@ -89,6 +89,11 @@ jobs:
           export NODE_PATH="$RUNNER_TEMP/pw/node_modules"
           node test/titoli-test.js | tee "$RUNNER_TEMP/titoli.log"
           grep -q "TITOLI: OK" "$RUNNER_TEMP/titoli.log"
+      - name: Prova di testi e date (promemoria con l'anno, singolari, ricerca senza accenti, errori in italiano, «ogni mese» dal 31)
+        run: |
+          export NODE_PATH="$RUNNER_TEMP/pw/node_modules"
+          node test/testi-date-test.js | tee "$RUNNER_TEMP/testidate.log"
+          grep -q "TESTI E DATE: OK" "$RUNNER_TEMP/testidate.log"
       - name: Prova dell'apertura con poco campo (service worker attivo, server di prova proprio)
         run: |
           export NODE_PATH="$RUNNER_TEMP/pw/node_modules"

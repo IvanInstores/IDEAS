@@ -16,19 +16,26 @@ const RC = {
   repeatLabel(r) { return (RC.REPEATS.find(x => x[0] === (r || '')) || RC.REPEATS[0])[1]; },
   rrule(r) { return ({ daily: 'FREQ=DAILY', weekdays: 'FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR', weekly: 'FREQ=WEEKLY', biweekly: 'FREQ=WEEKLY;INTERVAL=2', monthly: 'FREQ=MONTHLY' })[r] || ''; },
 
-  step(t, r) {
+  // «ogni mese»: se il giorno non c'è (31 a febbraio) l'ultimo giorno del mese, mai il 3 del mese dopo. day = giorno da tenere
+  // dentro uno stesso calcolo (app chiusa per mesi: dal 31 gennaio al 30 aprile); il giorno di partenza non è salvato nell'idea.
+  step(t, r, day) {
     const d = new Date(t);
     if (r === 'daily') d.setDate(d.getDate() + 1);
     else if (r === 'weekdays') { do d.setDate(d.getDate() + 1); while (d.getDay() === 0 || d.getDay() === 6); }
     else if (r === 'weekly') d.setDate(d.getDate() + 7);
     else if (r === 'biweekly') d.setDate(d.getDate() + 14);
-    else if (r === 'monthly') d.setMonth(d.getMonth() + 1);
+    else if (r === 'monthly') {
+      const want = day || d.getDate();
+      d.setDate(1); d.setMonth(d.getMonth() + 1);
+      d.setDate(Math.min(want, new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate()));
+    }
     else return null;
     return d.getTime();
   },
   next(t, r, now = Date.now()) {
     let x = t, n = 0;
-    while (x <= now && n++ < 2000) x = RC.step(x, r);
+    const day = new Date(t).getDate();
+    while (x <= now && n++ < 2000) x = RC.step(x, r, day);
     return x;
   },
 
@@ -83,7 +90,13 @@ const RC = {
       actions: [{ action: 'snooze', title: '⏰ ' + sn.label }, { action: 'done', title: '✓ Fatto' }],
     };
   },
-  title(i) { return '💡 ' + (i.title || (i.text || '').trim().split('\n')[0].slice(0, 80) || 'Idea'); },
+  // idea senza titolo: prima riga del testo; oltre 80 caratteri si taglia a fine parola con «…» (come i titoli nell'app)
+  title(i) {
+    let t = i.title || (i.text || '').trim().split('\n')[0];
+    const c = Array.from(t);
+    if (!i.title && c.length > 80) { t = c.slice(0, 80).join(''); const sp = /\s/.test(c[80]) ? t.length : t.search(/\s\S*$/); t = (sp >= 30 ? t.slice(0, sp) : t).trimEnd() + '…'; }
+    return '💡 ' + (t || 'Idea');
+  },
   // elenco per il server: solo id e orari, nessun contenuto
   serverList(ideas, now = Date.now()) {
     const out = [];

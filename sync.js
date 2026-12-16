@@ -256,6 +256,22 @@ const PROVIDERS = { dropbox: Dropbox, gdrive: GoogleDrive };
 const plannedList = () => [...PLANNED, ...(GoogleDrive.appKey() ? [] : [{ id: 'gdrive', label: 'Google Drive', note: 'In arrivo' }])];
 const available = () => Object.values(PROVIDERS).filter(p => p.id === 'dropbox' || p.appKey());
 
+/* ---------------- errori in italiano ----------------
+   Cosa vede l'utente quando una sincronizzazione non riesce: messaggio breve in italiano e, tra parentesi, il codice per
+   l'assistenza. L'elenco «Ultime sincronizzazioni» tiene il codice tecnico com'era. Gli avvisi di errore restano più a lungo. */
+const ERR_MS = 7000;
+function syncErrText(e, label) {
+  const m = String(e?.message || ''), st = +(m.match(/ (\d{3})$/) || [])[1] || 0;
+  const code = /^[\w/]+( \d{3})?$/.test(m) ? m : (e?.name || 'errore');
+  if (m === 'auth') return 'Accesso scaduto: ricollega ' + label;
+  if (e?.missing) return 'Sincronizzazione ferma: ' + m;
+  if (e instanceof TypeError && /fetch|load failed|network/i.test(m)) return 'Connessione assente o debole: riprova più tardi';
+  if (e?.name === 'QuotaExceededError') return 'Memoria del telefono piena: libera spazio e riprova';
+  if (/^(upload|mkdir) /.test(m) && [403, 409, 507].includes(st)) return `${label} non accetta il file: spazio pieno? (${code})`;
+  if (st === 429 || st >= 500) return `${label} non risponde: riprova più tardi (${code})`;
+  return `Sincronizzazione non riuscita: riprova più tardi (${code})`;
+}
+
 /* ---------------- motore di sync ---------------- */
 const Sync = {
   cfg: null,          // { provider, folder, auth, lastSync, lastError }
@@ -393,7 +409,7 @@ const Sync = {
         this.cfg.lastSync = Date.now(); this.cfg.lastError = null; this.cfg.authExpired = false; await this.saveAuth();
         entry.ok = true; entry.pulled = pulled;
         renderList();
-        toast(`Sola lettura: ${pulled} idee ricevute · niente scritto su ${p.label}`);
+        toast(`Sola lettura: ${plur(pulled, 'idea ricevuta', 'idee ricevute')} · niente scritto su ${p.label}`);
         return;
       }
 
@@ -435,15 +451,15 @@ const Sync = {
       entry.ok = true; entry.pulled = pulled; entry.pushed = pushed;
       renderList();
       if (pulled) window.Push?.schedule();
-      if (mode === 'manual' || pulled) toast(`Sincronizzato${pulled ? ` · ${pulled} idee ricevute` : ''}${pushed ? ` · ${pushed} allegati caricati` : ''}`);
+      if (mode === 'manual' || pulled) toast(`Sincronizzato${pulled ? ` · ${plur(pulled, 'idea ricevuta', 'idee ricevute')}` : ''}${pushed ? ` · ${plur(pushed, 'allegato caricato', 'allegati caricati')}` : ''}`);
     } catch (e) {
       console.error(e);
-      this.cfg.lastError = e.message === 'auth' ? 'Accesso scaduto: ricollega ' + p.label : 'Ultimo tentativo non riuscito (' + e.message + ')';
+      this.cfg.lastError = syncErrText(e, p.label);
       if (e.message === 'auth') this.cfg.authExpired = true;
       entry.err = e.missing ? 'allegato mancante' : e.message === 'auth' ? 'accesso scaduto' : e.message;
       await this.saveAuth();
       if (e.missing) this.askMissing(e.missing);
-      else if (mode === 'manual') toast(this.cfg.lastError);
+      else if (mode === 'manual') toast(this.cfg.lastError, null, ERR_MS);
     } finally { this.busy = false; await this.pushLog(entry); this.render(); }
   },
   async pushLog(entry) {
@@ -453,13 +469,13 @@ const Sync = {
     if (!this.log.length) return '';
     const when = t => new Date(t).toLocaleString('it-IT', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
     const what = e => !e.ok ? `✗ non riuscita (${e.err || 'errore'})`
-      : '✓ ' + ([e.pulled && `${e.pulled} idee ricevute`, e.pushed && `${e.pushed} allegati caricati`].filter(Boolean).join(', ') || 'nessuna novità') + (e.ro ? ' · sola lettura' : '');
+      : '✓ ' + ([e.pulled && plur(e.pulled, 'idea ricevuta', 'idee ricevute'), e.pushed && plur(e.pushed, 'allegato caricato', 'allegati caricati')].filter(Boolean).join(', ') || 'nessuna novità') + (e.ro ? ' · sola lettura' : '');
     return `<details class="synclog" ${this.logOpen ? 'open' : ''}><summary>Ultime sincronizzazioni</summary><ul>` +
       this.log.slice(0, 10).map(e => `<li class="${e.ok ? '' : 'bad'}"><span>${when(e.t)}</span> ${e.mode === 'manual' ? 'a mano' : 'automatica'} · ${esc(what(e))}</li>`).join('') + '</ul></details>';
   },
   // allegato perso davvero: l'utente può scegliere di ignorarlo (l'idea resta, senza quell'allegato)
   async askMissing({ path, idea }) {
-    if (this.asking || $('#dlg')?.open) { toast(this.cfg.lastError); return; }
+    if (this.asking || $('#dlg')?.open) { toast(this.cfg.lastError, null, ERR_MS); return; }
     this.asking = true;
     const r = await ask({ title: 'Allegato non trovato', input: false, okText: 'Ignora e continua',
       msg: `Nell'idea «${idea}» manca su ${this.p.label} il file «${(path || '').split('/').pop()}». La sincronizzazione è ferma; le idee restano salvate sul telefono. Prima guarda nella cartella Allegati su ${this.p.label}: se il file c'è (o lo ritrovi altrove), rimettilo lì con lo stesso nome e tocca Annulla. Se tocchi «Ignora e continua», l'allegato viene TOLTO dall'idea: l'idea resta, ma senza quel file.` });
@@ -470,7 +486,7 @@ const Sync = {
   },
 
   markdown() {
-    const lines = ['# Idee', '', `Aggiornato: ${fmtFull(Date.now())} · ${S.ideas.length} idee`, '',
+    const lines = ['# Idee', '', `Aggiornato: ${fmtFull(Date.now())} · ${plur(S.ideas.length, 'idea', 'idee')}`, '',
       '_File generato dall’app Idee: non modificarlo a mano, viene riscritto a ogni sincronizzazione._', ''];
     const groups = [[null, 'Senza categoria'], ...flatTree().map(({ c }) => [c.id, catPath(c.id)])];
     for (const [cid, name] of groups) {
@@ -516,7 +532,7 @@ const Sync = {
     if (!r) return;
     if (this.on) {
       await this.run('manual');
-      if (this.cfg.lastError) { toast('Passaggio annullato: prima serve una sincronizzazione riuscita'); return; }
+      if (this.cfg.lastError) { toast('Passaggio annullato: prima serve una sincronizzazione riuscita', null, ERR_MS); return; }
     }
     const current = this.on ? { provider: this.cfg.provider, auth: this.cfg.auth, folder: this.cfg.folder, appKey: this.cfg.appKey } : null;
     await this.forgetRemotePaths();
@@ -529,7 +545,7 @@ const Sync = {
     }
     Object.assign(this.cfg, { provider: id, auth: null, folder: null, appKey: undefined, parked: current || parked || null });
     await this.saveAuth(); this.render();
-    try { await target.connect(); } catch { toast('Collegamento non disponibile'); }
+    try { await target.connect(); } catch { toast('Collegamento non disponibile', null, ERR_MS); }
   },
   async disconnect() {
     const r = await ask({ title: 'Scollegare ' + this.p.label + '?', input: false, okText: 'Scollega',
@@ -581,7 +597,7 @@ const Sync = {
     $('#syncPanel').onclick = e => {
       const b = e.target.closest('[data-sync]'); if (!b) return;
       ({ now: () => this.run('manual'), off: () => this.disconnect(), connect: () => this.connect(), switch: () => this.switchTo(b.dataset.p),
-         relogin: () => this.p.connect().catch(() => toast('Collegamento non disponibile')) })[b.dataset.sync]();
+         relogin: () => this.p.connect().catch(() => toast('Collegamento non disponibile', null, ERR_MS)) })[b.dataset.sync]();
     };
     $('#syncPanel').addEventListener('toggle', e => { if (e.target.classList?.contains('synclog')) this.logOpen = e.target.open; }, true);
     $('#syncHead').onclick = () => this.run('manual');
@@ -670,13 +686,13 @@ const Wizard = {
       const b = e.target.closest('[data-go]'); if (!b) return;
       const go = b.dataset.go;
       if (b.dataset.p) this.chosen = b.dataset.p;
-      if (go === 'auth') return this.prov.connect().catch(() => toast('Collegamento non disponibile'));
+      if (go === 'auth') return this.prov.connect().catch(() => toast('Collegamento non disponibile', null, ERR_MS));
       if (go === 'close') return this.close();
       if (go === 'mkdir') {
         const name = safeName($('#wizNew').value); if (!name || this.making) return;
         this.making = true; b.disabled = true;
         if (Sync.ro) { toast('Sola lettura: scegli una cartella esistente'); return; }
-        try { await this.prov.mkdir(Sync.cfg.auth, '/' + name); } catch { toast('Non riesco a creare la cartella'); this.making = false; b.disabled = false; return; }
+        try { await this.prov.mkdir(Sync.cfg.auth, '/' + name); } catch { toast('Non riesco a creare la cartella', null, ERR_MS); this.making = false; b.disabled = false; return; }
         this.making = false;
         return this.choose('/' + name);
       }

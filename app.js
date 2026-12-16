@@ -104,6 +104,14 @@ function dayLabel(ts) {
   return [long.charAt(0).toUpperCase() + long.slice(1), ''];
 }
 const dayKey = ts => new Date(ts).toDateString();
+// l'anno si scrive solo se non è quello in corso
+const yearIf = ts => new Date(ts).getFullYear() !== new Date().getFullYear() ? { year: 'numeric' } : {};
+// «1 idea», «2 idee»
+const plur = (n, uno, tanti) => n + ' ' + (n === 1 ? uno : tanti);
+// «3 giorni»; oltre i 60 giorni «3 mesi», «1 anno», «2 anni»
+const durata = g => g <= 60 ? plur(g, 'giorno', 'giorni') : g < 365 ? plur(Math.floor(g / 30.42), 'mese', 'mesi') : plur(Math.floor(g / 365), 'anno', 'anni');
+// confronto della ricerca senza accenti né maiuscole: «perche» trova «perché» (e viceversa), «l'idea» trova «l’idea»
+const fold = s => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[‘’]/g, "'").toLowerCase();
 
 /* ---------------- ui helpers ---------------- */
 let toastT;
@@ -195,8 +203,8 @@ function filteredIdeas() {
   if (S.filter) { const set = descendants(S.filter); list = list.filter(i => set.has(i.catId)); }
   if (S.status) list = list.filter(i => i.status === S.status);
   if (S.q) {
-    const q = S.q.toLowerCase();
-    list = list.filter(i => (i.title + ' ' + i.text + ' ' + catPath(i.catId)).toLowerCase().includes(q));
+    const q = fold(S.q);
+    list = list.filter(i => fold(i.title + ' ' + i.text + ' ' + catPath(i.catId)).includes(q));
   }
   return [...list].sort((a, b) => b.createdAt - a.createdAt);
 }
@@ -276,8 +284,8 @@ function renderTodo() {
   const next = list.filter(i => !dueIds.has(i.id) && RC.active(i)).sort((a, b) => a.remindAt - b.remindAt);
   const nextIds = new Set(next.map(i => i.id));
   const rest = st => list.filter(i => i.status === st && !dueIds.has(i.id) && !nextIds.has(i.id)).sort((a, b) => sinceStatus(b) - sinceStatus(a));
-  const short = ts => new Date(ts).toLocaleDateString('it-IT', { day: 'numeric', month: 'short' });
-  const note = i => { const d = sinceStatus(i); return d >= 1 ? `${statusOf(i.status).label} da ${d} ${d === 1 ? 'giorno' : 'giorni'}` : ''; };
+  const short = ts => new Date(ts).toLocaleDateString('it-IT', { day: 'numeric', month: 'short', ...yearIf(ts) });
+  const note = i => { const d = sinceStatus(i); return d >= 1 ? `${statusOf(i.status).label} da ${durata(d)}` : ''; };
   const sections = [
     ['bell-ring', 'Da riprendere ora', due, 'due'],
     ['calendar-clock', 'Prossimi promemoria', next, ''],
@@ -295,23 +303,24 @@ function openTodo() { renderTodo(); openSheet('todo'); }
 
 function remindText(i) {
   if (!RC.active(i)) return '';
-  return (i.remindRepeat ? RC.repeatLabel(i.remindRepeat) + ' · prossimo ' : '') + fmtRemind(i.remindAt);
+  return i.remindRepeat ? RC.repeatLabel(i.remindRepeat) + ' · prossimo ' + fmtRemind(i.remindAt, true) : fmtRemind(i.remindAt);
 }
 function remindChip(i) {
   if (!RC.active(i) && !i.remindPending) return '';
-  const due = isDue(i);
-  return `<span class="remind ${due ? 'due' : ''}"><i data-lucide="${due ? 'bell-ring' : i.remindRepeat ? 'repeat' : 'bell'}"></i>${due && i.remindRepeat ? 'Da riprendere · ' : ''}${esc(remindText(i))}${i.snoozeUntil ? ' · rimandato a ' + esc(fmtRemind(i.snoozeUntil)) : ''}</span>`;
+  const due = isDue(i); // scaduto e non ancora ripreso: «Da riprendere» anche per il promemoria singolo
+  return `<span class="remind ${due ? 'due' : ''}"><i data-lucide="${due ? 'bell-ring' : i.remindRepeat ? 'repeat' : 'bell'}"></i>${due ? 'Da riprendere · ' : ''}${esc(remindText(i))}${i.snoozeUntil ? ' · rimandato a ' + esc(fmtRemind(i.snoozeUntil, true)) : ''}</span>`;
 }
 function statusBadge(i) {
   const st = statusOf(i.status);
   return `<span class="sbadge" style="--c:${st.color}"><i data-lucide="${st.icon}"></i>${st.label}</span>`;
 }
-function fmtRemind(ts) {
-  const d = new Date(ts), t = new Date(), tm = new Date(); tm.setDate(t.getDate() + 1);
+// mid = a metà frase («prossimo domani 09:00»): oggi/domani/ieri in minuscolo
+function fmtRemind(ts, mid = false) {
+  const d = new Date(ts), t = new Date(), tm = new Date(), ie = new Date(); tm.setDate(t.getDate() + 1); ie.setDate(t.getDate() - 1);
   const hm = d.toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' });
-  if (d.toDateString() === t.toDateString()) return 'Oggi ' + hm;
-  if (d.toDateString() === tm.toDateString()) return 'Domani ' + hm;
-  return d.toLocaleDateString('it-IT', { weekday: 'short', day: 'numeric', month: 'short' }) + ' ' + hm;
+  const rel = { [t.toDateString()]: 'Oggi', [tm.toDateString()]: 'Domani', [ie.toDateString()]: 'Ieri' }[d.toDateString()];
+  if (rel) return (mid ? rel.toLowerCase() : rel) + ' ' + hm;
+  return d.toLocaleDateString('it-IT', { weekday: 'short', day: 'numeric', month: 'short', ...yearIf(ts) }) + ' ' + hm;
 }
 const firstLine = t => (t || '').trim().split('\n')[0].slice(0, 90);
 // Idee senza titolo: titolo = prima riga; se supera 90 caratteri, la prima frase (se finisce entro 90)
@@ -710,7 +719,7 @@ async function delCat(id) {
   const n = S.ideas.filter(i => i.catId === id).length;
   const to = c.parentId ? `«${catById(c.parentId).name}»` : 'Senza categoria';
   const r = await ask({ title: `Eliminare «${c.name}»?`, input: false, okText: 'Elimina',
-    msg: `${n ? `${n} ${n === 1 ? 'idea passa' : 'idee passano'} a ${to}. ` : ''}${kids.length ? `Le ${kids.length} sottocategorie salgono di un livello. ` : ''}Nessuna idea viene cancellata.` });
+    msg: `${n ? `${n} ${n === 1 ? 'idea passa' : 'idee passano'} a ${to}. ` : ''}${kids.length === 1 ? 'La sottocategoria sale di un livello. ' : kids.length ? `Le ${kids.length} sottocategorie salgono di un livello. ` : ''}Nessuna idea viene cancellata.` });
   if (!r) return;
   const movedIdeas = S.ideas.filter(i => i.catId === id); movedIdeas.forEach(i => { i.catId = c.parentId || null; touched(i); });
   kids.forEach(k => { k.parentId = c.parentId || null; k.updatedAt = Date.now(); });
@@ -759,14 +768,15 @@ function renderBackupBanner() {
   if (el.hidden) return;
   const b = S.backup;
   const giorni = Math.floor((Date.now() - (b.last || b.since)) / DAY);
-  el.innerHTML = `<i data-lucide="download"></i><span><b>${b.last ? `Ultimo backup ${giorni} giorni fa` : 'Nessun backup fatto'}</b> — scarica una copia</span><span class="bn-act">Backup</span><span class="bn-x" role="button" aria-label="Ricordamelo tra una settimana">✕</span>`;
+  el.innerHTML = `<i data-lucide="download"></i><span><b>${b.last ? `Ultimo backup ${plur(giorni, 'giorno', 'giorni')} fa` : 'Nessun backup fatto'}</b> — scarica una copia</span><span class="bn-act">Backup</span><span class="bn-x" role="button" aria-label="Ricordamelo tra una settimana">✕</span>`;
   icons();
 }
 function renderBackupInfo() {
   const el = $('#backupInfo'); if (!el) return;
   const b = S.backup;
+  const g = b?.last ? Math.floor((Date.now() - b.last) / DAY) : 0;
   el.textContent = b?.last
-    ? `Ultimo backup: ${new Date(b.last).toLocaleDateString('it-IT')} (${Math.floor((Date.now() - b.last) / DAY)} giorni fa)`
+    ? `Ultimo backup: ${new Date(b.last).toLocaleDateString('it-IT', { day: 'numeric', month: 'long', year: 'numeric' })} (${g ? plur(g, 'giorno', 'giorni') + ' fa' : 'oggi'})`
     : 'Nessun backup fatto su questo telefono.';
 }
 /* ---------------- ESPORTA IN CSV (per Excel in italiano: separatore «;», UTF-8 con BOM) ---------------- */
@@ -788,7 +798,7 @@ function ideasCsv() {
     const rem = RC.active(i);
     rows.push([csvDate(i.createdAt), csvDate(i.updatedAt), i.title || splitText(i.text).head || mediaTitle(i), i.text || '',
       i.catId ? catPath(i.catId) : '', statusOf(i.status).label, rem ? csvDate(i.remindAt) : '',
-      rem && i.remindRepeat ? RC.repeatLabel(i.remindRepeat) : '', Object.entries(cnt).map(([k, n]) => `${n} ${k}`).join(', ')]);
+      rem && i.remindRepeat ? RC.repeatLabel(i.remindRepeat) : '', Object.entries(cnt).map(([k, n]) => `${n} ${n > 1 && k === 'disegno' ? 'disegni' : k}`).join(', ')]);
   }
   return '\uFEFF' + rows.map(r => r.map(csvCell).join(';')).join('\r\n') + '\r\n';
 }
@@ -824,14 +834,14 @@ async function importBackup(file) {
     ideas.forEach(normalizeIdea);
     S.cats.push(...cats); S.ideas.push(...ideas); window.Sync?.schedule();
     renderList(); renderStorage();
-    toast(`Ripristinate ${ideas.length} idee e ${cats.length} categorie`);
+    toast(`${ideas.length === 1 ? 'Ripristinata' : 'Ripristinate'} ${plur(ideas.length, 'idea', 'idee')} e ${plur(cats.length, 'categoria', 'categorie')}`);
   } catch (e) { console.error(e); toast('File non valido: scegli un backup di Idee'); }
 }
 async function renderStorage() {
   const el = $('#storageInfo');
   const est = await navigator.storage?.estimate?.();
   const n = S.ideas.length, m = S.ideas.reduce((a, i) => a + i.blocks.length, 0);
-  el.textContent = `${n} idee, ${m} allegati` + (est ? ` · ${(est.usage / 1048576).toFixed(1)} MB usati su ${(est.quota / 1073741824).toFixed(1)} GB disponibili` : '');
+  el.textContent = `${plur(n, 'idea', 'idee')}, ${plur(m, 'allegato', 'allegati')}` + (est ? ` · ${(est.usage / 1048576).toFixed(1)} MB usati su ${(est.quota / 1073741824).toFixed(1)} GB disponibili` : '');
 }
 
 /* ---------------- STATO ---------------- */
@@ -855,7 +865,7 @@ function presetTimes() {
   const now = new Date(), tom = new Date(); tom.setDate(now.getDate() + 1);
   const mon = new Date(); mon.setDate(now.getDate() + ((8 - now.getDay()) % 7 || 7));
   const week = new Date(); week.setDate(now.getDate() + 7);
-  const month = new Date(); month.setMonth(now.getMonth() + 1);
+  const month = new Date(RC.step(now.getTime(), 'monthly')); // dal 31 gennaio: 28 (o 29) febbraio, non 3 marzo
   const out = [];
   if (now.getHours() < 17) out.push(['Stasera', at(now, 18)]);
   out.push(['Domani mattina', at(tom, 9)], ['Lunedì', at(mon, 9)], ['Tra una settimana', at(week, 9)], ['Tra un mese', at(month, 9)]);
