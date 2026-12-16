@@ -116,6 +116,7 @@ node test/conferma-modifica-test.js # conferma prima di perdere una modifica (X 
 node test/bozza-test.js            # bozza sul telefono: app chiusa con l'editor aperto
 node test/disegno-registrazione-test.js # disegno e registrazione: conferma prima di buttarli
 node test/annulla-elimina-test.js  # «Annulla» per 6 secondi dopo Elimina
+node test/apertura-test.js         # apertura con poco campo e aggiornamenti (service worker attivo; server proprio su 8766)
 node test/worker-gtoken-test.js    # passaggio /gtoken del server (Google finto)
 ```
 Richiedono Node.js e Playwright con Chromium (`worker-gtoken-test.js` solo Node.js, senza il server locale).
@@ -125,7 +126,7 @@ Richiedono Node.js e Playwright con Chromium (`worker-gtoken-test.js` solo Node.
 **Controllo «il sito risponde»**: `.github/workflows/sito.yml` + `test/sito-risponde.sh` (solo lettura). Dopo ogni invio su `main` aspetta che online ci sia la versione di `sw.js` del repository e controlla pagina e file dell'app (200), il server promemoria e l'accesso a Google Drive (`/gtoken`: un codice finto che Google accetta di esaminare solo se il segreto su Cloudflare è giusto; niente salvato); lo rifà ogni giorno. Si può lanciare a mano: `bash test/sito-risponde.sh`.
 
 ## Aggiornamenti sul telefono
-Ogni pubblicazione che cambia i file dell'app deve aumentare il numero di versione in `sw.js` (`const V = 'idee-vNN'`): così il telefono scarica la versione nuova (sempre dalla rete, mai dalla memoria del browser). Il telefono la usa alla riapertura successiva dell'app.
+Ogni pubblicazione che cambia i file dell'app deve aumentare il numero di versione in `sw.js` (`const V = 'idee-vNN'`): così il telefono scarica la versione nuova (sempre dalla rete, mai dalla memoria del browser). Il telefono la usa alla riapertura successiva dell'app. Con campo debole l'app non aspetta la rete più di 2,5 secondi: apre la copia sul telefono e intanto aggiorna la copia per l'apertura successiva. I caratteri restano sul telefono tra una versione e l'altra (cache `idee-caratteri`).
 
 ## File
 `index.html` interfaccia · `styles.css` grafica · `app.js` logica · `sync.js` sincronizzazione cloud · `config.js` chiavi pubbliche · `reminder-core.js` logica promemoria (app + service worker) · `push.js` notifiche · `sw.js` offline · `manifest.webmanifest` installazione · `vendor/lucide.min.js` icone Lucide 0.468 · `privacy.html` informativa privacy (richiesta da Google) · `server/worker.js` server dei promemoria e passaggio `/gtoken` (`server/wrangler.toml` configurazione pubblica, `server/schema.sql` database)
