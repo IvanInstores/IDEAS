@@ -1,60 +1,54 @@
 # Messaggio per la chat nuova di IDEAS
 
-**Scritto il 16/12/2026 alle 14:40, ricontrollato alle 18:07 (ora italiana).** Ogni cosa qui era vera a quest'ora, ma può essere cambiata: prima di agire su un file, un dato o un servizio, controlla che sia ancora così.
+**Scritto il 16/12/2026 alle 23:50 (ora italiana).** Ogni cosa qui era vera a quest'ora, ma può essere cambiata: prima di agire su un file, un dato o un servizio, controlla che sia ancora così.
 
 ## Compiti della chat nuova
-a. Leggere questo messaggio e i file indicati, e verificare di avere tutto. Guardare data e ora del messaggio: ciò che è segnato «non verificato», o che può essere cambiato da allora, si controlla prima di usarlo.
+a. Leggere il messaggio e i file indicati, e verificare di avere tutto. Guardare data e ora del messaggio: ciò che è segnato «non verificato», o che può essere cambiato da allora, si controlla prima di usarlo.
 b. Non avvisare le altre chat del cambio.
 c. Dire all'utente in due righe com'è andato il cambio, poi il punto della situazione. Non iniziare lavori nuovi.
 
 ## Cosa leggere (e nient'altro)
-1. `CLAUDE.md`: regole fisse, comprese quelle nuove sulle modifiche grafiche.
-2. `STATO.md`: dove siamo, decisioni (fino alla 23), cose aperte, prossimo passo.
-3. `README.md`: funzionamento tecnico e collaudo.
-4. Dal ramo della chat vecchia, solo se si lavora al design: `docs/analisi-design-2026-12-16.md` (risultati dell'analisi e ordine delle modifiche) e `test/design-kit/` (kit con idee finte e strumento per le anteprime).
+1. `CLAUDE.md`: regole fisse (c'è una regola nuova sulle prove: mai `waitForFunction` con funzioni asincrone).
+2. `STATO.md`: dove siamo, decisioni (fino alla 26), cose aperte, prossimo passo, cosa deve fare l'utente.
+3. `README.md`: funzionamento tecnico e collaudo (14 prove).
+4. Solo se si lavora al design, dal ramo `claude/laughing-darwin-nq8fi8`: `docs/analisi-design-2026-12-16.md` (pacchetti e ordine) e `test/design-kit/` (kit con idee finte e strumento per le anteprime).
 
 ## Dove siamo
-- Online c'è **`idee-v26`** (pubblicata da `main`). Controllato alle 18:07: sito e file principali rispondono con la v26; collaudo, «Sito risponde» e pubblicazione verdi sull'ultimo invio a `main`.
-- **Analisi del design fatta** con 4 skill: critique 25/40, audit 12/20, break-ui 22 rotture, mobile-native 10 punti. I passi falliti sono stati rifatti; i punti che si possono provare solo sul telefono vero restano «supposti».
-- **Modifica 1 «testi lunghi»**: anteprima approvata dall'utente, poi collaudata come **`idee-v27`**. Ci sono 8 prove finte OK più una prova nuova, che fallisce con la v26 e passa con la v27; collaudo su GitHub verde sul ramo. **Non è su `main`**: l'utente ha detto «non ancora».
+- Online c'è **`idee-v31`** (pubblicata da `main` alle 23:43, con il sì dell'utente). Controllato tra le 23:44 e le 23:48: sito e file principali rispondono con la v31; Collaudo, «Sito risponde» e pubblicazione verdi su `main` (`e6070a3`); le 5 prove nuove passano anche sul sito vero (telefono simulato, browser pulito, senza cloud).
+- La v31 contiene le **modifiche 1-5** del design, tutte approvate dall'utente con anteprima: testi lunghi che vanno a capo; conferma prima di perdere una modifica (e gesto indietro su una domanda = «Annulla»); bozza sul telefono se l'app viene chiusa; conferma per disegno e registrazione; «Annulla» per 6 secondi dopo Elimina.
+- **Modifica 6 «apertura con poco campo» = `idee-v32`**: approvata dall'utente, collaudata, **solo sul ramo**. Si pubblica dopo che l'utente ha provato la v31 sul telefono e ha detto sì (decisione 26).
 
 ## Fatto e confermato (da NON richiedere)
-- Analisi del design completa; skill scelte e scartate: decisione 20 in `STATO.md`.
-- Regole dell'utente (in `CLAUDE.md`): una skill alla volta; una modifica alla volta; per ogni modifica anteprima prima/dopo pubblicata come **pagina privata che si apre a fianco** («Oggi / Modificata / Affiancate»); approvazione prima di andare avanti; prove fallite dei sotto-agenti sempre rifatte.
-- Skill «salva tutto e nuova chat» salvata su `main` (`.claude/skills/salva-tutto-e-nuova-chat/SKILL.md`).
+- Modifiche 1-6: anteprime approvate dall'utente; per ognuna una prova nuova che fallisce con la versione prima e passa con quella dopo; collaudo su GitHub verde. Dettagli e verifiche nella tabella di `STATO.md`.
+- Pubblicazione della v31 su `main` con il sì dell'utente («pubblica»).
 
 ## Solo sul ramo (non su `main`)
-Ramo `claude/confident-pasteur-1l3fn9`:
+Ramo `claude/laughing-darwin-nq8fi8` (`git fetch origin claude/laughing-darwin-nq8fi8`):
 
 | Commit | Cosa contiene |
 |---|---|
-| `55d3b6d` | Codice della v27: `styles.css` (colonna delle card `minmax(0,1fr)`, `overflow-wrap:anywhere` su titoli e testi), `sw.js` a `idee-v27`, `test/testi-lunghi-test.js`, passo nuovo nel collaudo, una riga nel README |
-| `fe7950c`, `2d120e0` | `docs/analisi-design-2026-12-16.md` e `test/design-kit/` (kit e anteprime; non fanno parte dell'app) |
+| `042b327` | Codice della **v32**: solo `sw.js` (pagina dalla rete al massimo 2,5 s, poi la copia sul telefono; caratteri in una cache che resta tra le versioni), prova `test/apertura-test.js`, passo nuovo nel collaudo, due righe nel README |
+| `958ec44`, `7d66386` | `docs/analisi-design-2026-12-16.md` e `test/design-kit/` (non fanno parte dell'app, non vanno su `main`) |
 
-Per prenderli:
-```
-git fetch origin claude/confident-pasteur-1l3fn9
-git checkout FETCH_HEAD -- docs/analisi-design-2026-12-16.md test/design-kit
-```
-Per pubblicare la v27, solo dopo il sì dell'utente: `git cherry-pick 55d3b6d` su un ramo che parte da `main` aggiornato. Prima rilanciare tutte le prove.
+Sul ramo ci sono anche i commit delle modifiche 1-5: su `main` hanno numeri diversi (`fc04eb6`, `5c8a5fa`, `12dd174`, `f888b32`, `e6070a3`), ma il contenuto è lo stesso.
+
+Per pubblicare la v32, **solo dopo il sì dell'utente**: ramo da `main` aggiornato → `git cherry-pick 042b327` → rilanciare tutte le prove del README (compresa `test/apertura-test.js`) → invio a `main` → `ASPETTA_VERSIONE=1 bash test/sito-risponde.sh`. Alle 23:47 ho verificato che `042b327` si applica su `main` senza conflitti, con file identici a quelli collaudati.
 
 ## Lavori aperti e prossima mossa
-1. v27 pronta, in attesa del sì dell'utente per `main`.
-2. Modifica 2 proposta, non ancora preparata: **conferma prima di chiudere una modifica cambiata**. Oggi, con la X o il gesto indietro, le modifiche a un'idea già salvata si perdono senza avviso: in `app.js`, `closeComposer` chiede conferma solo per le idee nuove (visto nel codice). Si presenta con l'anteprima a fianco, come la modifica 1.
-3. Le modifiche successive, una alla volta, nell'ordine del documento di analisi.
-
-**Per lavorare al design** servono, nella sessione nuova:
-- **Le skill da reinstallare.** Sono impeccable, make-interfaces-feel-better, better-icons e le skill di animazione e rifinitura (break-ui, mobile-native…). Vanno messe solo in `~/.claude/skills`, senza i loro hook. Si scaricano con `git clone --depth 1`: le API di GitHub erano bloccate, git funzionava (controllato alle 18:07; **non verificato per la sessione nuova**). Gli indirizzi degli archivi non li scrivo qui perché contengono nomi di persone: cercarli per nome della skill oppure chiederli all'utente.
-- **Una copia dell'app fuori dall'archivio** (`git archive HEAD | tar -x -C <cartella>`), servita con `python3 -m http.server 8790` e usata con il kit.
+1. Esito delle prove dell'utente sulla v31 (le tre prove sono in `STATO.md` → «Cosa deve fare l'utente»). Se qualcosa non va: correggere, oppure tornare indietro con un invio che rimette il codice della v26 e un numero di versione più alto di quello online.
+2. Poi, con il sì: pubblicare la v32.
+3. Poi il **pacchetto 4 «testi e date giusti»**, una modifica alla volta con anteprima a fianco (strumento `test/design-kit/anteprima.js`, pagina privata «Oggi / Modificata / Affiancate») e approvazione.
+4. Da chiedere all'utente (segnalato, nessuna risposta): sostituire il nome di persona rimasto in `CLAUDE.md` e `STATO.md` con «l'utente».
 
 ## Cosa richiede il sì dell'utente
-- Portare la v27 (o qualsiasi codice) su `main`.
+- Pubblicare la v32 (o qualsiasi codice) su `main`.
 - Ogni modifica grafica: approvazione dell'anteprima prima di applicarla.
-- Cancellare o scollegare qualsiasi cosa.
+- Cancellare o scollegare qualsiasi cosa; cambiare i nomi nei file di memoria.
 
 ## Non verificato
-- Sul telefono vero: se la tastiera copre la barra Detta/Audio, se la scorciatoia «Foto» apre la fotocamera, se la lista scorre sotto i pannelli. Sono stati visti solo nel telefono simulato o nel codice.
-- Che nella sessione nuova `git clone` degli archivi pubblici funzioni come oggi.
+- Le modifiche 1-5 sul telefono vero: provate solo nel telefono simulato e sul sito vero con browser pulito.
+- Sul telefono vero: che la registrazione continui mentre la domanda «Scartare la registrazione?» è aperta; i tempi di apertura della v32 con il campo vero (la soglia di 2,5 s è una mia scelta).
+- Le skill di design (impeccable e le altre) in questa sessione **non sono state reinstallate**: le modifiche 1-6 venivano dall'analisi già fatta. Se servono di nuovo, si reinstallano come dice `CLAUDE.md`; che `git clone` degli archivi pubblici funzioni nella sessione nuova non è verificato.
 
 ## Prima frase da dire all'utente
-«Cambio chat fatto: ho letto PROSSIMA CHAT.md, STATO.md e CLAUDE.md. Online c'è la v26, la v27 (testi lunghi) è pronta sul ramo e aspetta il tuo sì; la prossima modifica proposta è la conferma prima di perdere una modifica. Da cosa partiamo?»
+«Cambio chat fatto: ho letto PROSSIMA CHAT.md, STATO.md e CLAUDE.md. Online c'è la v31 (modifiche 1-5, niente idee perse); la v32 (apertura con poco campo) è pronta sul ramo e aspetta che tu provi la v31 sul telefono e mi dica sì. Com'è andata la prova?»

@@ -14,7 +14,7 @@
 - Cosa può andare su `main`:
   - **file di memoria** (`STATO.md`, `CLAUDE.md`): sì, con il comando «salva tutto»;
   - **codice dell'app e ogni altro file**: solo con un **sì esplicito dell'utente ogni volta**. Prima del sì: elenco delle modifiche in italiano semplice + come si torna indietro in un minuto.
-- L'app è in uso ogni giorno: modifiche minime, collaudate prima sul ramo con le **prove finte** (Dropbox, Drive e Google finti: tutte quelle in `README.md` → Collaudo, compresa `test/worker-gtoken-test.js` se si tocca il server); ogni pubblicazione del codice aumenta il numero di versione in `sw.js`. Codice e file di memoria sempre in **commit separati**, così «torna indietro» annulla solo il codice.
+- L'app è in uso ogni giorno: modifiche minime, collaudate prima sul ramo con le **prove finte** (Dropbox, Drive e Google finti: tutte quelle in `README.md` → Collaudo, compresa `test/worker-gtoken-test.js` se si tocca il server); ogni pubblicazione del codice aumenta il numero di versione in `sw.js`. Ogni modifica ha una **prova nuova che fallisce con la versione prima e passa con quella dopo**. Nelle prove con Playwright mai `waitForFunction` con una funzione asincrona (passa subito senza aspettare: errore del 16/12): usare un ciclo. La prova del service worker (`test/apertura-test.js`) usa un proprio server sulla porta 8766. Codice e file di memoria sempre in **commit separati**, così «torna indietro» annulla solo il codice.
 - Mai collegare l'app in modalità normale a una **copia** della cartella delle idee (Dropbox o Drive): prove su copie solo in **sola lettura** (`?sololettura=1`).
 - Finché l'app è pubblicata da `main`, ogni invio a `main` ripubblica il sito: dopo l'invio controlla che l'app risponda ancora (pagina e file principali).
 
