@@ -69,6 +69,11 @@ jobs:
           export NODE_PATH="$RUNNER_TEMP/pw/node_modules"
           node test/conferma-modifica-test.js | tee "$RUNNER_TEMP/conferma.log"
           grep -q "CONFERMA MODIFICA: OK" "$RUNNER_TEMP/conferma.log"
+      - name: Prova della bozza sul telefono (app chiusa con l'editor aperto)
+        run: |
+          export NODE_PATH="$RUNNER_TEMP/pw/node_modules"
+          node test/bozza-test.js | tee "$RUNNER_TEMP/bozza.log"
+          grep -q "BOZZA: OK" "$RUNNER_TEMP/bozza.log"
       - name: Prova del passaggio /gtoken del server dei promemoria
         run: |
           node test/worker-gtoken-test.js | tee "$RUNNER_TEMP/gtoken.log"
