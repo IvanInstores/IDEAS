@@ -79,6 +79,11 @@ jobs:
           export NODE_PATH="$RUNNER_TEMP/pw/node_modules"
           node test/disegno-registrazione-test.js | tee "$RUNNER_TEMP/disegnoreg.log"
           grep -q "DISEGNO E REGISTRAZIONE: OK" "$RUNNER_TEMP/disegnoreg.log"
+      - name: Prova di «Annulla» dopo Elimina
+        run: |
+          export NODE_PATH="$RUNNER_TEMP/pw/node_modules"
+          node test/annulla-elimina-test.js | tee "$RUNNER_TEMP/annullaelimina.log"
+          grep -q "ANNULLA ELIMINA: OK" "$RUNNER_TEMP/annullaelimina.log"
       - name: Prova del passaggio /gtoken del server dei promemoria
         run: |
           node test/worker-gtoken-test.js | tee "$RUNNER_TEMP/gtoken.log"

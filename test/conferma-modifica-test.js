@@ -55,8 +55,8 @@ const { chromium, devices } = require('playwright'); const BASE = 'http://localh
 
   await home(); await tap('.idea[data-id="i3"]'); await w(500); await tap('#detDelete'); await w(300); await tap('#dlgOk'); await w(800);
   await tap('.idea[data-id="i4"]'); await w(500); await tap('#detDelete'); await w(300); await indietro();
-  const ids = await p.evaluate(async () => (await DB.all('ideas')).map(i => i.id));
-  ok('10 Elimina confermato, poi su un\'altra idea Elimina + gesto indietro: la seconda resta', !ids.includes('i3') && ids.includes('i4'));
+  const ids = await p.evaluate(async () => ({ lista: S.ideas.map(i => i.id), db: (await DB.all('ideas')).map(i => i.id) })); // dalla v31 l'eliminazione diventa definitiva dopo 6 s
+  ok('10 Elimina confermato, poi su un\'altra idea Elimina + gesto indietro: la seconda resta', !ids.lista.includes('i3') && ids.lista.includes('i4') && ids.db.includes('i4'));
 
   ok('11 nessun errore nella pagina, nessuna richiesta a cloud o server', errors.length === 0 && net.length === 0);
   console.log(JSON.stringify(r, null, 1)); if (errors.length) console.log('Errori:', errors); if (net.length) console.log('Rete:', net);
