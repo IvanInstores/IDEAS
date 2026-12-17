@@ -13,7 +13,7 @@ const nc = c => LEGACY_COLORS[String(c).toUpperCase()] || c;
 const COLOR_NAMES = { '#4A7A50': 'Verde bosco', '#3A8DC0': 'Azzurro', '#BF6448': 'Terracotta', '#C9A24B': 'Ocra', '#80508A': 'Prugna',
   '#1F7A85': 'Petrolio', '#CF8A97': 'Rosa antico', '#A79B8E': 'Tortora',
   '#5E9A84': 'Verde', '#4C7BD9': 'Blu', '#EE5D6C': 'Corallo', '#E9A21B': 'Giallo ocra', '#8C63D6': 'Viola',
-  '#2FA7B8': 'Turchese', '#D86AA8': 'Rosa', '#6B7590': 'Grigio', '#18233F': 'Blu notte', '#FFFFFF': 'Bianco (gomma)' };
+  '#2FA7B8': 'Turchese', '#D86AA8': 'Rosa', '#6B7590': 'Grigio', '#18233F': 'Blu notte', '#2F4B6E': 'Blu notte', '#FFFFFF': 'Bianco (gomma)' };
 const colorName = c => COLOR_NAMES[String(c).toUpperCase()] || 'Colore ' + c;
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -631,8 +631,8 @@ async function startAudio() {
 }
 
 /* ---- drawing ---- */
-const D = { ctx: null, color: '#18233F', size: 5, drawing: false, undo: [], last: null };
-const DRAW_COLORS = ['#18233F', '#EE5D6C', '#4C7BD9', '#5E9A84', '#E9A21B', '#8C63D6', '#FFFFFF'];
+const D = { ctx: null, color: '#2F4B6E', size: 5, drawing: false, undo: [], last: null };
+const DRAW_COLORS = ['#2F4B6E', '#BF6448', '#3A8DC0', '#4A7A50', '#C9A24B', '#80508A', '#FFFFFF'];   // palette campione (blu notte, terracotta, azzurro, verde bosco, ocra, prugna, bianco = gomma)
 const DRAW_SIZES = [3, 6, 12, 24];
 function openDraw() {
   stopDictation();
@@ -1219,11 +1219,11 @@ function topLayerCloser() {
 /* ---------------- boot ---------------- */
 async function seed() {
   const base = [
-    ['Lavoro', '#4C7BD9', ['Progetti', 'Da approfondire']],
-    ['Clienti', '#5E9A84', ['Richieste', 'Proposte']],
-    ['Marketing', '#EE5D6C', []],
-    ['Organizzazione', '#E9A21B', ['Automazioni']],
-    ['Personale', '#8C63D6', []],
+    ['Lavoro', '#3A8DC0', ['Progetti', 'Da approfondire']],
+    ['Clienti', '#4A7A50', ['Richieste', 'Proposte']],
+    ['Marketing', '#BF6448', []],
+    ['Organizzazione', '#C9A24B', ['Automazioni']],
+    ['Personale', '#80508A', []],
   ];
   const cats = [];
   for (const [name, color, subs] of base) {
