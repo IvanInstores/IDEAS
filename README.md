@@ -23,7 +23,7 @@ PWA (si installa dal browser come un'app, funziona anche offline). Le idee resta
 | Backup | ⚙ → *Scarica backup*: un file unico con idee, categorie e allegati. ⚙ → *Ripristina backup*: aggiunge solo le idee e le categorie che mancano (non sostituisce quelle esistenti); in un'app nuova toglie prima le categorie di esempio. Dopo 30 giorni senza backup compare un avviso in home (✕ lo rinvia di 7 giorni); la data dell'ultimo backup è sotto «Esporta backup» |
 | Esporta in CSV | ⚙ → *Esporta elenco*: un foglio per Excel (separatore «;», accenti corretti) con data, titolo, testo, categoria, stato, promemoria e numero di allegati. Non è un backup |
 
-Scorciatoie: tenendo premuta l'icona dell'app (Android) → Nota vocale, Foto, Disegno.
+Scorciatoie: tenendo premuta l'icona dell'app (Android) → Da fare, Nota vocale, Foto, Disegno, Detta, in quest'ordine (Chrome di solito ne mostra solo le prime 3). «Foto» e «Detta» aprono l'editor con quel pulsante in risalto e l'invito a toccarlo: fotocamera e dettatura partono solo dopo un tocco.
 
 ## Pubblicazione
 GitHub Pages in modalità **Deploy from a branch** (`main`, cartella `/ (root)`): ogni modifica su `main` va online da sola in 1–2 minuti.
@@ -120,6 +120,7 @@ node test/titoli-test.js           # idee senza titolo: titolo a fine parola o f
 node test/testi-date-test.js       # promemoria con l'anno e scaduti, «da 3 anni», singolari, ricerca senza accenti, errori in italiano, «ogni mese» dal 31
 node test/conteggi-filtri-test.js  # Fatta/Scartata chiude il promemoria, banner e pallino rosso uguali, ricerca su tutte le idee, numeri degli stati, «Visto»
 node test/affollamento-test.js     # una sola fila di filtri («Stato»), un solo pulsante calendario, «Altri cloud», cubo e lampadina fermi
+node test/sensazione-test.js       # sfondo fermo sotto pannelli e dialoghi, reazione alla pressione, scorciatoie Foto e Detta, indietro che chiude «Collega» e ricerca, barra di stato, iPhone in orizzontale, tastiera, un dito sulla tela
 node test/apertura-test.js         # apertura con poco campo e aggiornamenti (service worker attivo; server proprio su 8766)
 node test/worker-gtoken-test.js    # passaggio /gtoken del server (Google finto)
 ```
