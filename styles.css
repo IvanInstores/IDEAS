@@ -147,7 +147,7 @@ svg.lucide { width: 22px; height: 22px; stroke-width: 2; flex: none; }
   flex: none; display: inline-flex; align-items: center; gap: 7px;
   padding: 8px 14px; border-radius: 99px; font-weight: 600; font-size: 14px;
   background: var(--card); color: var(--ink); border: 1.5px solid var(--line);
-  white-space: nowrap;
+  white-space: nowrap; min-height: 44px;   /* zona da toccare di almeno 44 px */
 }
 .chips.sub .chip { padding: 6px 12px; font-size: 13px; }
 .chip.on { background: var(--ink); color: var(--paper); border-color: var(--ink); }
@@ -297,10 +297,10 @@ body::after {
 .title-input::placeholder { color: var(--ink-soft); opacity: .55; }
 .cat-select {
   display: inline-flex; align-items: center; gap: 8px; max-width: 100%;
-  background: var(--card); border: 1.5px solid var(--line); border-radius: 99px; padding: 0 6px 0 12px;
+  background: var(--card); border: 1.5px solid var(--line); border-radius: 99px; padding: 0 6px 0 12px; min-height: 44px;
 }
 .cat-select svg { width: 18px; height: 18px; color: var(--ink-soft); }
-.cat-select select { border: 0; background: none; padding: 10px 6px 10px 0; font-weight: 600; max-width: 70vw; }
+.cat-select select { border: 0; background: none; padding: 10px 6px 10px 0; min-height: 44px; font-weight: 600; max-width: 70vw; }
 .text-wrap { margin-top: 14px; position: relative; }
 textarea {
   width: 100%; border: 0; resize: none; background: var(--card);
@@ -480,13 +480,13 @@ dialog::backdrop { background: rgba(16,24,43,.5); }
 .rem-actions { margin-top: 8px; }
 .spill {
   display: inline-flex; align-items: center; gap: 6px; padding: 8px 12px; border-radius: 99px; font-weight: 700; font-size: 14px;
-  background: var(--card); border: 1.5px solid var(--line); color: var(--ink); min-height: 40px;
+  background: var(--card); border: 1.5px solid var(--line); color: var(--ink); min-height: 44px;
 }
 .spill svg { width: 16px; height: 16px; color: var(--ct); }
 .spill.on { background: var(--c); border-color: var(--c); color: var(--co); transform: perspective(400px) translateZ(12px); box-shadow: 0 6px 14px -6px var(--c); transition: transform .25s cubic-bezier(.2,.9,.3,1.4); }
 .spill.on svg { color: var(--co); }
 .rem-line { display: flex; gap: 8px; align-items: center; font-weight: 700; margin: 0; }
-.btn.small { min-height: 40px; padding: 8px 12px; font-size: 14px; }
+.btn.small { min-height: 44px; padding: 8px 12px; font-size: 14px; }
 .rem-presets { display: flex; flex-direction: column; gap: 8px; }
 .rem-presets .chip { justify-content: space-between; width: 100%; padding: 12px 16px; font-size: 15px; }
 .rem-presets .chip small { color: var(--ink-soft); font-weight: 600; }
@@ -508,7 +508,7 @@ dialog::backdrop { background: rgba(16,24,43,.5); }
 .badge:empty { display: none; }
 .sheet-title .brand-count { font-size: 12px; vertical-align: 4px; margin-left: 2px; }
 .todo-chips { padding-top: 10px; border-bottom: 1px solid var(--line); }
-.todo-chips .chip b { font-weight: 800; opacity: .6; }
+.todo-chips .chip b { font-weight: 800; opacity: .8; }   /* il numerino resta leggibile (contrasto ≥ 4,5:1) */
 #todoBody { padding-top: 6px; }
 .todo-sec h3 { display: flex; align-items: center; gap: 8px; font-family: var(--display); font-size: 19px; letter-spacing: -0.02em; margin: 18px 4px 10px; }
 .todo-sec h3 svg { width: 20px; height: 20px; color: var(--ink-soft); }

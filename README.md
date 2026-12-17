@@ -130,6 +130,7 @@ node test/affollamento-test.js     # una sola fila di filtri («Stato»), un sol
 node test/sensazione-test.js       # sfondo fermo sotto pannelli e dialoghi, reazione alla pressione, scorciatoie Foto e Detta, indietro che chiude «Collega» e ricerca, barra di stato, iPhone in orizzontale, tastiera, un dito sulla tela
 node test/leggibilita-test.js      # contrasti degli stati e del corallo (chiaro e scuro), focus visibile, pannelli chiusi alla navigazione dietro, nomi per i lettori di schermo, zoom 200%, dettatura col microfono negato
 node test/sfumatura-dado-test.js      # sfumatura sotto il dado (chiaro e scuro): fissa in fondo, sotto il dado, non intercetta i tocchi
+node test/zone-tocco-test.js          # tutti i pulsanti, filtri e selettori di Home, Da fare, Dettaglio ed editor alti almeno 44 px (390 px); numerini dei filtri con contrasto ≥ 4,5:1
 node test/apertura-test.js         # apertura con poco campo e aggiornamenti (service worker attivo; server proprio su 8766)
 node test/worker-gtoken-test.js    # passaggio /gtoken del server (Google finto)
 ```
