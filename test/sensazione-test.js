@@ -122,7 +122,7 @@ const { chromium, devices } = require('playwright'); const BASE = process.env.BA
     const metas = await p.evaluate(() => [...document.querySelectorAll('meta[name=theme-color]')].map(m => ({ c: m.content.toUpperCase(), m: m.media })));
     const bar = await p.evaluate(() => document.querySelector('meta[name=apple-mobile-web-app-status-bar-style]')?.content);
     const man = await (await fetch(BASE + 'manifest.webmanifest')).json();
-    ok('M9a colore della barra di stato: chiaro col tema chiaro, scuro col tema scuro', metas.length === 2 && metas.some(x => x.c === '#EAEEF4' && /light/.test(x.m)) && metas.some(x => x.c === '#10182B' && /dark/.test(x.m)) && man.theme_color.toUpperCase() === '#EAEEF4');
+    ok('M9a colore della barra di stato: chiaro col tema chiaro, scuro col tema scuro', metas.length === 2 && metas.some(x => x.c === '#EDF2F6' && /light/.test(x.m)) && metas.some(x => x.c === '#16243A' && /dark/.test(x.m)) && man.theme_color.toUpperCase() === '#EDF2F6');
     ok('M9b iPhone: scritte della barra di stato leggibili sul fondo chiaro (stile «default»)', bar === 'default');
 
     // M6: gesto indietro con la ricerca aperta
@@ -142,7 +142,7 @@ const { chromium, devices } = require('playwright'); const BASE = process.env.BA
   {
     const { ctx, p } = await apri({ colorScheme: 'dark' });
     const s = await p.evaluate(() => { const m = [...document.querySelectorAll('meta[name=theme-color]')].find(x => !x.media || matchMedia(x.media).matches); return { c: m?.content, bg: getComputedStyle(document.body).backgroundColor }; });
-    ok('M9c tema scuro: vale il colore scuro, uguale allo sfondo dell\'app', s.c && s.c.toUpperCase() === '#10182B' && s.bg === 'rgb(16, 24, 43)');
+    ok('M9c tema scuro: vale il colore scuro, uguale allo sfondo dell\'app', s.c && s.c.toUpperCase() === '#16243A' && s.bg === 'rgb(22, 36, 58)');
     await ctx.close();
   }
 

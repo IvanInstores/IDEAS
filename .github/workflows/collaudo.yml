@@ -84,6 +84,11 @@ jobs:
           export NODE_PATH="$RUNNER_TEMP/pw/node_modules"
           node test/annulla-elimina-test.js | tee "$RUNNER_TEMP/annullaelimina.log"
           grep -q "ANNULLA ELIMINA: OK" "$RUNNER_TEMP/annullaelimina.log"
+      - name: Prova della palette (colori chiari e scuri, stati, cubo, categorie con i colori di prima, contrasti)
+        run: |
+          export NODE_PATH="$RUNNER_TEMP/pw/node_modules"
+          node test/palette-test.js | tee "$RUNNER_TEMP/palette.log"
+          grep -q "PALETTE: OK" "$RUNNER_TEMP/palette.log"
       - name: Prova delle scorciatoie dell'icona (niente «Da fare»)
         run: |
           node test/scorciatoie-test.js | tee "$RUNNER_TEMP/scorciatoie.log"

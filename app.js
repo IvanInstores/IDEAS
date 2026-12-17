@@ -5,9 +5,14 @@ const $ = (s, r = document) => r.querySelector(s);
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const icons = () => window.lucide && lucide.createIcons({ attrs: { 'aria-hidden': 'true' } });
-const COLORS = ['#5E9A84', '#4C7BD9', '#EE5D6C', '#E9A21B', '#8C63D6', '#2FA7B8', '#D86AA8', '#6B7590'];
+const COLORS = ['#4A7A50', '#3A8DC0', '#BF6448', '#C9A24B', '#80508A', '#1F7A85', '#CF8A97', '#A79B8E']; // palette campione (17/12/2026)
+// colori delle categorie fatte con la palette di prima: si mostrano con il colore nuovo corrispondente (i dati salvati non cambiano)
+const LEGACY_COLORS = { '#5E9A84': '#4A7A50', '#4C7BD9': '#3A8DC0', '#EE5D6C': '#BF6448', '#E9A21B': '#C9A24B', '#8C63D6': '#80508A', '#2FA7B8': '#1F7A85', '#D86AA8': '#CF8A97', '#6B7590': '#A79B8E' };
+const nc = c => LEGACY_COLORS[String(c).toUpperCase()] || c;
 // nomi dei colori per i lettori di schermo (scelta del colore delle categorie e del disegno)
-const COLOR_NAMES = { '#5E9A84': 'Verde', '#4C7BD9': 'Blu', '#EE5D6C': 'Corallo', '#E9A21B': 'Giallo ocra', '#8C63D6': 'Viola',
+const COLOR_NAMES = { '#4A7A50': 'Verde bosco', '#3A8DC0': 'Azzurro', '#BF6448': 'Terracotta', '#C9A24B': 'Ocra', '#80508A': 'Prugna',
+  '#1F7A85': 'Petrolio', '#CF8A97': 'Rosa antico', '#A79B8E': 'Tortora',
+  '#5E9A84': 'Verde', '#4C7BD9': 'Blu', '#EE5D6C': 'Corallo', '#E9A21B': 'Giallo ocra', '#8C63D6': 'Viola',
   '#2FA7B8': 'Turchese', '#D86AA8': 'Rosa', '#6B7590': 'Grigio', '#18233F': 'Blu notte', '#FFFFFF': 'Bianco (gomma)' };
 const colorName = c => COLOR_NAMES[String(c).toUpperCase()] || 'Colore ' + c;
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -91,7 +96,7 @@ function catPath(id) {
   while (c && guard++ < 20) { parts.unshift(c.name); c = catById(c.parentId); }
   return parts.join(' › ');
 }
-const catColor = id => catById(id)?.color || null;
+const catColor = id => { const c = catById(id)?.color; return c ? nc(c) : null; };
 function flatTree(parentId = null, depth = 0, out = []) {
   for (const c of children(parentId)) { out.push({ c, depth }); flatTree(c.id, depth + 1, out); }
   return out;
@@ -206,7 +211,7 @@ function renderChips() {
   const active = S.filter ? (catById(S.filter)?.parentId ? rootOf(S.filter) : S.filter) : null;
   const chips = $('#chips');
   chips.innerHTML = `<button class="chip ${!S.filter ? 'on' : ''}" data-f="" aria-pressed="${!S.filter}">Tutte</button>` +
-    top.map(c => `<button class="chip ${active === c.id ? 'on' : ''}" data-f="${c.id}" aria-pressed="${active === c.id}"><span class="dot" style="--c:${c.color}"></span>${esc(c.name)}</button>`).join('') +
+    top.map(c => `<button class="chip ${active === c.id ? 'on' : ''}" data-f="${c.id}" aria-pressed="${active === c.id}"><span class="dot" style="--c:${nc(c.color)}"></span>${esc(c.name)}</button>`).join('') +
     `<button class="chip" data-new="1" aria-label="Nuova categoria">+ Categoria</button>`;
   const sub = $('#subchips');
   if (active) {
@@ -336,7 +341,7 @@ function renderTodo() {
   $('#todoCount').textContent = all || '';
   $('#todoChips').hidden = !all; // niente «Tutte 0» quando non c'è niente da fare
   $('#todoChips').innerHTML = `<button class="chip ${!todoCat ? 'on' : ''}" data-t="" aria-pressed="${!todoCat}">Tutte <b>${all}</b></button>` +
-    roots.map(({ c, n }) => `<button class="chip ${todoCat === c.id ? 'on' : ''}" data-t="${c.id}" aria-pressed="${todoCat === c.id}"><span class="dot" style="--c:${c.color}"></span>${esc(c.name)} <b>${n}</b></button>`).join('') +
+    roots.map(({ c, n }) => `<button class="chip ${todoCat === c.id ? 'on' : ''}" data-t="${c.id}" aria-pressed="${todoCat === c.id}"><span class="dot" style="--c:${nc(c.color)}"></span>${esc(c.name)} <b>${n}</b></button>`).join('') +
     (none ? `<button class="chip ${todoCat === '_none' ? 'on' : ''}" data-t="_none" aria-pressed="${todoCat === '_none'}">Senza categoria <b>${none}</b></button>` : '');
   const due = list.filter(isDue).sort((a, b) => (a.remindAt || 0) - (b.remindAt || 0));
   const dueIds = new Set(due.map(i => i.id));
@@ -752,7 +757,7 @@ function renderTree() {
   $('#tree').innerHTML = items.length ? items.map(({ c, depth }) => {
     const n = S.ideas.filter(i => descendants(c.id).has(i.catId)).length;
     return `<li style="--d:${Math.min(depth, 4)}">
-      <span class="dot" style="--c:${c.color}"></span>
+      <span class="dot" style="--c:${nc(c.color)}"></span>
       <span class="name">${esc(c.name)}</span><span class="n">${n}</span>
       <button class="icon-btn" data-act="sub" data-id="${c.id}" aria-label="Nuova sottocategoria di ${esc(c.name)}"><i data-lucide="corner-down-right"></i></button>
       <button class="icon-btn" data-act="edit" data-id="${c.id}" aria-label="Rinomina ${esc(c.name)}"><i data-lucide="pencil"></i></button>
@@ -763,7 +768,7 @@ function renderTree() {
 }
 async function addCat(parentId = null) {
   const parent = catById(parentId);
-  const r = await ask({ title: parent ? `Sottocategoria di «${parent.name}»` : 'Nuova categoria', color: parent?.color || COLORS[S.cats.length % COLORS.length] });
+  const r = await ask({ title: parent ? `Sottocategoria di «${parent.name}»` : 'Nuova categoria', color: (parent && nc(parent.color)) || COLORS[S.cats.length % COLORS.length] });
   if (!r) return null;
   const c = { id: uid(), name: r.value, color: r.color, parentId: parentId || null, createdAt: Date.now(), updatedAt: Date.now() };
   await DB.put('cats', c); S.cats.push(c); window.Sync?.schedule();
@@ -771,7 +776,7 @@ async function addCat(parentId = null) {
 }
 async function editCat(id) {
   const c = catById(id);
-  const r = await ask({ title: 'Rinomina categoria', value: c.name, color: c.color });
+  const r = await ask({ title: 'Rinomina categoria', value: c.name, color: nc(c.color) });
   if (!r) return;
   c.name = r.value; c.color = r.color; c.updatedAt = Date.now(); await DB.put('cats', c); window.Sync?.schedule();
   renderTree(); renderList();
