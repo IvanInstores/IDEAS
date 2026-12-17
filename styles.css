@@ -209,8 +209,8 @@ svg.lucide { width: 22px; height: 22px; stroke-width: 2; flex: none; }
 /* sfumatura sotto il dado: mentre si scorre, testo e miniature che passano dietro al dado svaniscono nel colore della carta (non intercetta i tocchi) */
 body::after {
   content: ""; position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; pointer-events: none;
-  height: calc(124px + var(--safe-b));
-  background: linear-gradient(to bottom, color-mix(in srgb, var(--paper) 0%, transparent), color-mix(in srgb, var(--paper) 85%, transparent) 55%, var(--paper));
+  height: calc(104px + var(--safe-b));
+  background: linear-gradient(to bottom, color-mix(in srgb, var(--paper) 0%, transparent), color-mix(in srgb, var(--paper) 55%, transparent) 55%, color-mix(in srgb, var(--paper) 78%, transparent));
 }
 .fab {
   position: fixed; left: 50%; bottom: calc(22px + var(--safe-b)); z-index: 6;
