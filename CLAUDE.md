@@ -34,17 +34,17 @@
 - Prima del responso controllo che **ogni analisi sia completa**: le prove che un sotto-agente non ha portato a termine le faccio **rifare** (regola dell'utente, 16/12/2026).
 - Le analisi girano su una **copia dell'app fuori dall'archivio** con idee finte: i file di lavoro delle skill (per esempio `.impeccable/`) non devono finire nell'archivio.
 
-## Coordinamento con le altre chat di Ivan (Hub, MENTAT, BankIA, PillolAPP) — decisioni di Ivan, 02/12/2026
+## Coordinamento con le altre chat dell'utente (Hub, MENTAT, BankIA, PillolAPP) — decisioni dell'utente, 02/12/2026
 - Ognuna fa il proprio lavoro, anche se è un doppione.
 - Nessuna mia attività deve compromettere quella di un'altra chat (mai toccare posta, file o attività altrui).
 - Meglio attività che girano a PC spento, quando si può.
-- Le attività inutili le elimina **solo Ivan**, dopo aver sentito tutte le chat. Io non ne elimino né ne spengo senza il suo sì.
+- Le attività inutili le elimina **solo l'utente**, dopo aver sentito tutte le chat. Io non ne elimino né ne spengo senza il suo sì.
 - **Priorità**: Hub, MENTAT e BankIA vengono prima di IDEAS e PillolAPP. Se le idee contrastano e non c'è accordo, decidono quelle tre.
 - Cartella `09 - IDEE` (su Google Drive; da Dropbox tolta il 15/12/2026): l'Hub non la usa; MENTAT può solo leggerla (su Drive dal PC, in sola lettura; non copia niente dentro la cartella dell'app e non tocca mai `_app/idee.json`). Solo l'app sul telefono ci scrive.
 - Da questa sessione nel cloud **non posso scrivere alle chat sul PC** (MENTAT e le altre): i messaggi passano dall'utente, in un **blocco unico** da incollare.
 - Cloudflare: nessun'altra chat usa il mio server o il mio token. Non so se un account Cloudflare di un'altra chat coincida con il mio: non dare per scontato niente e non toccare account o servizi che non ho creato io.
 - Le mie offerte (collaudo automatico, notifiche) sono annotate nel registro comune: restano solo idee, nessuna decisione.
-- Il **registro comune** sta nella cartella della guida (Claude Code). Non scrivo lì senza che Ivan lo chieda.
+- Il **registro comune** sta nella cartella della guida (Claude Code). Non scrivo lì senza che l'utente lo chieda.
 
 ## Archivio PUBBLICO: cosa non deve mai finire nei file
 Niente nomi di persone o aziende, contenuto delle idee, descrizioni di account, chiavi, token o password. Vale per **tutti i file** (`README.md` e `docs/` ripuliti il 02/12). Restano nomi solo negli indirizzi tecnici (`config.js`, `server/worker.js`) e nello storico di GitHub: accettato dall'utente.
@@ -59,7 +59,7 @@ Niente nomi di persone o aziende, contenuto delle idee, descrizioni di account, 
 - scollegare qualcosa (Dropbox, notifiche, server).
 Un sì vale per quell'azione, non per le successive.
 
-## Comando «salva tutto» (regola uguale per tutte le chat di Ivan, 02/12/2026)
+## Comando «salva tutto» (regola uguale per tutte le chat dell'utente, 02/12/2026)
 Quando l'utente scrive «salva tutto», nell'ordine:
 1. **`STATO.md`**: aggiorna dove siamo, cosa è fatto e come è stato verificato, decisioni, cose aperte in ordine, prossimo passo, cosa deve fare l'utente.
 2. **`CLAUDE.md`**: tieni aggiornate le regole fisse, senza doppioni.
