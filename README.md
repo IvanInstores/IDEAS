@@ -131,6 +131,7 @@ node test/sensazione-test.js       # sfondo fermo sotto pannelli e dialoghi, rea
 node test/leggibilita-test.js      # contrasti degli stati e del corallo (chiaro e scuro), focus visibile, pannelli chiusi alla navigazione dietro, nomi per i lettori di schermo, zoom 200%, dettatura col microfono negato
 node test/sfumatura-dado-test.js      # sfumatura sotto il dado (chiaro e scuro): fissa in fondo, sotto il dado, non intercetta i tocchi
 node test/zone-tocco-test.js          # tutti i pulsanti, filtri e selettori di Home, Da fare, Dettaglio ed editor alti almeno 44 px (390 px); numerini dei filtri con contrasto ≥ 4,5:1
+node test/testata-test.js             # testata quasi opaca: un riquadro rosso dietro non si intravede (chiaro e scuro)
 node test/apertura-test.js         # apertura con poco campo e aggiornamenti (service worker attivo; server proprio su 8766)
 node test/worker-gtoken-test.js    # passaggio /gtoken del server (Google finto)
 ```
