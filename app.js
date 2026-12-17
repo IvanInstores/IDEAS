@@ -383,7 +383,7 @@ function catOptions(sel) {
     `<option value="${c.id}" ${c.id === sel ? 'selected' : ''}>${' '.repeat(depth)}${depth ? '↳ ' : ''}${esc(c.name)}</option>`).join('');
 }
 function openComposer(idea = null, preset = null) {
-  stopDictation();
+  stopDictation(); uninvite();
   editingId = idea?.id || null;
   draft = idea ? { ...idea, blocks: idea.blocks.map(b => ({ ...b })) }
     : normalizeIdea({ id: uid(), createdAt: Date.now(), title: '', text: '', catId: S.filter || null, blocks: [] });
@@ -399,6 +399,10 @@ function openComposer(idea = null, preset = null) {
   if (preset) preset();
   else if (!idea) setTimeout(() => $('#cmpText').focus(), 350);
 }
+// scorciatoie «Foto» e «Detta» dell'icona: fotocamera e dettatura partono solo dopo un tocco (il telefono lo chiede),
+// quindi l'editor si apre con il pulsante giusto in risalto e l'invito a toccarlo; sparisce al primo tocco sulla barra o appena si scrive
+function invite(id, text) { $('#' + id).classList.add('invite'); const h = $('#cmpInvite'); h.textContent = text; h.hidden = false; }
+function uninvite() { $('#cmpInvite').hidden = true; document.querySelectorAll('.tool.invite').forEach(t => t.classList.remove('invite')); }
 function updateStamp() {
   const d = new Date(draft.createdAt);
   $('#cmpStamp').innerHTML = `<b>${fmtTime(draft.createdAt)}</b>${d.toLocaleDateString('it-IT', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })}${editingId ? ' · modifica' : ''}`;
@@ -1061,6 +1065,7 @@ function bind() {
   $('#tPhoto').onclick = () => $('#inPhoto').click();
   $('#tVideo').onclick = () => $('#inVideo').click();
   $('#tFile').onclick = () => $('#inFile').click();
+  $('#composer .toolbar').addEventListener('click', uninvite); $('#cmpText').addEventListener('input', uninvite);
   const onFiles = e => {
     for (const f of e.target.files) {
       const t = f.type.startsWith('video') ? 'video' : f.type.startsWith('audio') ? 'audio' : f.type.startsWith('image') ? 'image' : null;
@@ -1077,9 +1082,10 @@ function bind() {
 
   // draw
   const cv = $('#canvas');
-  cv.addEventListener('pointerdown', e => { snapshot(); D.drawing = true; D.last = null; cv.setPointerCapture(e.pointerId); drawPoint(e, true); });
-  cv.addEventListener('pointermove', e => { if (!D.drawing) return; (e.getCoalescedEvents?.() || [e]).forEach(ev => drawPoint(ev)); });
-  const end = () => { D.drawing = false; D.last = null; };
+  // conta solo il primo dito: un secondo dito appoggiato sulla tela non disegna (prima faceva uno zig-zag tra le due dita)
+  cv.addEventListener('pointerdown', e => { if (!e.isPrimary) return; snapshot(); D.drawing = true; D.last = null; D.pid = e.pointerId; cv.setPointerCapture(e.pointerId); drawPoint(e, true); });
+  cv.addEventListener('pointermove', e => { if (!D.drawing || e.pointerId !== D.pid) return; (e.getCoalescedEvents?.() || [e]).forEach(ev => drawPoint(ev)); });
+  const end = e => { if (e.pointerId !== D.pid) return; D.drawing = false; D.last = null; D.pid = null; };
   cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end);
   $('#swatches').onclick = e => { const b = e.target.closest('.sw'); if (!b) return; D.color = b.dataset.c; $('#swatches').querySelectorAll('.sw').forEach(x => x.classList.toggle('on', x === b)); };
   $('#sizes').onclick = e => { const b = e.target.closest('.sz'); if (!b) return; D.size = +b.dataset.s; $('#sizes').querySelectorAll('.sz').forEach(x => x.classList.toggle('on', x === b)); };
@@ -1112,6 +1118,19 @@ function bind() {
   $('#btnImport').onclick = () => $('#inImport').click();
   $('#inImport').onchange = e => { const f = e.target.files[0]; if (f) importBackup(f); e.target.value = ''; };
 
+  // iPhone: senza questo Safari non mostra la reazione alla pressione (:active) su pulsanti e card
+  document.addEventListener('touchstart', () => {}, { passive: true });
+  // tastiera aperta: la barra Detta/Audio/… resta sopra la tastiera. Su Android ci pensa «interactive-widget» (index.html);
+  // dove la tastiera copre la pagina senza accorciarla (iPhone) l'editor si accorcia di quanto copre. Con lo zoom a due dita non fa niente.
+  const vv = window.visualViewport;
+  if (vv) {
+    const fit = () => {
+      const kb = Math.abs(vv.scale - 1) < 0.01 ? Math.round(innerHeight - vv.height - vv.offsetTop) : 0;
+      document.documentElement.style.setProperty('--kb', (kb > 80 ? kb : 0) + 'px');
+    };
+    vv.addEventListener('resize', fit); vv.addEventListener('scroll', fit); addEventListener('resize', fit);
+  }
+
   // Android back button closes the top layer
   history.replaceState({ home: 1 }, '');
   history.pushState({ app: 1 }, '');
@@ -1133,7 +1152,8 @@ function bind() {
   const a = !S.resume && new URLSearchParams(location.search).get('a');
   if (a) {
     if (a === 'dafare') return setTimeout(openTodo, 300);
-    const presets = { foto: () => $('#inPhoto').click(), voce: startAudio, disegno: openDraw, detta: startDictation };
+    const presets = { foto: () => invite('tPhoto', 'Tocca «Foto» qui sotto per scattare'), voce: startAudio, disegno: openDraw,
+      detta: () => invite('tDictate', 'Tocca «Detta» qui sotto e parla') };
     setTimeout(() => openComposer(null, presets[a]), 300);
   }
 }
@@ -1145,7 +1165,9 @@ function topLayerCloser() {
   if (!$('#recorder').hidden) return cancelRecording;
   if (!$('#draw').hidden) return closeDraw;
   if (!$('#composer').hidden) return closeComposer;
+  if (!$('#wizard').hidden) return () => $('#wizClose').click(); // «Collega»: come la X
   for (const s of ['detail', 'todo', 'cats', 'settings']) if (!$('#' + s).hidden) return () => closeSheet(s);
+  if (!$('#searchbar').hidden) return () => $('#btnSearchClose').click(); // ricerca aperta: si chiude invece di uscire dall'app
   return null;
 }
 
