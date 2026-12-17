@@ -14,6 +14,8 @@
   --r-sm: 9px;
   --safe-b: env(safe-area-inset-bottom, 0px);
   --safe-t: env(safe-area-inset-top, 0px);
+  --safe-l: env(safe-area-inset-left, 0px);  /* iPhone in orizzontale: margini della tacca e degli angoli */
+  --safe-r: env(safe-area-inset-right, 0px);
   --display: "Bricolage Grotesque", system-ui, sans-serif;
   --body: "Figtree", system-ui, sans-serif;
   color-scheme: light;
@@ -32,6 +34,10 @@
 
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html, body { margin: 0; }
+/* «tira per aggiornare» spento: la regola vale solo sulla pagina intera (html), non su body */
+html { overscroll-behavior-y: contain; }
+/* pannello, dialogo, disegno o registrazione aperti: la lista sotto resta ferma e alla chiusura è dove era */
+html:has(.sheet:not([hidden]), dialog[open], .draw:not([hidden]), .recorder:not([hidden])) { overflow: hidden; }
 body {
   font-family: var(--body);
   font-size: 16px;
@@ -39,13 +45,16 @@ body {
   background: var(--paper);
   color: var(--ink);
   min-height: 100dvh;
-  padding-bottom: calc(120px + var(--safe-b));
-  overscroll-behavior-y: contain;
+  padding: 0 var(--safe-r) calc(120px + var(--safe-b)) var(--safe-l);
 }
 button, input, select, textarea { font: inherit; color: inherit; }
 button { cursor: pointer; border: 0; background: none; }
 :focus-visible { outline: 3px solid var(--spark); outline-offset: 2px; border-radius: 8px; }
 [hidden] { display: none !important; }
+/* pulsanti e miniature: niente menu della pressione lunga né selezione del testo (iPhone); niente zoom col doppio tocco sui controlli
+   (lo zoom con due dita resta). I testi delle idee nel dettaglio e nell'editor restano selezionabili. */
+button, summary, .thumb, .block img, .block video { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+button, summary, a, label, select { touch-action: manipulation; }
 svg.lucide { width: 22px; height: 22px; stroke-width: 2; flex: none; }
 .inline { width: 16px !important; height: 16px !important; vertical-align: -3px; }
 .row { display: flex; gap: 6px; align-items: center; }
@@ -166,7 +175,7 @@ svg.lucide { width: 22px; height: 22px; stroke-width: 2; flex: none; }
 /* ---------- 3D cube FAB ---------- */
 .fab {
   position: fixed; left: 50%; bottom: calc(22px + var(--safe-b)); z-index: 6;
-  width: 76px; height: 76px; margin-left: -38px; border-radius: 26px;
+  width: 76px; height: 76px; margin-left: calc(-38px + (var(--safe-l) - var(--safe-r)) / 2); border-radius: 26px;
   display: grid; place-items: center;
 }
 .fab::before {
@@ -205,12 +214,14 @@ svg.lucide { width: 22px; height: 22px; stroke-width: 2; flex: none; }
 /* ---------- sheets ---------- */
 .sheet {
   position: fixed; inset: 0; z-index: 20; background: var(--paper);
-  display: flex; flex-direction: column;
+  display: flex; flex-direction: column; padding: 0 var(--safe-r) 0 var(--safe-l);
   animation: sheetIn .38s cubic-bezier(.2,.85,.25,1) both;
   transform-origin: 50% 100%;
 }
 /* l'editor si apre anche dal dettaglio (matita): deve stare sopra le altre schermate */
 #composer { z-index: 21; }
+/* iPhone: la tastiera copre la pagina senza accorciarla; l'editor si accorcia di quanto copre (--kb, da app.js) */
+#composer { bottom: var(--kb, 0px); }
 @keyframes sheetIn {
   from { transform: perspective(900px) rotateX(14deg) translateY(60%); opacity: 0; }
   to { transform: none; opacity: 1; }
@@ -227,7 +238,7 @@ svg.lucide { width: 22px; height: 22px; stroke-width: 2; flex: none; }
 .sheet-title { font-family: var(--display); font-weight: 700; font-size: 20px; letter-spacing: -0.02em; text-align: center; }
 .stamp { text-align: center; font-size: 13px; font-weight: 600; color: var(--ink-soft); line-height: 1.25; }
 .stamp b { display: block; color: var(--ink); font-family: var(--display); font-size: 17px; letter-spacing: -0.01em; }
-.sheet-body { flex: 1; overflow-y: auto; padding: 16px 16px 32px; }
+.sheet-body { flex: 1; overflow-y: auto; overscroll-behavior: contain; padding: 16px 16px 32px; }
 
 .btn {
   display: inline-flex; align-items: center; gap: 6px; justify-content: center;
@@ -295,6 +306,13 @@ textarea {
 .tool.live { color: var(--coral); }
 .tool.live svg { animation: pulse 1s ease-in-out infinite; }
 .tool:disabled { opacity: .35; }
+/* scorciatoie «Foto» e «Detta» dell'icona: il pulsante da toccare in risalto, con l'invito sopra la barra */
+.invite-hint {
+  margin: 0; padding: 10px 16px; text-align: center; font-weight: 700; font-size: 15px;
+  background: var(--spark); color: var(--spark-ink);
+}
+.tool.invite { background: var(--spark); color: var(--spark-ink); animation: invite 1.4s ease-out infinite; }
+@keyframes invite { from { box-shadow: 0 0 0 0 color-mix(in srgb, var(--spark) 80%, transparent); } to { box-shadow: 0 0 0 12px transparent; } }
 @keyframes pulse { 50% { transform: scale(1.25); } }
 
 /* detail */
@@ -329,7 +347,7 @@ textarea {
 .draw { position: fixed; inset: 0; z-index: 30; background: #fff; touch-action: none; }
 .draw canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 .draw-top, .draw-bottom {
-  position: absolute; left: 0; right: 0; display: flex; align-items: center; justify-content: space-between;
+  position: absolute; left: var(--safe-l); right: var(--safe-r); display: flex; align-items: center; justify-content: space-between;
   padding: 10px 12px; color: #18233F; pointer-events: none;
 }
 .draw-top > *, .draw-bottom > * { pointer-events: auto; }
@@ -508,6 +526,15 @@ dialog::backdrop { background: rgba(16,24,43,.5); }
   animation: popIn .6s cubic-bezier(.2,.9,.3,1.3) both; }
 .wiz-ok svg { width: 46px; height: 46px; }
 
+/* reazione alla pressione: mentre il dito è sopra, il controllo si abbassa un poco (con «riduci movimento» diventa solo più chiaro) */
+.chip, .btn, .spill, .tool, .wiz-opt, .due-banner, .sw, .sz, .cube-scene { transition: scale .12s ease, opacity .12s ease; }
+.chip:active, .btn:active, .spill:active, .tool:active, .sw:active, .sz:active { scale: .94; }
+.wiz-opt:not(.off):active, .due-banner:active, .btn.wide:active, .pick-list .chip:active, .rem-presets .chip:active { scale: .98; }
+.fab:active .cube-scene { scale: .9; }
+@media (prefers-reduced-motion: reduce) {
+  .chip:active, .btn:active, .spill:active, .tool:active, .sw:active, .sz:active, .wiz-opt:not(.off):active, .due-banner:active,
+  .btn.wide:active, .pick-list .chip:active, .rem-presets .chip:active, .fab:active .cube-scene { scale: none; opacity: .65; }
+}
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
   .cube, .fab.burst .cube { animation: none !important; }
