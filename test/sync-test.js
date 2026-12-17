@@ -109,6 +109,7 @@ async function scenario(name, { files, ro = false, prep, check, lastSync = null,
   } }));
   // H. sola lettura con il vero giro di accesso: ?sololettura=1 -> Collega Dropbox -> ritorno dal login (indirizzo senza ?sololettura) -> scelta cartella
   results.push(await scenario('H sola lettura attraverso il login', { files: remoteFixture(), ro: true, flow: async ({ page, writes }) => {
+    for (let k = 0; k < 30 && page.url() !== BASE; k++) await page.waitForTimeout(100); // l'app ripulisce l'indirizzo subito dopo l'apertura: aspetta (computer lenti)
     const urlDopo = page.url();
     await page.evaluate(() => localStorage.setItem('idee-oauth', JSON.stringify({ verifier: 'v', state: 's1', provider: 'dropbox', reconnect: false })));
     await page.goto(BASE + '?code=abc&state=s1');            // come il ritorno da Dropbox
