@@ -100,6 +100,7 @@ App per smartphone (web app installabile) per raccogliere idee: testo, dettatura
 35. (17/12) Scorciatoia «Detta» **provata dall'utente: compare** (v39).
 36. (17/12) L'utente consegna la **sequenza di 11 skill di design e il metodo di lavoro** dell'Hub: memorizzati per intero in `CLAUDE.md` (sezione «Sequenza di 11 skill…»). Mia proposta per IDEAS: Home, passi 11 → 9 → 10 → 2, saltando 7 e 8; **aspetta il sì dell'utente**, non è partito niente.
 37. (17/12) **Dado nuovo**: l'utente vuole rifare il dado con Blender, sceglie l'**opzione B** (sei immagini sulle facce del cubo di oggi, non foto che ruotano né 3D vero) e dice «procedi» per pubblicare la v41 con i sorgenti in `blender/`.
+38. (17/12) **Sequenza di skill partita** (sì dell'utente: «vai parti con il passo 2, andiamo in ordine»). **Passo 2** (`impeccable` → document): scelta dell'utente per la stella polare di `DESIGN.md`: **«Il taccuino tattile»**. Bozza scritta **fuori dall'archivio** (cartella di lavoro della sessione), mostrata come pagina privata; nell'archivio solo con il sì dell'utente.
 
 ## Cose aperte, in ordine
 1. **Sequenza di 11 skill (decisione 36)**: **in attesa del sì dell'utente** per partire dalla Home con 11 → 9 → 10 → 2.
