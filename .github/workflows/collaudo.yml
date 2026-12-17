@@ -94,6 +94,11 @@ jobs:
           export NODE_PATH="$RUNNER_TEMP/pw/node_modules"
           node test/testi-date-test.js | tee "$RUNNER_TEMP/testidate.log"
           grep -q "TESTI E DATE: OK" "$RUNNER_TEMP/testidate.log"
+      - name: Prova di conteggi e filtri coerenti (promemoria chiuso con Fatta, banner e pallino rosso, ricerca su tutto, «Visto»)
+        run: |
+          export NODE_PATH="$RUNNER_TEMP/pw/node_modules"
+          node test/conteggi-filtri-test.js | tee "$RUNNER_TEMP/conteggi.log"
+          grep -q "CONTEGGI E FILTRI: OK" "$RUNNER_TEMP/conteggi.log"
       - name: Prova dell'apertura con poco campo (service worker attivo, server di prova proprio)
         run: |
           export NODE_PATH="$RUNNER_TEMP/pw/node_modules"
