@@ -63,7 +63,7 @@ const RC = {
     i.updatedAt = now;
     return true;
   },
-  // "Fatto": chiude lo scatto attuale (il ricorrente continua)
+  // "Visto": chiude lo scatto attuale (il ricorrente continua); l'azione si chiama ancora 'done'
   done(i, now = Date.now()) {
     i.remindPending = false; i.snoozeUntil = null;
     if (!i.remindRepeat) i.remindDone = true;
@@ -87,7 +87,7 @@ const RC = {
       body: i.remindRepeat ? 'Promemoria ' + RC.repeatLabel(i.remindRepeat).toLowerCase() : 'È il momento di riprendere questa idea',
       icon: 'icons/icon-192.png', badge: 'icons/icon-192.png', tag: i.id, renotify: true, vibrate: [120, 60, 120],
       data: { id: i.id },
-      actions: [{ action: 'snooze', title: '⏰ ' + sn.label }, { action: 'done', title: '✓ Fatto' }],
+      actions: [{ action: 'snooze', title: '⏰ ' + sn.label }, { action: 'done', title: '✓ Visto' }],
     };
   },
   // idea senza titolo: prima riga del testo; oltre 80 caratteri si taglia a fine parola con «…» (come i titoli nell'app)
