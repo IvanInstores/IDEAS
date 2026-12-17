@@ -70,9 +70,11 @@ function normalizeIdea(i) {
 function touched(i) { i.updatedAt = Date.now(); window.Sync?.schedule(); window.Push?.schedule(); }
 
 /* ---------------- state ---------------- */
-const S = { ideas: [], cats: [], filter: null, status: null, due: false, q: '', urls: [] };
+const S = { ideas: [], cats: [], filter: null, status: null, q: '', urls: [] };
 
 const catById = id => S.cats.find(c => c.id === id);
+// categoria dell'idea; se è stata eliminata (per esempio da un altro telefono) l'idea vale «Senza categoria»
+const ideaCat = i => i.catId && catById(i.catId) ? i.catId : null;
 const children = id => S.cats.filter(c => (c.parentId || null) === (id || null)).sort((a, b) => a.name.localeCompare(b.name, 'it'));
 function descendants(id) {
   const out = new Set([id]);
@@ -165,6 +167,7 @@ function ask({ title, value = '', color = null, msg = '', okText = 'OK', cancelT
 
 /* ---------------- HOME ---------------- */
 function renderChips() {
+  if (S.filter && !catById(S.filter)) S.filter = null; // categoria scelta eliminata da un altro telefono (arriva con la sincronizzazione)
   const top = children(null);
   const active = S.filter ? (catById(S.filter)?.parentId ? rootOf(S.filter) : S.filter) : null;
   const chips = $('#chips');
@@ -179,33 +182,36 @@ function renderChips() {
     sub.innerHTML = `<button class="chip ${S.filter === active ? 'on' : ''}" data-f="${active}">Tutta «${esc(catById(active).name)}»</button>` +
       items.map(({ c, depth }) => `<button class="chip ${S.filter === c.id ? 'on' : ''}" data-f="${c.id}">${depth ? '· '.repeat(depth) : ''}${esc(c.name)}</button>`).join('');
   } else sub.hidden = true;
+  const base = baseIdeas(); // i numeri degli stati contano le idee della categoria e della ricerca scelte, come la lista
   $('#statuschips').innerHTML = `<button class="chip ${!S.status ? 'on' : ''}" data-s="">Tutti gli stati</button>` +
     STATUSES.map(st => {
-      const n = S.ideas.filter(i => i.status === st.id).length;
+      const n = base.filter(i => i.status === st.id).length;
       return `<button class="chip st ${S.status === st.id ? 'on' : ''}" data-s="${st.id}" style="--c:${st.color}"><i data-lucide="${st.icon}"></i>${st.label}${n ? ` <b>${n}</b>` : ''}</button>`;
     }).join('');
   const due = S.ideas.filter(isDue).length;
   const tb = $('#todoBadge'); if (tb) tb.textContent = due || '';
+  // banner e pallino rosso dicono lo stesso numero e portano nello stesso posto: «Da fare» → «Da riprendere ora»
   const bn = $('#dueBanner');
-  bn.hidden = !due && !S.due;
-  bn.classList.toggle('on', S.due);
-  bn.innerHTML = S.due
-    ? `<i data-lucide="bell-ring"></i><span><b>Da riprendere</b> — stai vedendo solo queste</span><span class="bn-act">Mostra tutte</span>`
-    : `<i data-lucide="bell-ring"></i><span><b>${due} ${due === 1 ? 'idea da riprendere' : 'idee da riprendere'}</b></span><span class="bn-act">Vedi</span>`;
+  bn.hidden = !due;
+  bn.innerHTML = `<i data-lucide="bell-ring"></i><span><b>${due} ${due === 1 ? 'idea da riprendere' : 'idee da riprendere'}</b></span><span class="bn-act">Vedi</span>`;
   try { navigator.setAppBadge?.(due || undefined).catch(() => {}); if (!due) navigator.clearAppBadge?.().catch(() => {}); } catch {}
   renderBackupBanner();
 }
 function rootOf(id) { let c = catById(id), g = 0; while (c?.parentId && g++ < 20) c = catById(c.parentId); return c?.id; }
 
-function filteredIdeas() {
+// idee della categoria e della ricerca scelte (lo stato a parte: serve anche per i numeri degli stati)
+function baseIdeas() {
   let list = S.ideas;
-  if (S.due) return [...list.filter(isDue)].sort((a, b) => (a.remindAt || 0) - (b.remindAt || 0));
   if (S.filter) { const set = descendants(S.filter); list = list.filter(i => set.has(i.catId)); }
-  if (S.status) list = list.filter(i => i.status === S.status);
   if (S.q) {
     const q = fold(S.q);
     list = list.filter(i => fold(i.title + ' ' + i.text + ' ' + catPath(i.catId)).includes(q));
   }
+  return list;
+}
+function filteredIdeas() {
+  let list = baseIdeas();
+  if (S.status) list = list.filter(i => i.status === S.status);
   return [...list].sort((a, b) => b.createdAt - a.createdAt);
 }
 
@@ -219,7 +225,7 @@ function renderList(enterId) {
     const none = !S.ideas.length;
     main.innerHTML = `<div class="empty"><div class="bulb"><i data-lucide="${none ? 'lightbulb' : 'search-x'}"></i></div>
       <h2>${none ? 'La prima idea ti aspetta' : 'Nessuna idea qui'}</h2>
-      <p>${none ? 'Tocca il cubo giallo e scrivi, detta, disegna, fotografa o registra.' : 'Prova un’altra categoria, un altro stato o un’altra parola.'}</p></div>`;
+      <p>${none ? 'Tocca il cubo giallo e scrivi, detta, disegna, fotografa o registra.' : tryOther()}</p></div>`;
     icons(); return;
   }
   let html = '', last = '';
@@ -237,8 +243,13 @@ function renderList(enterId) {
   icons();
   if (!$('#todo').hidden) renderTodo();
 }
+// lista vuota: consiglia solo i filtri davvero accesi
+function tryOther() {
+  const a = [S.filter && 'un’altra categoria', S.status && 'un altro stato', S.q && 'un’altra parola'].filter(Boolean);
+  return a.length ? 'Prova ' + (a.length > 1 ? a.slice(0, -1).join(', ') + ' o ' + a[a.length - 1] : a[0]) + '.' : '';
+}
 function cardHtml(i, enterId, timeLabel, note) {
-  const col = catColor(i.catId);
+  const cat = ideaCat(i), col = catColor(cat);
   const sp = splitText(i.text);
   const title = i.title || sp.head || mediaTitle(i);
   const body = i.title ? i.text : sp.rest;
@@ -246,7 +257,7 @@ function cardHtml(i, enterId, timeLabel, note) {
   const counts = countBlocks(i);
   return `<button class="idea ${i.id === enterId ? 'enter' : ''}" data-id="${i.id}" ${col ? `style="--c:${col}"` : ''}>
       <span class="time">${esc(timeLabel || fmtTime(i.createdAt))}</span>
-      <span class="catline"><span class="cl">${i.catId ? `<span class="dot" style="--c:${col}"></span>${esc(catPath(i.catId))}` : 'Senza categoria'}</span>${statusBadge(i)}</span>
+      <span class="catline"><span class="cl">${cat ? `<span class="dot" style="--c:${col}"></span>${esc(catPath(cat))}` : 'Senza categoria'}</span>${statusBadge(i)}</span>
       <h4>${esc(title)}</h4>
       ${body ? `<p>${esc(body)}</p>` : ''}
       ${remindChip(i)}
@@ -261,8 +272,10 @@ function cardHtml(i, enterId, timeLabel, note) {
 /* ---------------- DA FARE ---------------- */
 const TODO_STATUSES = ['valutazione', 'corso'];
 let todoCat = null;
+// In valutazione, In corso e tutti i promemoria da riprendere (anche di un'idea Fatta o Scartata a cui è stato messo
+// un promemoria dopo): «Da riprendere ora» ha lo stesso numero del pallino rosso e del banner
 function todoIdeas() {
-  return S.ideas.filter(i => TODO_STATUSES.includes(i.status) || (isDue(i) && !['fatta', 'scartata'].includes(i.status)));
+  return S.ideas.filter(i => TODO_STATUSES.includes(i.status) || isDue(i));
 }
 function sinceStatus(i) {
   const h = (i.statusHistory || []).filter(x => x.status === i.status).pop();
@@ -271,12 +284,15 @@ function sinceStatus(i) {
 }
 function renderTodo() {
   let list = todoIdeas();
-  const roots = children(null).map(c => ({ c, n: list.filter(i => i.catId && rootOf(i.catId) === c.id).length })).filter(x => x.n);
-  const none = list.filter(i => !i.catId).length;
-  if (todoCat === '_none') list = list.filter(i => !i.catId);
-  else if (todoCat) list = list.filter(i => i.catId && rootOf(i.catId) === todoCat);
-  $('#todoCount').textContent = todoIdeas().length || '';
-  $('#todoChips').innerHTML = `<button class="chip ${!todoCat ? 'on' : ''}" data-t="">Tutte <b>${todoIdeas().length}</b></button>` +
+  const all = list.length;
+  const roots = children(null).map(c => ({ c, n: list.filter(i => ideaCat(i) && rootOf(i.catId) === c.id).length })).filter(x => x.n);
+  const none = list.filter(i => !ideaCat(i)).length;
+  if (todoCat && !(todoCat === '_none' ? none : roots.some(x => x.c.id === todoCat))) todoCat = null; // categoria rimasta vuota
+  if (todoCat === '_none') list = list.filter(i => !ideaCat(i));
+  else if (todoCat) list = list.filter(i => ideaCat(i) && rootOf(i.catId) === todoCat);
+  $('#todoCount').textContent = all || '';
+  $('#todoChips').hidden = !all; // niente «Tutte 0» quando non c'è niente da fare
+  $('#todoChips').innerHTML = `<button class="chip ${!todoCat ? 'on' : ''}" data-t="">Tutte <b>${all}</b></button>` +
     roots.map(({ c, n }) => `<button class="chip ${todoCat === c.id ? 'on' : ''}" data-t="${c.id}"><span class="dot" style="--c:${c.color}"></span>${esc(c.name)} <b>${n}</b></button>`).join('') +
     (none ? `<button class="chip ${todoCat === '_none' ? 'on' : ''}" data-t="_none">Senza categoria <b>${none}</b></button>` : '');
   const due = list.filter(isDue).sort((a, b) => (a.remindAt || 0) - (b.remindAt || 0));
@@ -299,7 +315,8 @@ function renderTodo() {
        <p>Qui compaiono le idee In valutazione e In corso e i promemoria da riprendere.</p></div>`;
   icons();
 }
-function openTodo() { renderTodo(); openSheet('todo'); }
+// dal pulsante in alto e dal banner «idee da riprendere»: sempre tutte le idee (filtro della categoria su «Tutte»)
+function openTodo() { todoCat = null; renderTodo(); openSheet('todo'); $('#todoBody').scrollTop = 0; }
 
 function remindText(i) {
   if (!RC.active(i)) return '';
@@ -409,8 +426,8 @@ async function saveDraft() {
   draft.title = $('#cmpTitle').value.trim();
   draft.text = $('#cmpText').value.trim();
   draft.catId = $('#cmpCat').value || null;
-  setStatus(draft, $('#cmpStatus').value);
   if (!draft.title && !draft.text && !draft.blocks.length) { toast('Aggiungi almeno un testo o un contenuto'); return; }
+  const closed = setStatus(draft, $('#cmpStatus').value) && closeReminder(draft);
   if (editingId) {
     draft.editedAt = Date.now();
     const old = S.ideas.find(x => x.id === editingId);
@@ -432,7 +449,7 @@ async function saveDraft() {
   closeSheet('composer', true);
   if (wasEdit) { closeSheet('detail'); }
   renderList(id);
-  toast(wasEdit ? 'Idea aggiornata' : 'Idea salvata');
+  toast((wasEdit ? 'Idea aggiornata' : 'Idea salvata') + (closed ? ' · promemoria tolto' : ''));
 }
 // what the editor shows now: compared with the state at opening to spot unsaved changes to a saved idea
 function cmpState() {
@@ -598,11 +615,11 @@ function openDetail(id) {
   const i = S.ideas.find(x => x.id === id); if (!i) return;
   currentId = id;
   $('#detStamp').innerHTML = `<b>${fmtTime(i.createdAt)}</b>${new Date(i.createdAt).toLocaleDateString('it-IT', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })}`;
-  const col = catColor(i.catId), sp = splitText(i.text), detText = i.title ? i.text : sp.rest;
+  const cat = ideaCat(i), col = catColor(cat), sp = splitText(i.text), detText = i.title ? i.text : sp.rest;
   const body = $('#detBody');
   body.querySelectorAll('[data-url]').forEach(el => URL.revokeObjectURL(el.dataset.url));
   body.innerHTML = `
-    <span class="det-cat">${i.catId ? `<span class="dot" style="--c:${col}"></span>${esc(catPath(i.catId))}` : 'Senza categoria'}</span>
+    <span class="det-cat">${cat ? `<span class="dot" style="--c:${col}"></span>${esc(catPath(cat))}` : 'Senza categoria'}</span>
     <h2 class="det-title">${esc(i.title || sp.head || mediaTitle(i))}</h2>
     ${detText ? `<p class="det-text">${esc(detText)}</p>` : ''}
     <div class="det-section">
@@ -613,7 +630,7 @@ function openDetail(id) {
       <h3>Promemoria</h3>
       ${RC.active(i) || i.remindPending ? `
         ${isDue(i) ? `<div class="rem-due"><i data-lucide="bell-ring"></i><b>Da riprendere</b>
-          <span class="row"><button class="btn small primary" data-rem="done"><i data-lucide="check"></i>Fatto</button>
+          <span class="row"><button class="btn small primary" data-rem="done"><i data-lucide="check"></i>Visto</button>
           <button class="btn small" data-rem="snooze"><i data-lucide="alarm-clock"></i>${esc(RC.snoozeChoice().label)}</button></span></div>` : ''}
         ${RC.active(i) ? `<p class="rem-line"><i data-lucide="${i.remindRepeat ? 'repeat' : 'bell'}"></i>${i.remindRepeat ? esc(RC.repeatLabel(i.remindRepeat)) + ' · prossimo: ' : ''}${esc(fmtFull(i.remindAt))}</p>` : ''}
         ${i.snoozeUntil ? `<p class="rem-line"><i data-lucide="alarm-clock"></i>Rimandato a ${esc(fmtFull(i.snoozeUntil))}</p>` : ''}
@@ -851,12 +868,19 @@ function setStatus(i, st) {
   i.statusHistory = [...(i.statusHistory || []), { status: st, at: Date.now() }];
   return true;
 }
+// idea Fatta o Scartata: il promemoria si chiude da solo, come con «Togli» (anche sul server delle notifiche)
+const CLOSED = ['fatta', 'scartata'];
+function closeReminder(i) {
+  if (!CLOSED.includes(i.status) || !(RC.active(i) || i.remindPending || i.snoozeUntil)) return false;
+  return applyReminder(i, 0);
+}
 async function changeStatus(id, st) {
   const i = S.ideas.find(x => x.id === id);
   if (!i || !setStatus(i, st)) return;
+  const closed = closeReminder(i);
   touched(i); await DB.put('ideas', i);
   openDetail(id); renderList();
-  toast('Stato: ' + statusOf(st).label);
+  toast('Stato: ' + statusOf(st).label + (closed ? ' · promemoria tolto' : ''));
 }
 
 /* ---------------- PROMEMORIA ---------------- */
@@ -919,7 +943,7 @@ async function reminderAct(id, fn, msg) {
   fn(i); touched(i); await DB.put('ideas', i);
   openDetail(id); renderList(); toast(msg);
 }
-const reminderDone = id => reminderAct(id, i => RC.done(i), 'Fatto' );
+const reminderDone = id => reminderAct(id, i => RC.done(i), 'Promemoria visto');
 const reminderSnooze = id => { const sn = RC.snoozeChoice(); return reminderAct(id, i => RC.snooze(i, sn.ts), 'Rimandato: ' + fmtRemind(sn.ts)); };
 const reminderClear = id => reminderAct(id, i => applyReminder(i, 0), 'Promemoria tolto');
 function calendarLink(i, kind) {
@@ -986,7 +1010,7 @@ function bind() {
   };
   $('#chips').onclick = onChip; $('#subchips').onclick = onChip;
   $('#statuschips').onclick = e => { const b = e.target.closest('.chip'); if (!b) return; S.status = b.dataset.s || null; renderList(); };
-  $('#dueBanner').onclick = () => { S.due = !S.due; renderList(); scrollTo({ top: 0, behavior: 'smooth' }); };
+  $('#dueBanner').onclick = openTodo;
   $('#composer').addEventListener('input', keepDraft); $('#composer').addEventListener('change', keepDraft);
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') { storeDraft(); commitDelete(); } });
   addEventListener('pagehide', () => { storeDraft(); commitDelete(); });
@@ -998,7 +1022,14 @@ function bind() {
   };
   $('#btnSearch').onclick = () => { $('#searchbar').hidden = false; $('#q').focus(); };
   $('#btnSearchClose').onclick = () => { $('#searchbar').hidden = true; $('#q').value = ''; S.q = ''; renderList(); };
-  $('#q').oninput = e => { S.q = e.target.value.trim(); renderList(); };
+  $('#q').oninput = e => {
+    const q = e.target.value.trim();
+    // la ricerca parte sempre da tutte le idee: all'inizio spegne categoria e stato (le chip tornano su «Tutte»)
+    const reset = q && !S.q && (S.filter || S.status);
+    if (reset) { S.filter = null; S.status = null; toast('Cerco in tutte le idee: filtri tolti'); }
+    S.q = q; renderList();
+    if (reset) $('#chips').scrollLeft = $('#statuschips').scrollLeft = 0; // «Tutte» e «Tutti gli stati» bene in vista
+  };
   $('#btnCats').onclick = () => { renderTree(); openSheet('cats'); };
   $('#btnTodo').onclick = openTodo;
   $('#todoClose').onclick = () => closeSheet('todo');
