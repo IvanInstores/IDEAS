@@ -84,6 +84,10 @@ jobs:
           export NODE_PATH="$RUNNER_TEMP/pw/node_modules"
           node test/annulla-elimina-test.js | tee "$RUNNER_TEMP/annullaelimina.log"
           grep -q "ANNULLA ELIMINA: OK" "$RUNNER_TEMP/annullaelimina.log"
+      - name: Prova delle scorciatoie dell'icona (niente «Da fare»)
+        run: |
+          node test/scorciatoie-test.js | tee "$RUNNER_TEMP/scorciatoie.log"
+          grep -q "SCORCIATOIE: OK" "$RUNNER_TEMP/scorciatoie.log"
       - name: Prova dei titoli e del testo intero (idee senza titolo)
         run: |
           export NODE_PATH="$RUNNER_TEMP/pw/node_modules"
