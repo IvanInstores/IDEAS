@@ -23,7 +23,7 @@ PWA (si installa dal browser come un'app, funziona anche offline). Le idee resta
 | Backup | ⚙ → *Scarica backup*: un file unico con idee, categorie e allegati. ⚙ → *Ripristina backup*: aggiunge solo le idee e le categorie che mancano (non sostituisce quelle esistenti); in un'app nuova toglie prima le categorie di esempio. Dopo 30 giorni senza backup compare un avviso in home (✕ lo rinvia di 7 giorni); la data dell'ultimo backup è sotto «Esporta backup» |
 | Esporta in CSV | ⚙ → *Esporta elenco*: un foglio per Excel (separatore «;», accenti corretti) con data, titolo, testo, categoria, stato, promemoria e numero di allegati. Non è un backup |
 | Dado (pulsante «Nuova idea») | Cubo 3D che gira: le sei facce sono immagini fatte con Blender (`icons/dado-*.webp`, 192×192, 20 KB in tutto): cubo arrotondato ocra con lampadina, microfono, penna, fotocamera, video e onde audio incisi e riempiti di blu notte. L'animazione è quella di prima (solo CSS); la luce delle immagini è fissa. Le immagini sono nel guscio di `sw.js` |
-| Colori | Palette campione (blu notte, ocra, verde bosco, bordeaux…) in tema chiaro e scuro. Le categorie fatte con i colori di prima si mostrano con quelli nuovi corrispondenti (i dati salvati non cambiano; cambiano se si modifica la categoria); le nuove usano gli 8 colori della palette |
+| Colori | (stile completo in `docs/DESIGN.md`) Palette campione (blu notte, ocra, verde bosco, bordeaux…) in tema chiaro e scuro. Le categorie fatte con i colori di prima si mostrano con quelli nuovi corrispondenti (i dati salvati non cambiano; cambiano se si modifica la categoria); le nuove usano gli 8 colori della palette |
 | Leggibilità e accessibilità | Colori degli stati e corallo con contrasto sufficiente (testi almeno 4,5:1, icone 3:1) nel tema chiaro e scuro; anello scuro attorno a ciò che si sceglie con la tastiera; con un pannello aperto, ciò che sta dietro non si raggiunge (tastiera e lettori di schermo); card lette con un nome breve (titolo, categoria, stato, ora); con lo zoom al 200% Salva ed Elimina restano sullo schermo |
 
 Scorciatoie: tenendo premuta l'icona dell'app (Android) → Nota vocale, Foto, Disegno, Detta, in quest'ordine (Chrome di solito ne mostra solo le prime 3; «Da fare» si apre dal pulsante in alto nell'app). «Foto» e «Detta» aprono l'editor con quel pulsante in risalto e l'invito a toccarlo: fotocamera e dettatura partono solo dopo un tocco.
@@ -119,6 +119,7 @@ node test/conferma-modifica-test.js # conferma prima di perdere una modifica (X 
 node test/bozza-test.js            # bozza sul telefono: app chiusa con l'editor aperto
 node test/disegno-registrazione-test.js # disegno e registrazione: conferma prima di buttarli
 node test/annulla-elimina-test.js  # «Annulla» per 6 secondi dopo Elimina
+node test/colori-residui-test.js   # ombre, disegno e categorie di esempio con la palette; niente colori della palette di prima
 node test/dado-test.js             # dado: sei immagini sulle facce del cubo (icons/dado-*.webp), peso, guscio di sw.js, niente icone dentro
 node test/palette-test.js          # palette campione: colori chiari e scuri, stati, cubo ocra, categorie con i colori di prima, contrasti
 node test/scorciatoie-test.js      # scorciatoie dell'icona: niente «Da fare», «Detta» tra le prime
