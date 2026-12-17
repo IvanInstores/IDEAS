@@ -109,6 +109,11 @@ jobs:
           export NODE_PATH="$RUNNER_TEMP/pw/node_modules"
           node test/sensazione-test.js | tee "$RUNNER_TEMP/sensazione.log"
           grep -q "SENSAZIONE: OK" "$RUNNER_TEMP/sensazione.log"
+      - name: Prova di leggibilità e accessibilità (contrasti chiaro e scuro, focus, pannelli, lettori di schermo, zoom 200%, dettatura)
+        run: |
+          export NODE_PATH="$RUNNER_TEMP/pw/node_modules"
+          node test/leggibilita-test.js | tee "$RUNNER_TEMP/leggibilita.log"
+          grep -q "LEGGIBILITA: OK" "$RUNNER_TEMP/leggibilita.log"
       - name: Prova dell'apertura con poco campo (service worker attivo, server di prova proprio)
         run: |
           export NODE_PATH="$RUNNER_TEMP/pw/node_modules"

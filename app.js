@@ -6,6 +6,10 @@ const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const icons = () => window.lucide && lucide.createIcons({ attrs: { 'aria-hidden': 'true' } });
 const COLORS = ['#5E9A84', '#4C7BD9', '#EE5D6C', '#E9A21B', '#8C63D6', '#2FA7B8', '#D86AA8', '#6B7590'];
+// nomi dei colori per i lettori di schermo (scelta del colore delle categorie e del disegno)
+const COLOR_NAMES = { '#5E9A84': 'Verde', '#4C7BD9': 'Blu', '#EE5D6C': 'Corallo', '#E9A21B': 'Giallo ocra', '#8C63D6': 'Viola',
+  '#2FA7B8': 'Turchese', '#D86AA8': 'Rosa', '#6B7590': 'Grigio', '#18233F': 'Blu notte', '#FFFFFF': 'Bianco (gomma)' };
+const colorName = c => COLOR_NAMES[String(c).toUpperCase()] || 'Colore ' + c;
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* ---------------- DB ---------------- */
@@ -128,6 +132,36 @@ function toast(msg, action = null, ms = 2600) {
   clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show', 'act'), ms);
 }
 function openSheet(id) { const el = $('#' + id); el.hidden = false; el.classList.remove('leaving'); }
+// pannello aperto (schermata, disegno, registrazione): tutto ciò che sta dietro diventa irraggiungibile (inert) per tastiera e
+// lettori di schermo; alla chiusura torna raggiungibile e il focus torna dove era. I dialoghi lo fanno già da soli (showModal).
+const OVERLAYS = '.sheet, .draw, .recorder', openers = new Map();
+function syncInert() {
+  const open = [...document.querySelectorAll(OVERLAYS)].filter(el => !el.hidden);
+  const z = el => parseInt(getComputedStyle(el).zIndex) || 0;
+  const top = open.reduce((a, el) => !a || z(el) >= z(a) ? el : a, null); // a parità di livello vince l'ultimo nella pagina
+  for (const el of document.body.children) {
+    if (el.tagName === 'SCRIPT' || el.tagName === 'DIALOG' || el.id === 'toast') continue;
+    el.inert = !!top && el !== top;
+  }
+  const act = document.activeElement;
+  if (top && !top.contains(act)) {
+    if (!openers.has(top)) openers.set(top, act);
+    if (!document.querySelector('dialog[open]')) top.focus({ preventScroll: true });
+  }
+  for (const [el, prev] of openers) if (el.hidden) {
+    openers.delete(el);
+    const a = document.activeElement; // focus perso (sul pannello appena chiuso o sulla pagina): torna dove era
+    if ((!a || a === document.body || el.contains(a)) && prev?.isConnected && !prev.closest('[inert]')) prev.focus({ preventScroll: true });
+  }
+}
+// chi usa la tastiera (tasto Tab) vede l'anello anche sui campi di testo; al primo tocco col dito torna l'aspetto di sempre
+document.addEventListener('keydown', e => { if (e.key === 'Tab') document.documentElement.classList.add('kbd'); }, true);
+document.addEventListener('pointerdown', () => document.documentElement.classList.remove('kbd'), true);
+function watchOverlays() {
+  const mo = new MutationObserver(syncInert);
+  document.querySelectorAll(OVERLAYS).forEach(el => mo.observe(el, { attributes: true, attributeFilter: ['hidden'] }));
+  syncInert();
+}
 function closeSheet(id, fancy = false) {
   const el = $('#' + id);
   if (fancy && !reduceMotion) {
@@ -148,8 +182,8 @@ function ask({ title, value = '', color = null, msg = '', okText = 'OK', cancelT
   let chosen = color;
   if (color) COLORS.forEach(c => {
     const b = document.createElement('button'); b.type = 'button'; b.className = 'sw' + (c === chosen ? ' on' : '');
-    b.style.setProperty('--c', c); b.setAttribute('aria-label', 'Colore ' + c);
-    b.onclick = () => { chosen = c; cw.querySelectorAll('.sw').forEach(x => x.classList.toggle('on', x === b)); };
+    b.style.setProperty('--c', c); b.setAttribute('aria-label', colorName(c)); b.setAttribute('aria-pressed', c === chosen);
+    b.onclick = () => { chosen = c; cw.querySelectorAll('.sw').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); }); };
     cw.appendChild(b);
   });
   inp.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); d.close('ok'); } };
@@ -171,30 +205,31 @@ function renderChips() {
   const top = children(null);
   const active = S.filter ? (catById(S.filter)?.parentId ? rootOf(S.filter) : S.filter) : null;
   const chips = $('#chips');
-  chips.innerHTML = `<button class="chip ${!S.filter ? 'on' : ''}" data-f="">Tutte</button>` +
-    top.map(c => `<button class="chip ${active === c.id ? 'on' : ''}" data-f="${c.id}"><span class="dot" style="--c:${c.color}"></span>${esc(c.name)}</button>`).join('') +
+  chips.innerHTML = `<button class="chip ${!S.filter ? 'on' : ''}" data-f="" aria-pressed="${!S.filter}">Tutte</button>` +
+    top.map(c => `<button class="chip ${active === c.id ? 'on' : ''}" data-f="${c.id}" aria-pressed="${active === c.id}"><span class="dot" style="--c:${c.color}"></span>${esc(c.name)}</button>`).join('') +
     `<button class="chip" data-new="1" aria-label="Nuova categoria">+ Categoria</button>`;
   const sub = $('#subchips');
   if (active) {
     // show the whole subtree of the active root (flattened, with path)
     const items = flatTree(active);
     sub.hidden = !items.length;
-    sub.innerHTML = `<button class="chip ${S.filter === active ? 'on' : ''}" data-f="${active}">Tutta «${esc(catById(active).name)}»</button>` +
-      items.map(({ c, depth }) => `<button class="chip ${S.filter === c.id ? 'on' : ''}" data-f="${c.id}">${depth ? '· '.repeat(depth) : ''}${esc(c.name)}</button>`).join('');
+    sub.innerHTML = `<button class="chip ${S.filter === active ? 'on' : ''}" data-f="${active}" aria-pressed="${S.filter === active}">Tutta «${esc(catById(active).name)}»</button>` +
+      items.map(({ c, depth }) => `<button class="chip ${S.filter === c.id ? 'on' : ''}" data-f="${c.id}" aria-pressed="${S.filter === c.id}">${depth ? '· '.repeat(depth) : ''}${esc(c.name)}</button>`).join('');
   } else sub.hidden = true;
   // pulsante «Stato» nella stessa fila delle categorie: mostra lo stato scelto e si accende con il suo colore
   const cur = S.status ? statusOf(S.status) : null, bs = $('#btnStato');
   bs.classList.toggle('on', !!cur);
-  if (cur) bs.style.setProperty('--c', cur.color); else bs.style.removeProperty('--c');
+  if (cur) bs.dataset.st = cur.id; else delete bs.dataset.st; // colori dello stato (chiaro e scuro) da styles.css
   bs.innerHTML = `<i data-lucide="${cur ? cur.icon : 'flag'}"></i>${cur ? 'Stato: ' + cur.label : 'Stato'}<i data-lucide="chevron-down" class="chev"></i>`;
   const base = baseIdeas(); // i numeri degli stati contano le idee della categoria e della ricerca scelte, come la lista
-  $('#statuschips').innerHTML = `<button type="button" class="chip ${!S.status ? 'on' : ''}" data-s=""><i data-lucide="list"></i>Tutti gli stati <b>${base.length}</b></button>` +
+  $('#statuschips').innerHTML = `<button type="button" class="chip ${!S.status ? 'on' : ''}" data-s="" aria-pressed="${!S.status}"><i data-lucide="list"></i>Tutti gli stati <b>${base.length}</b></button>` +
     STATUSES.map(st => {
       const n = base.filter(i => i.status === st.id).length;
-      return `<button type="button" class="chip st ${S.status === st.id ? 'on' : ''}" data-s="${st.id}" style="--c:${st.color}"><i data-lucide="${st.icon}"></i>${st.label} <b>${n}</b></button>`;
+      return `<button type="button" class="chip st ${S.status === st.id ? 'on' : ''}" data-s="${st.id}" data-st="${st.id}" aria-pressed="${S.status === st.id}"><i data-lucide="${st.icon}"></i>${st.label} <b>${n}</b></button>`;
     }).join('');
   const due = S.ideas.filter(isDue).length;
   const tb = $('#todoBadge'); if (tb) tb.textContent = due || '';
+  $('#btnTodo').setAttribute('aria-label', due ? `Da fare, ${due} da riprendere` : 'Da fare'); // il numero del pallino rosso si sente anche col lettore di schermo
   // banner e pallino rosso dicono lo stesso numero e portano nello stesso posto: «Da fare» → «Da riprendere ora»
   const bn = $('#dueBanner');
   bn.hidden = !due;
@@ -239,7 +274,7 @@ function renderList(enterId) {
     if (k !== last) {
       const [a, b] = dayLabel(i.createdAt);
       const n = list.filter(x => dayKey(x.createdAt) === k).length;
-      html += `<div class="day">${esc(a)} <small>${esc(b)}${b ? ' — ' : ''}${n} ${n === 1 ? 'idea' : 'idee'}</small></div>`;
+      html += `<h2 class="day">${esc(a)} <small>${esc(b)}${b ? ' — ' : ''}${n} ${n === 1 ? 'idea' : 'idee'}</small></h2>`;
       last = k;
     }
     html += cardHtml(i, enterId);
@@ -260,7 +295,10 @@ function cardHtml(i, enterId, timeLabel, note) {
   const body = i.title ? i.text : sp.rest;
   const imgs = i.blocks.filter(b => b.type === 'image' || b.type === 'drawing').slice(0, 3);
   const counts = countBlocks(i);
-  return `<button class="idea ${i.id === enterId ? 'enter' : ''}" data-id="${i.id}" ${col ? `style="--c:${col}"` : ''}>
+  // nome breve per i lettori di schermo (senza, la card veniva letta per intero, fino a ~3000 caratteri)
+  const short = [...title].length > 80 ? [...title].slice(0, 80).join('').trimEnd() + '…' : title;
+  const name = [short, cat ? catPath(cat) : 'Senza categoria', statusOf(i.status).label, isDue(i) ? 'da riprendere' : '', timeLabel || fmtTime(i.createdAt)].filter(Boolean).join(', ');
+  return `<button class="idea ${i.id === enterId ? 'enter' : ''}" data-id="${i.id}" aria-label="${esc(name)}" ${col ? `style="--c:${col}"` : ''}>
       <span class="time">${esc(timeLabel || fmtTime(i.createdAt))}</span>
       <span class="catline"><span class="cl">${cat ? `<span class="dot" style="--c:${col}"></span>${esc(catPath(cat))}` : 'Senza categoria'}</span>${statusBadge(i)}</span>
       <h4>${esc(title)}</h4>
@@ -297,9 +335,9 @@ function renderTodo() {
   else if (todoCat) list = list.filter(i => ideaCat(i) && rootOf(i.catId) === todoCat);
   $('#todoCount').textContent = all || '';
   $('#todoChips').hidden = !all; // niente «Tutte 0» quando non c'è niente da fare
-  $('#todoChips').innerHTML = `<button class="chip ${!todoCat ? 'on' : ''}" data-t="">Tutte <b>${all}</b></button>` +
-    roots.map(({ c, n }) => `<button class="chip ${todoCat === c.id ? 'on' : ''}" data-t="${c.id}"><span class="dot" style="--c:${c.color}"></span>${esc(c.name)} <b>${n}</b></button>`).join('') +
-    (none ? `<button class="chip ${todoCat === '_none' ? 'on' : ''}" data-t="_none">Senza categoria <b>${none}</b></button>` : '');
+  $('#todoChips').innerHTML = `<button class="chip ${!todoCat ? 'on' : ''}" data-t="" aria-pressed="${!todoCat}">Tutte <b>${all}</b></button>` +
+    roots.map(({ c, n }) => `<button class="chip ${todoCat === c.id ? 'on' : ''}" data-t="${c.id}" aria-pressed="${todoCat === c.id}"><span class="dot" style="--c:${c.color}"></span>${esc(c.name)} <b>${n}</b></button>`).join('') +
+    (none ? `<button class="chip ${todoCat === '_none' ? 'on' : ''}" data-t="_none" aria-pressed="${todoCat === '_none'}">Senza categoria <b>${none}</b></button>` : '');
   const due = list.filter(isDue).sort((a, b) => (a.remindAt || 0) - (b.remindAt || 0));
   const dueIds = new Set(due.map(i => i.id));
   const next = list.filter(i => !dueIds.has(i.id) && RC.active(i)).sort((a, b) => a.remindAt - b.remindAt);
@@ -334,7 +372,7 @@ function remindChip(i) {
 }
 function statusBadge(i) {
   const st = statusOf(i.status);
-  return `<span class="sbadge" style="--c:${st.color}"><i data-lucide="${st.icon}"></i>${st.label}</span>`;
+  return `<span class="sbadge" data-st="${st.id}"><i data-lucide="${st.icon}"></i>${st.label}</span>`;
 }
 // mid = a metà frase («prossimo domani 09:00»): oggi/domani/ieri in minuscolo
 function fmtRemind(ts, mid = false) {
@@ -530,7 +568,8 @@ function startDictation() {
     }
     $('#interim').textContent = interim;
   };
-  rec.onerror = e => { if (e.error === 'not-allowed') toast('Consenti il microfono per dettare'); };
+  // microfono negato: la dettatura si ferma (prima ripartiva all'infinito da onend) e lo dice
+  rec.onerror = e => { if (e.error === 'not-allowed' || e.error === 'service-not-allowed') { stopDictation(); toast('Microfono non consentito: permettilo nelle impostazioni per dettare'); } };
   rec.onend = () => { if (dictating) { try { rec.start(); } catch { stopDictation(); } } };
   try { rec.start(); dictating = true; $('#tDictate').classList.add('live'); $('#tDictate span').textContent = 'Stop'; }
   catch { toast('Microfono non disponibile'); }
@@ -599,8 +638,8 @@ function openDraw() {
   D.ctx.fillStyle = '#fff'; D.ctx.fillRect(0, 0, innerWidth, innerHeight);
   D.ctx.lineCap = 'round'; D.ctx.lineJoin = 'round';
   D.undo = [];
-  $('#swatches').innerHTML = DRAW_COLORS.map(c => `<button class="sw ${c === D.color ? 'on' : ''}" style="--c:${c}" data-c="${c}" aria-label="Colore${c === '#FFFFFF' ? ' bianco (gomma)' : ''}"></button>`).join('');
-  $('#sizes').innerHTML = DRAW_SIZES.map(s => `<button class="sz ${s === D.size ? 'on' : ''}" data-s="${s}" aria-label="Spessore ${s}"><span style="width:${Math.min(s, 22)}px;height:${Math.min(s, 22)}px"></span></button>`).join('');
+  $('#swatches').innerHTML = DRAW_COLORS.map(c => `<button class="sw ${c === D.color ? 'on' : ''}" style="--c:${c}" data-c="${c}" aria-label="${colorName(c)}" aria-pressed="${c === D.color}"></button>`).join('');
+  $('#sizes').innerHTML = DRAW_SIZES.map(s => `<button class="sz ${s === D.size ? 'on' : ''}" data-s="${s}" aria-label="Spessore ${s}" aria-pressed="${s === D.size}"><span style="width:${Math.min(s, 22)}px;height:${Math.min(s, 22)}px"></span></button>`).join('');
 }
 // X o gesto indietro: se c'è qualcosa disegnato, chiede prima di buttarlo
 async function closeDraw() {
@@ -633,7 +672,7 @@ function openDetail(id) {
     ${detText ? `<p class="det-text">${esc(detText)}</p>` : ''}
     <div class="det-section">
       <h3>Stato</h3>
-      <div class="status-pills">${STATUSES.map(st => `<button class="spill ${st.id === i.status ? 'on' : ''}" data-status="${st.id}" style="--c:${st.color}"><i data-lucide="${st.icon}"></i>${st.label}</button>`).join('')}</div>
+      <div class="status-pills" role="group" aria-label="Stato">${STATUSES.map(st => `<button class="spill ${st.id === i.status ? 'on' : ''}" data-status="${st.id}" data-st="${st.id}" aria-pressed="${st.id === i.status}"><i data-lucide="${st.icon}"></i>${st.label}</button>`).join('')}</div>
     </div>
     <div class="det-section">
       <h3>Promemoria</h3>
@@ -792,7 +831,8 @@ function renderBackupBanner() {
   if (el.hidden) return;
   const b = S.backup;
   const giorni = Math.floor((Date.now() - (b.last || b.since)) / DAY);
-  el.innerHTML = `<i data-lucide="download"></i><span><b>${b.last ? `Ultimo backup ${plur(giorni, 'giorno', 'giorni')} fa` : 'Nessun backup fatto'}</b> — scarica una copia</span><span class="bn-act">Backup</span><span class="bn-x" role="button" aria-label="Ricordamelo tra una settimana">✕</span>`;
+  // due pulsanti veri (prima la ✕ era dentro il pulsante del banner: non raggiungibile da tastiera né dai lettori di schermo)
+  el.innerHTML = `<button type="button" class="bn-main"><i data-lucide="download"></i><span><b>${b.last ? `Ultimo backup ${plur(giorni, 'giorno', 'giorni')} fa` : 'Nessun backup fatto'}</b> — scarica una copia</span><span class="bn-act">Backup</span></button><button type="button" class="bn-x" aria-label="Ricordamelo tra una settimana">✕</button>`;
   icons();
 }
 function renderBackupInfo() {
@@ -1087,8 +1127,8 @@ function bind() {
   cv.addEventListener('pointermove', e => { if (!D.drawing || e.pointerId !== D.pid) return; (e.getCoalescedEvents?.() || [e]).forEach(ev => drawPoint(ev)); });
   const end = e => { if (e.pointerId !== D.pid) return; D.drawing = false; D.last = null; D.pid = null; };
   cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end);
-  $('#swatches').onclick = e => { const b = e.target.closest('.sw'); if (!b) return; D.color = b.dataset.c; $('#swatches').querySelectorAll('.sw').forEach(x => x.classList.toggle('on', x === b)); };
-  $('#sizes').onclick = e => { const b = e.target.closest('.sz'); if (!b) return; D.size = +b.dataset.s; $('#sizes').querySelectorAll('.sz').forEach(x => x.classList.toggle('on', x === b)); };
+  $('#swatches').onclick = e => { const b = e.target.closest('.sw'); if (!b) return; D.color = b.dataset.c; $('#swatches').querySelectorAll('.sw').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); }); };
+  $('#sizes').onclick = e => { const b = e.target.closest('.sz'); if (!b) return; D.size = +b.dataset.s; $('#sizes').querySelectorAll('.sz').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); }); };
   $('#drwUndo').onclick = () => { const s = D.undo.pop(); if (s) D.ctx.putImageData(s, 0, 0); };
   $('#drwClear').onclick = () => { snapshot(); D.ctx.fillStyle = '#fff'; D.ctx.fillRect(0, 0, innerWidth, innerHeight); };
   $('#drwCancel').onclick = closeDraw;
@@ -1189,7 +1229,7 @@ async function seed() {
   return cats;
 }
 (async function boot() {
-  icons();
+  icons(); watchOverlays();
   try { await DB.open(); }
   catch { $('#list').innerHTML = '<div class="empty"><h2>Memoria non disponibile</h2><p>Apri l’app fuori dalla navigazione privata.</p></div>'; return; }
   S.cats = await DB.all('cats');

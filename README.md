@@ -9,7 +9,7 @@ PWA (si installa dal browser come un'app, funziona anche offline). Le idee resta
 | Bozza | Se l'app viene chiusa con l'editor aperto (dal telefono, batteria, app recenti), alla riapertura l'editor torna com'era. La bozza resta solo sul telefono: non va nel cloud né nel backup |
 | Categorie e sottocategorie | Livelli illimitati, colore per categoria, filtro a chip in home, ricerca testo (senza badare ad accenti e maiuscole). La ricerca guarda sempre tutte le idee: quando si inizia a scrivere spegne i filtri di categoria e stato (le chip tornano su «Tutte», il pulsante su «Stato»). Un'idea rimasta con una categoria eliminata (per esempio da un altro telefono) compare come «Senza categoria» |
 | Testo | Titolo facoltativo + testo libero. Senza titolo, il titolo è la prima riga; se è più lunga di 90 caratteri, la prima frase o le parole intere che ci stanno, con «…», e il resto del testo sotto |
-| Dettatura | Voce → testo (italiano). Chrome Android ok; su iPhone usa il microfono della tastiera |
+| Dettatura | Voce → testo (italiano). Chrome Android ok; su iPhone usa il microfono della tastiera. Se il microfono non è consentito la dettatura si ferma e lo dice |
 | Nota audio | Registrazione in-app con timer |
 | Disegno | Tela a schermo intero, 7 colori, 4 spessori, annulla |
 | Foto / Video | Apre direttamente la fotocamera |
@@ -22,6 +22,7 @@ PWA (si installa dal browser come un'app, funziona anche offline). Le idee resta
 | Da fare | Pulsante in alto (con pallino rosso se ci sono promemoria scaduti), banner "idee da riprendere" o scorciatoia "Da fare" sull'icona: idee *In valutazione* e *In corso* e tutti i promemoria scaduti, divise in Da riprendere ora / Prossimi promemoria / In corso / In valutazione, filtro per categoria principale (si apre sempre su «Tutte»), e da quanto sono ferme (giorni; oltre 60 giorni mesi o anni) |
 | Backup | ⚙ → *Scarica backup*: un file unico con idee, categorie e allegati. ⚙ → *Ripristina backup*: aggiunge solo le idee e le categorie che mancano (non sostituisce quelle esistenti); in un'app nuova toglie prima le categorie di esempio. Dopo 30 giorni senza backup compare un avviso in home (✕ lo rinvia di 7 giorni); la data dell'ultimo backup è sotto «Esporta backup» |
 | Esporta in CSV | ⚙ → *Esporta elenco*: un foglio per Excel (separatore «;», accenti corretti) con data, titolo, testo, categoria, stato, promemoria e numero di allegati. Non è un backup |
+| Leggibilità e accessibilità | Colori degli stati e corallo con contrasto sufficiente (testi almeno 4,5:1, icone 3:1) nel tema chiaro e scuro; anello scuro attorno a ciò che si sceglie con la tastiera; con un pannello aperto, ciò che sta dietro non si raggiunge (tastiera e lettori di schermo); card lette con un nome breve (titolo, categoria, stato, ora); con lo zoom al 200% Salva ed Elimina restano sullo schermo |
 
 Scorciatoie: tenendo premuta l'icona dell'app (Android) → Da fare, Nota vocale, Foto, Disegno, Detta, in quest'ordine (Chrome di solito ne mostra solo le prime 3). «Foto» e «Detta» aprono l'editor con quel pulsante in risalto e l'invito a toccarlo: fotocamera e dettatura partono solo dopo un tocco.
 
@@ -121,6 +122,7 @@ node test/testi-date-test.js       # promemoria con l'anno e scaduti, «da 3 ann
 node test/conteggi-filtri-test.js  # Fatta/Scartata chiude il promemoria, banner e pallino rosso uguali, ricerca su tutte le idee, numeri degli stati, «Visto»
 node test/affollamento-test.js     # una sola fila di filtri («Stato»), un solo pulsante calendario, «Altri cloud», cubo e lampadina fermi
 node test/sensazione-test.js       # sfondo fermo sotto pannelli e dialoghi, reazione alla pressione, scorciatoie Foto e Detta, indietro che chiude «Collega» e ricerca, barra di stato, iPhone in orizzontale, tastiera, un dito sulla tela
+node test/leggibilita-test.js      # contrasti degli stati e del corallo (chiaro e scuro), focus visibile, pannelli chiusi alla navigazione dietro, nomi per i lettori di schermo, zoom 200%, dettatura col microfono negato
 node test/apertura-test.js         # apertura con poco campo e aggiornamenti (service worker attivo; server proprio su 8766)
 node test/worker-gtoken-test.js    # passaggio /gtoken del server (Google finto)
 ```

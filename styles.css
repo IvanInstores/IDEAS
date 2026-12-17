@@ -7,7 +7,16 @@
   --spark: #FFC531;
   --spark-ink: #3A2A00;
   --sage: #5E9A84;
-  --coral: #EE5D6C;
+  --coral: #BF3040;      /* corallo per testi e icone (prima #EE5D6C: 2,8-3,3:1, ora 4,6-5,7:1) */
+  --coral-bg: #D33B4B;   /* corallo pieno con testo bianco (banner, pallino, Registra): 4,7:1 */
+  --focus: var(--ink);   /* anello del focus da tastiera: ben visibile su chiaro e scuro (prima giallo, 1,4:1) */
+  /* colori degli stati, stessa tinta un poco più scura: --stc pieno e icone, --stt testo dei badge, --sto testo sul pieno */
+  --st-nuova: #4072D7; --st-nuova-t: #2C62CF;
+  --st-valutazione: #C68813; --st-valutazione-t: #8B600D; --st-valutazione-o: #18233F;
+  --st-corso: #885ED5; --st-corso-t: #7B4CD0;
+  --st-fatta: #4E7F6D; --st-fatta-t: #457161;
+  --st-scartata: #6B768F; --st-scartata-t: #5F6980;
+  --st-o: #FFFFFF;
   --shadow: 0 1px 0 rgba(24,35,63,.06), 0 8px 24px -12px rgba(24,35,63,.35);
   --r-lg: 22px;
   --r-md: 14px;
@@ -28,6 +37,14 @@
     --card: #1A2540;
     --line: #2B3858;
     --shadow: 0 1px 0 rgba(0,0,0,.2), 0 10px 28px -14px rgba(0,0,0,.8);
+    --coral: #F17884;
+    /* tema scuro: stati quasi come prima per il pieno (con testo scuro), testo dei badge più chiaro */
+    --st-nuova: #5280DA; --st-nuova-t: #7EA0E4;
+    --st-valutazione: #E9A21B; --st-valutazione-t: #E9A21B; --st-valutazione-o: #10182B;
+    --st-corso: #936DD9; --st-corso-t: #AF92E2;
+    --st-fatta: #5E9A84; --st-fatta-t: #75AB97;
+    --st-scartata: #8A93A8; --st-scartata-t: #98A0B2;
+    --st-o: #10182B;
     color-scheme: dark;
   }
 }
@@ -49,7 +66,21 @@ body {
 }
 button, input, select, textarea { font: inherit; color: inherit; }
 button { cursor: pointer; border: 0; background: none; }
-:focus-visible { outline: 3px solid var(--spark); outline-offset: 2px; border-radius: 8px; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: 8px; }
+/* campi di testo: col dito restano come prima (testo dell'idea con il bordo giallo, gli altri senza); con la tastiera
+   (tasto Tab, classe «kbd» da app.js) l'anello scuro ben visibile */
+.title-input:focus-visible, .dlg input:focus-visible, .wiz-new input:focus-visible { outline: none; }
+textarea:focus-visible { outline-color: var(--spark); }
+html.kbd .title-input:focus-visible, html.kbd textarea:focus-visible, html.kbd .dlg input:focus-visible, html.kbd .wiz-new input:focus-visible { outline: 3px solid var(--focus); }
+/* campi dentro una «pillola» (ricerca, categoria, stato, ripetizione): l'anello va attorno alla pillola */
+html.kbd .searchbar:has(input:focus-visible), .cat-select:has(select:focus-visible), .rem-repeat:has(select:focus-visible) { outline: 3px solid var(--focus); outline-offset: 2px; }
+.searchbar input:focus-visible, .cat-select select:focus-visible, .rem-repeat select:focus-visible { outline: none; }
+/* su fondi scuri o sempre bianchi l'anello cambia colore per restare visibile */
+.backup-banner :focus-visible, .toast :focus-visible { outline-color: var(--paper); }
+.backup-banner :focus-visible { outline-offset: -4px; }
+.draw :focus-visible { outline-color: #18233F; }
+/* pannelli: ricevono il focus all'apertura (per i lettori di schermo), senza anello attorno a tutto lo schermo */
+.sheet:focus, .draw:focus, .recorder:focus { outline: none; }
 [hidden] { display: none !important; }
 /* pulsanti e miniature: niente menu della pressione lunga né selezione del testo (iPhone); niente zoom col doppio tocco sui controlli
    (lo zoom con due dita resta). I testi delle idee nel dettaglio e nell'editor restano selezionabili. */
@@ -94,7 +125,7 @@ svg.lucide { width: 22px; height: 22px; stroke-width: 2; flex: none; }
   box-shadow: var(--shadow);
 }
 .searchbar svg { color: var(--ink-soft); width: 18px; height: 18px; }
-.searchbar input { flex: 1; border: 0; background: none; padding: 12px 0; outline: none; }
+.searchbar input { flex: 1; border: 0; background: none; padding: 12px 0; }
 
 /* ---------- chips ---------- */
 .chips {
@@ -235,7 +266,7 @@ svg.lucide { width: 22px; height: 22px; stroke-width: 2; flex: none; }
   padding: calc(10px + var(--safe-t)) 12px 10px;
   border-bottom: 1px solid var(--line);
 }
-.sheet-title { font-family: var(--display); font-weight: 700; font-size: 20px; letter-spacing: -0.02em; text-align: center; }
+.sheet-title { font-family: var(--display); font-weight: 700; font-size: 20px; letter-spacing: -0.02em; text-align: center; margin: 0; line-height: 1.45; }
 .stamp { text-align: center; font-size: 13px; font-weight: 600; color: var(--ink-soft); line-height: 1.25; }
 .stamp b { display: block; color: var(--ink); font-family: var(--display); font-size: 17px; letter-spacing: -0.01em; }
 .sheet-body { flex: 1; overflow-y: auto; overscroll-behavior: contain; padding: 16px 16px 32px; }
@@ -248,11 +279,11 @@ svg.lucide { width: 22px; height: 22px; stroke-width: 2; flex: none; }
 .btn svg { width: 18px; height: 18px; }
 .btn.primary { background: var(--ink); color: var(--paper); border-color: var(--ink); }
 .btn.ghost { background: transparent; border-color: transparent; }
-.btn.rec { background: var(--coral); color: #fff; border-color: var(--coral); }
+.btn.rec { background: var(--coral-bg); color: #fff; border-color: var(--coral-bg); }
 
 /* composer */
 .title-input {
-  width: 100%; border: 0; background: none; outline: none;
+  width: 100%; border: 0; background: none;
   font-family: var(--display); font-weight: 700; font-size: 26px; letter-spacing: -0.025em;
   padding: 4px 0 8px;
 }
@@ -262,10 +293,10 @@ svg.lucide { width: 22px; height: 22px; stroke-width: 2; flex: none; }
   background: var(--card); border: 1.5px solid var(--line); border-radius: 99px; padding: 0 6px 0 12px;
 }
 .cat-select svg { width: 18px; height: 18px; color: var(--ink-soft); }
-.cat-select select { border: 0; background: none; padding: 10px 6px 10px 0; font-weight: 600; outline: none; max-width: 70vw; }
+.cat-select select { border: 0; background: none; padding: 10px 6px 10px 0; font-weight: 600; max-width: 70vw; }
 .text-wrap { margin-top: 14px; position: relative; }
 textarea {
-  width: 100%; border: 0; outline: none; resize: none; background: var(--card);
+  width: 100%; border: 0; resize: none; background: var(--card);
   border-radius: var(--r-md); padding: 14px; min-height: 140px; font-size: 17px; line-height: 1.5;
   box-shadow: var(--shadow);
 }
@@ -369,7 +400,7 @@ textarea {
   background: color-mix(in srgb, var(--paper) 94%, transparent); backdrop-filter: blur(6px);
 }
 .rec-orb {
-  width: 150px; height: 150px; border-radius: 50%; background: var(--coral); color: #fff;
+  width: 150px; height: 150px; border-radius: 50%; background: var(--coral-bg); color: #fff;
   display: grid; place-items: center; box-shadow: 0 0 0 0 rgba(238,93,108,.5);
   animation: ring 1.4s ease-out infinite; transform: scale(var(--lvl, 1)); transition: transform .08s linear;
 }
@@ -381,8 +412,8 @@ textarea {
 dialog { border: 0; border-radius: var(--r-lg); padding: 0; width: min(92vw, 400px); background: var(--card); color: var(--ink); box-shadow: var(--shadow); }
 dialog::backdrop { background: rgba(16,24,43,.5); }
 .dlg { padding: 18px; display: flex; flex-direction: column; gap: 14px; }
-.dlg h3 { margin: 0; font-family: var(--display); font-size: 21px; letter-spacing: -0.02em; }
-.dlg input { border: 1.5px solid var(--line); background: var(--paper); border-radius: var(--r-md); padding: 12px; font-size: 17px; outline: none; }
+.dlg h2, .dlg h3 { margin: 0; font-family: var(--display); font-size: 21px; letter-spacing: -0.02em; }
+.dlg input { border: 1.5px solid var(--line); background: var(--paper); border-radius: var(--r-md); padding: 12px; font-size: 17px; }
 .dlg .hint { margin: 0; }
 .dlg .hint:empty { display: none; }
 
@@ -396,9 +427,16 @@ dialog::backdrop { background: rgba(16,24,43,.5); }
 .toast-act { background: none; border: 0; color: inherit; font: inherit; font-weight: 800; text-decoration: underline; min-height: 44px; padding: 0 14px; cursor: pointer; }
 
 /* ---------- stati ---------- */
+/* colori di ogni stato, chiaro e scuro (in :root): --c pieno e icone, --ct testo dei badge, --co testo sul pieno */
+[data-st] { --co: var(--st-o); }
+[data-st="nuova"] { --c: var(--st-nuova); --ct: var(--st-nuova-t); }
+[data-st="valutazione"] { --c: var(--st-valutazione); --ct: var(--st-valutazione-t); --co: var(--st-valutazione-o); }
+[data-st="corso"] { --c: var(--st-corso); --ct: var(--st-corso-t); }
+[data-st="fatta"] { --c: var(--st-fatta); --ct: var(--st-fatta-t); }
+[data-st="scartata"] { --c: var(--st-scartata); --ct: var(--st-scartata-t); }
 .chip.st svg { width: 18px; height: 18px; color: var(--c); }
-.chip.st.on, .chip.stato.on { background: var(--c); border-color: var(--c); color: #fff; }
-.chip.st.on svg { color: #fff; }
+.chip.st.on, .chip.stato.on { background: var(--c); border-color: var(--c); color: var(--co); }
+.chip.st.on svg { color: var(--co); }
 /* piccole scelte (stato, calendario): elenco di righe come i tempi del promemoria */
 .pick-list { display: flex; flex-direction: column; gap: 8px; }
 .pick-list .chip { width: 100%; padding: 12px 16px; font-size: 15px; gap: 10px; min-height: 48px; }
@@ -408,7 +446,7 @@ dialog::backdrop { background: rgba(16,24,43,.5); }
 .idea .catline .cl { display: flex; gap: 6px; align-items: center; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .sbadge {
   flex: none; display: inline-flex; align-items: center; gap: 4px; font-size: 11.5px; font-weight: 700;
-  color: var(--c); background: color-mix(in srgb, var(--c) 14%, transparent); padding: 2px 8px 2px 6px; border-radius: 99px;
+  color: var(--ct); background: color-mix(in srgb, var(--ct) 14%, transparent); padding: 2px 8px 2px 6px; border-radius: 99px;
 }
 .sbadge svg { width: 13px; height: 13px; }
 .idea .remind { grid-column: 2; display: inline-flex; gap: 5px; align-items: center; margin-top: 8px; font-size: 13px; font-weight: 700; color: var(--ink-soft); }
@@ -416,13 +454,15 @@ dialog::backdrop { background: rgba(16,24,43,.5); }
 .idea .remind.due, .rem-line.due { color: var(--coral); }
 .due-banner {
   display: flex; align-items: center; gap: 10px; width: calc(100% - 32px); margin: 4px 16px 6px;
-  padding: 12px 14px; border-radius: var(--r-md); background: var(--coral); color: #fff; text-align: left; font-size: 14.5px;
+  padding: 12px 14px; border-radius: var(--r-md); background: var(--coral-bg); color: #fff; text-align: left; font-size: 14.5px;
 }
 .due-banner span:nth-child(2) { flex: 1; }
 .due-banner .bn-act { font-weight: 800; text-decoration: underline; }
 .due-banner svg { animation: pulse 1.6s ease-in-out infinite; }
-.backup-banner { background: var(--ink); color: var(--paper); }
-.backup-banner .bn-x { padding: 4px 8px; margin-right: -6px; opacity: .8; font-weight: 700; }
+.backup-banner { background: var(--ink); color: var(--paper); padding: 0 4px 0 0; }
+/* banner del backup: il tocco sul testo scarica il backup, la ✕ (pulsante a sé, raggiungibile) lo rimanda di una settimana */
+.backup-banner .bn-main { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; padding: 12px 4px 12px 14px; color: inherit; text-align: left; border-radius: var(--r-md); }
+.backup-banner .bn-x { min-width: 44px; min-height: 44px; padding: 0 8px; opacity: .8; font-weight: 700; color: inherit; border-radius: var(--r-md); }
 .meta-row { display: flex; flex-wrap: wrap; gap: 8px; }
 .remind-btn { padding: 10px 14px 10px 12px; font-weight: 600; }
 .remind-btn.set { border-color: var(--coral); color: var(--coral); }
@@ -436,8 +476,8 @@ dialog::backdrop { background: rgba(16,24,43,.5); }
   background: var(--card); border: 1.5px solid var(--line); color: var(--ink); min-height: 40px;
 }
 .spill svg { width: 16px; height: 16px; color: var(--c); }
-.spill.on { background: var(--c); border-color: var(--c); color: #fff; transform: perspective(400px) translateZ(12px); box-shadow: 0 6px 14px -6px var(--c); transition: transform .25s cubic-bezier(.2,.9,.3,1.4); }
-.spill.on svg { color: #fff; }
+.spill.on { background: var(--c); border-color: var(--c); color: var(--co); transform: perspective(400px) translateZ(12px); box-shadow: 0 6px 14px -6px var(--c); transition: transform .25s cubic-bezier(.2,.9,.3,1.4); }
+.spill.on svg { color: var(--co); }
 .rem-line { display: flex; gap: 8px; align-items: center; font-weight: 700; margin: 0; }
 .btn.small { min-height: 40px; padding: 8px 12px; font-size: 14px; }
 .rem-presets { display: flex; flex-direction: column; gap: 8px; }
@@ -448,16 +488,16 @@ dialog::backdrop { background: rgba(16,24,43,.5); }
 
 .rem-repeat { display: flex; align-items: center; gap: 8px; border: 1.5px solid var(--line); border-radius: var(--r-md); padding: 0 12px; background: var(--paper); }
 .rem-repeat svg { width: 18px; height: 18px; color: var(--ink-soft); }
-.rem-repeat select { flex: 1; border: 0; background: none; padding: 12px 0; font-size: 16px; font-weight: 600; outline: none; }
+.rem-repeat select { flex: 1; border: 0; background: none; padding: 12px 0; font-size: 16px; font-weight: 600; }
 .rem-due { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; padding: 12px; margin-bottom: 10px; border-radius: var(--r-md);
   background: color-mix(in srgb, var(--coral) 14%, transparent); color: var(--coral); }
 .rem-due .row { width: 100%; }
-.rem-due .btn.primary { background: var(--coral); border-color: var(--coral); color: #fff; }
+.rem-due .btn.primary { background: var(--coral-bg); border-color: var(--coral-bg); color: #fff; }
 
 /* ---------- da fare ---------- */
 .has-badge { position: relative; }
 .badge { position: absolute; top: 4px; right: 2px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px;
-  background: var(--coral); color: #fff; font-size: 11px; font-weight: 800; display: grid; place-items: center; }
+  background: var(--coral-bg); color: #fff; font-size: 11px; font-weight: 800; display: grid; place-items: center; }
 .badge:empty { display: none; }
 .sheet-title .brand-count { font-size: 12px; vertical-align: 4px; margin-left: 2px; }
 .todo-chips { padding-top: 10px; border-bottom: 1px solid var(--line); }
@@ -536,8 +576,27 @@ dialog::backdrop { background: rgba(16,24,43,.5); }
   .btn.wide:active, .pick-list .chip:active, .rem-presets .chip:active, .fab:active .cube-scene { scale: none; opacity: .65; }
 }
 @media (prefers-reduced-motion: reduce) {
+  /* sincronizzazione in corso senza la rotazione: icona attenuata con un pallino fermo */
+  .sync-head { position: relative; }
+  .sync-head.spin svg { opacity: .55; }
+  .sync-head.spin::after { content: ""; position: absolute; top: 9px; right: 9px; width: 9px; height: 9px; border-radius: 50%; background: var(--ink); box-shadow: 0 0 0 2px var(--paper); }
+}
+@media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
   .cube, .fab.burst .cube { animation: none !important; }
+}
+/* zoom al 200% (o schermo molto stretto): Salva, Elimina e gli altri pulsanti restano sullo schermo; al 100% non cambia niente */
+@media (max-width: 340px) {
+  .topbar { flex-wrap: wrap; row-gap: 4px; }   /* se la barra in alto non sta, i pulsanti vanno a capo invece di allargare la pagina */
+  .top-actions { flex-wrap: wrap; }
+  .sheet-head { grid-template-columns: auto minmax(0, 1fr) auto; gap: 4px; padding-left: 6px; padding-right: 6px; }
+  .sheet-head .stamp { grid-column: 1 / -1; grid-row: 2; }
+  .sheet-head > :last-child { justify-self: end; }
+  .sheet-head .row { gap: 0; }
+  .sheet-title { min-width: 0; overflow-wrap: anywhere; }
+  .toolbar { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .rem-presets .chip { white-space: normal; flex-wrap: wrap; text-align: left; }
+  .row.end { flex-wrap: wrap; }
 }
 @media (min-width: 700px) {
   .list, .sheet-body { max-width: 680px; margin-inline: auto; width: 100%; }
