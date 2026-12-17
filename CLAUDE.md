@@ -32,6 +32,7 @@
 - Per ogni modifica: **anteprima del prima e dopo** con pulsanti per passare dalla versione di oggi a quella modificata, **pubblicata come pagina privata che si apre a fianco della chat** (non come file allegato; strumento `test/design-kit/anteprima.js`, sul ramo); si va avanti **solo con l'approvazione dell'utente**. Poi valgono le regole di sempre (prove finte, versione in `sw.js`, sì per `main`).
 - Le skill di design (impeccable, make-interfaces-feel-better, better-icons, le skill di animazione e rifinitura) nel cloud non ci sono: si installano a ogni sessione dai loro archivi pubblici, **solo** nella cartella delle skill della sessione e **senza i loro hook** (controlli automatici). Mai nell'archivio del progetto.
 - Prima del responso controllo che **ogni analisi sia completa**: le prove che un sotto-agente non ha portato a termine le faccio **rifare** (regola dell'utente, 16/12/2026).
+- **3D e dado**: si lavora con Blender come modulo Python (`bpy`, in un ambiente virtuale fuori dall'archivio; nel catalogo dei plugin non c'è un plugin per Blender). Sorgenti del dado in `blender/` (v41); nell'app il dado sono 6 immagini `icons/dado-*.webp` sulle facce CSS (scelta dell'utente del 17/12: niente libreria 3D nel telefono).
 - Le analisi girano su una **copia dell'app fuori dall'archivio** con idee finte: i file di lavoro delle skill (per esempio `.impeccable/`) non devono finire nell'archivio.
 
 ## Sequenza di 11 skill di design e metodo di lavoro (dall'Hub, ricevuta il 16/12/2026, memorizzata il 17/12)
