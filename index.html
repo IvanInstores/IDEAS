@@ -38,20 +38,21 @@
 
 <div class="searchbar" id="searchbar" hidden>
   <i data-lucide="search"></i>
-  <input id="q" type="search" placeholder="Cerca nelle idee" autocomplete="off">
+  <input id="q" type="search" placeholder="Cerca nelle idee" aria-label="Cerca nelle idee" autocomplete="off">
   <button class="icon-btn small" id="btnSearchClose" aria-label="Chiudi ricerca"><i data-lucide="x"></i></button>
 </div>
 
 <!-- una sola fila di filtri: «Stato» fisso a sinistra (apre la scelta degli stati), poi le categorie che scorrono -->
 <div class="filters">
   <button class="chip stato" id="btnStato" type="button" aria-haspopup="dialog"></button>
-  <nav class="chips" id="chips" aria-label="Filtra per categoria"></nav>
+  <div class="chips" id="chips" role="group" aria-label="Filtra per categoria"></div>
 </div>
-<nav class="chips sub" id="subchips" aria-label="Sottocategorie" hidden></nav>
+<div class="chips sub" id="subchips" role="group" aria-label="Sottocategorie" hidden></div>
 <button class="due-banner" id="dueBanner" hidden></button>
-<button class="due-banner backup-banner" id="backupBanner" hidden></button>
+<div class="due-banner backup-banner" id="backupBanner" hidden></div>
 
-<main id="list" class="list" aria-live="polite"></main>
+<!-- niente aria-live: a ogni aggiornamento i lettori di schermo rileggevano tutta la lista -->
+<main id="list" class="list"></main>
 
 <!-- 3D capture cube -->
 <button id="fab" class="fab" aria-label="Nuova idea">
@@ -68,14 +69,14 @@
 </button>
 
 <!-- ============ COMPOSER ============ -->
-<section class="sheet" id="composer" aria-label="Nuova idea" hidden>
+<section class="sheet" id="composer" aria-label="Nuova idea" tabindex="-1" hidden>
   <div class="sheet-head">
     <button class="icon-btn" id="cmpClose" aria-label="Annulla"><i data-lucide="x"></i></button>
     <div class="stamp" id="cmpStamp"></div>
     <button class="btn primary" id="cmpSave"><i data-lucide="check"></i>Salva</button>
   </div>
   <div class="sheet-body">
-    <input id="cmpTitle" class="title-input" placeholder="Titolo (facoltativo)" maxlength="120">
+    <input id="cmpTitle" class="title-input" placeholder="Titolo (facoltativo)" aria-label="Titolo (facoltativo)" maxlength="120">
     <div class="meta-row">
       <label class="cat-select">
         <i data-lucide="folder"></i>
@@ -88,7 +89,7 @@
       <button class="cat-select remind-btn" id="cmpRemind" type="button"></button>
     </div>
     <div class="text-wrap">
-      <textarea id="cmpText" placeholder="Scrivi l'idea, oppure dettala col microfono…" rows="5"></textarea>
+      <textarea id="cmpText" placeholder="Scrivi l'idea, oppure dettala col microfono…" aria-label="Testo dell'idea" rows="5"></textarea>
       <div class="interim" id="interim"></div>
     </div>
     <div class="blocks" id="cmpBlocks"></div>
@@ -109,18 +110,18 @@
 </section>
 
 <!-- ============ DA FARE ============ -->
-<section class="sheet" id="todo" aria-label="Da fare" hidden>
+<section class="sheet" id="todo" aria-labelledby="todoTitle" tabindex="-1" hidden>
   <div class="sheet-head">
     <button class="icon-btn" id="todoClose" aria-label="Indietro"><i data-lucide="arrow-left"></i></button>
-    <div class="sheet-title">Da fare <span class="brand-count" id="todoCount"></span></div>
+    <h2 class="sheet-title" id="todoTitle">Da fare <span class="brand-count" id="todoCount"></span></h2>
     <span></span>
   </div>
-  <nav class="chips todo-chips" id="todoChips" aria-label="Filtra per categoria"></nav>
+  <div class="chips todo-chips" id="todoChips" role="group" aria-label="Filtra per categoria"></div>
   <div class="sheet-body list" id="todoBody"></div>
 </section>
 
 <!-- ============ DETAIL ============ -->
-<section class="sheet" id="detail" aria-label="Dettaglio idea" hidden>
+<section class="sheet" id="detail" aria-label="Dettaglio idea" tabindex="-1" hidden>
   <div class="sheet-head">
     <button class="icon-btn" id="detClose" aria-label="Indietro"><i data-lucide="arrow-left"></i></button>
     <div class="stamp" id="detStamp"></div>
@@ -134,10 +135,10 @@
 </section>
 
 <!-- ============ CATEGORIES ============ -->
-<section class="sheet" id="cats" aria-label="Categorie" hidden>
+<section class="sheet" id="cats" aria-labelledby="catsTitle" tabindex="-1" hidden>
   <div class="sheet-head">
     <button class="icon-btn" id="catClose" aria-label="Indietro"><i data-lucide="arrow-left"></i></button>
-    <div class="sheet-title">Categorie</div>
+    <h2 class="sheet-title" id="catsTitle">Categorie</h2>
     <button class="btn primary" id="catAdd"><i data-lucide="folder-plus"></i>Nuova</button>
   </div>
   <div class="sheet-body">
@@ -147,10 +148,10 @@
 </section>
 
 <!-- ============ SETTINGS ============ -->
-<section class="sheet" id="settings" aria-label="Impostazioni" hidden>
+<section class="sheet" id="settings" aria-labelledby="setTitle" tabindex="-1" hidden>
   <div class="sheet-head">
     <button class="icon-btn" id="setClose" aria-label="Indietro"><i data-lucide="arrow-left"></i></button>
-    <div class="sheet-title">Backup e dati</div>
+    <h2 class="sheet-title" id="setTitle">Backup e dati</h2>
     <span></span>
   </div>
   <div class="sheet-body">
@@ -189,7 +190,7 @@
 </section>
 
 <!-- ============ WIZARD CLOUD ============ -->
-<section class="sheet" id="wizard" aria-label="Collega il cloud" hidden>
+<section class="sheet" id="wizard" aria-label="Collega il cloud" tabindex="-1" hidden>
   <div class="sheet-head">
     <button class="icon-btn" id="wizClose" aria-label="Chiudi"><i data-lucide="x"></i></button>
     <div class="wiz-dots" id="wizDots"></div>
@@ -199,7 +200,7 @@
 </section>
 
 <!-- ============ DRAW ============ -->
-<section class="draw" id="draw" aria-label="Disegno" hidden>
+<section class="draw" id="draw" aria-label="Disegno" tabindex="-1" hidden>
   <canvas id="canvas"></canvas>
   <div class="draw-top">
     <button class="icon-btn" id="drwCancel" aria-label="Annulla disegno"><i data-lucide="x"></i></button>
@@ -216,7 +217,7 @@
 </section>
 
 <!-- ============ AUDIO RECORDER ============ -->
-<section class="recorder" id="recorder" aria-label="Registrazione audio" hidden>
+<section class="recorder" id="recorder" aria-label="Registrazione audio" tabindex="-1" hidden>
   <div class="rec-orb" id="recOrb"><i data-lucide="mic"></i></div>
   <div class="rec-time" id="recTime">0:00</div>
   <div class="row">
@@ -226,11 +227,11 @@
 </section>
 
 <!-- dialog -->
-<dialog id="dlg">
+<dialog id="dlg" aria-labelledby="dlgTitle">
   <form method="dialog" class="dlg">
-    <h3 id="dlgTitle"></h3>
-    <input id="dlgInput" maxlength="60" autocomplete="off">
-    <div class="swatches" id="dlgColors"></div>
+    <h2 id="dlgTitle"></h2>
+    <input id="dlgInput" maxlength="60" autocomplete="off" aria-labelledby="dlgTitle">
+    <div class="swatches" id="dlgColors" role="group" aria-label="Colore"></div>
     <p id="dlgMsg" class="hint"></p>
     <div class="row end">
       <button value="cancel" class="btn ghost">Annulla</button>
@@ -239,9 +240,9 @@
   </form>
 </dialog>
 
-<dialog id="remDlg">
+<dialog id="remDlg" aria-labelledby="remDlgTitle">
   <div class="dlg">
-    <h3>Promemoria</h3>
+    <h2 id="remDlgTitle">Promemoria</h2>
     <label class="rem-repeat"><i data-lucide="repeat"></i><select id="remRepeat" aria-label="Ripetizione"></select></label>
     <div class="rem-presets" id="remPresets"></div>
     <label class="hint" for="remInput">Oppure scegli giorno e ora</label>
@@ -258,7 +259,7 @@
 <!-- scelta dello stato (dal pulsante «Stato» della schermata iniziale): i numeri contano categoria e ricerca scelte -->
 <dialog id="statusDlg" aria-labelledby="statusDlgTitle">
   <div class="dlg">
-    <h3 id="statusDlgTitle">Filtra per stato</h3>
+    <h2 id="statusDlgTitle">Filtra per stato</h2>
     <div class="pick-list" id="statuschips" role="group" aria-label="Stati"></div>
     <div class="row end"><button type="button" class="btn ghost" data-close>Annulla</button></div>
   </div>
@@ -267,7 +268,7 @@
 <!-- «Aggiungi al calendario» (dal dettaglio di un'idea con promemoria) -->
 <dialog id="calDlg" aria-labelledby="calDlgTitle">
   <div class="dlg">
-    <h3 id="calDlgTitle">Aggiungi al calendario</h3>
+    <h2 id="calDlgTitle">Aggiungi al calendario</h2>
     <div class="pick-list">
       <button type="button" class="chip" data-cal="google"><i data-lucide="calendar-plus"></i>Google Calendar</button>
       <button type="button" class="chip" data-cal="outlook"><i data-lucide="calendar-plus"></i>Outlook</button>

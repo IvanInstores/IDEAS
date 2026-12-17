@@ -658,7 +658,7 @@ const Wizard = {
         <p class="lead">Le idee verranno salvate in questa cartella del tuo ${p.label}.${p.id === 'gdrive' ? ' Qui vedi solo le cartelle create dall’app: la prima volta creane una.' : ''}</p>
         <div id="wizFolders" class="wiz-folders"><p class="hint">Carico le cartelle…</p></div>
         <div class="wiz-new">
-          <input id="wizNew" placeholder="Nome nuova cartella" value="${p.id === 'gdrive' ? '09 - IDEE' : 'Idee'}" maxlength="60">
+          <input id="wizNew" placeholder="Nome nuova cartella" aria-label="Nome nuova cartella" value="${p.id === 'gdrive' ? '09 - IDEE' : 'Idee'}" maxlength="60">
           <button class="btn" data-go="mkdir"><i data-lucide="folder-plus"></i>Crea</button>
         </div>`;
       p.folders(Sync.cfg.auth).then(list => {
