@@ -2,13 +2,17 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!-- interactive-widget: con la tastiera aperta la pagina si accorcia (Android), così la barra Detta/Audio/… resta sopra la tastiera -->
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <title>Idee</title>
 <meta name="description" content="Raccogli idee con testo, voce, disegni, foto, video e audio.">
-<meta name="theme-color" content="#18233F">
+<!-- colore della barra di stato: come lo sfondo dell'app, chiaro o scuro secondo il tema del telefono -->
+<meta name="theme-color" content="#EAEEF4" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#10182B" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<!-- iPhone: «default» = scritte della barra di stato scure su fondo chiaro (con «black-translucent» erano bianche sul fondo chiaro) -->
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Idee">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
@@ -89,6 +93,8 @@
     </div>
     <div class="blocks" id="cmpBlocks"></div>
   </div>
+  <!-- scorciatoie «Foto» e «Detta» dell'icona: invito a toccare il pulsante giusto (fotocamera e dettatura partono solo con un tocco) -->
+  <p class="invite-hint" id="cmpInvite" role="status" hidden></p>
   <div class="toolbar" role="toolbar" aria-label="Aggiungi contenuti">
     <button class="tool" id="tDictate"><i data-lucide="mic"></i><span>Detta</span></button>
     <button class="tool" id="tAudio"><i data-lucide="audio-lines"></i><span>Audio</span></button>
