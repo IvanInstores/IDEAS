@@ -7,7 +7,7 @@ PWA (si installa dal browser come un'app, funziona anche offline). Le idee resta
 |---|---|
 | Data e ora | Registrate in automatico all'apertura della nuova idea; se la modifichi resta l'ora originale + "Modificata il…" |
 | Bozza | Se l'app viene chiusa con l'editor aperto (dal telefono, batteria, app recenti), alla riapertura l'editor torna com'era. La bozza resta solo sul telefono: non va nel cloud né nel backup |
-| Categorie e sottocategorie | Livelli illimitati, colore per categoria, filtro a chip in home, ricerca testo (senza badare ad accenti e maiuscole) |
+| Categorie e sottocategorie | Livelli illimitati, colore per categoria, filtro a chip in home, ricerca testo (senza badare ad accenti e maiuscole). La ricerca guarda sempre tutte le idee: quando si inizia a scrivere spegne i filtri di categoria e stato (le chip tornano su «Tutte»). Un'idea rimasta con una categoria eliminata (per esempio da un altro telefono) compare come «Senza categoria» |
 | Testo | Titolo facoltativo + testo libero. Senza titolo, il titolo è la prima riga; se è più lunga di 90 caratteri, la prima frase o le parole intere che ci stanno, con «…», e il resto del testo sotto |
 | Dettatura | Voce → testo (italiano). Chrome Android ok; su iPhone usa il microfono della tastiera |
 | Nota audio | Registrazione in-app con timer |
@@ -16,10 +16,10 @@ PWA (si installa dal browser come un'app, funziona anche offline). Le idee resta
 | Galleria | Allega foto, video, audio già presenti sul telefono |
 | Modalità miste | Testo + quanti allegati vuoi nella stessa idea |
 | Condividi | Invia idea e allegati via WhatsApp, email, Teams… |
-| Stato dell'idea | Nuova → In valutazione → In corso → Fatta / Scartata. Ogni cambio è registrato con data e ora. Filtro per stato in home |
-| Promemoria | Preset (stasera, domani, lunedì, +1 settimana, +1 mese) o data/ora libera. Banner "da riprendere", notifica all'apertura dell'app, aggiunta a Google Calendar / Outlook / file .ics |
+| Stato dell'idea | Nuova → In valutazione → In corso → Fatta / Scartata. Ogni cambio è registrato con data e ora. Filtro per stato in home: il numero su ogni stato conta le idee della categoria e della ricerca scelte. Un'idea segnata Fatta o Scartata chiude da sola il suo promemoria (come «Togli») |
+| Promemoria | Preset (stasera, domani, lunedì, +1 settimana, +1 mese) o data/ora libera. Banner "idee da riprendere" (porta a «Da fare», come il pulsante con il pallino rosso, con lo stesso numero), «✓ Visto» chiude il promemoria scaduto senza cambiare lo stato dell'idea, notifica all'apertura dell'app, aggiunta a Google Calendar / Outlook / file .ics |
 | Sincronizzazione cloud | **Google Drive** (in uso dal 15/12/2026) o Dropbox (non più in uso), uno alla volta, cartella `09 - IDEE`; si passa dall'uno all'altro da ⚙. OneDrive/SharePoint da attivare |
-| Da fare | Pulsante in alto (con pallino rosso se ci sono promemoria scaduti) o scorciatoia "Da fare" sull'icona: idee *In valutazione* e *In corso* divise in Da riprendere ora / Prossimi promemoria / In corso / In valutazione, filtro per categoria principale, e da quanto sono ferme (giorni; oltre 60 giorni mesi o anni) |
+| Da fare | Pulsante in alto (con pallino rosso se ci sono promemoria scaduti), banner "idee da riprendere" o scorciatoia "Da fare" sull'icona: idee *In valutazione* e *In corso* e tutti i promemoria scaduti, divise in Da riprendere ora / Prossimi promemoria / In corso / In valutazione, filtro per categoria principale (si apre sempre su «Tutte»), e da quanto sono ferme (giorni; oltre 60 giorni mesi o anni) |
 | Backup | ⚙ → *Scarica backup*: un file unico con idee, categorie e allegati. ⚙ → *Ripristina backup*: aggiunge solo le idee e le categorie che mancano (non sostituisce quelle esistenti); in un'app nuova toglie prima le categorie di esempio. Dopo 30 giorni senza backup compare un avviso in home (✕ lo rinvia di 7 giorni); la data dell'ultimo backup è sotto «Esporta backup» |
 | Esporta in CSV | ⚙ → *Esporta elenco*: un foglio per Excel (separatore «;», accenti corretti) con data, titolo, testo, categoria, stato, promemoria e numero di allegati. Non è un backup |
 
@@ -84,9 +84,9 @@ Server gratuito su **Cloudflare Workers + D1** (`server/`); indirizzo in `config
 - Ogni minuto invia le notifiche dei promemoria scaduti (Web Push, VAPID).
 - Sul server ci sono solo: id casuale del dispositivo, id idea, ora, indirizzo push. **Nessun testo delle idee**: la notifica arriva vuota e il telefono la completa con i propri dati.
 - Attivazione: app → ⚙ → *Notifiche promemoria* → **Attiva notifiche** (o al primo promemoria). *Invia prova* per verificare.
-- Pulsanti nella notifica: **⏰ Rimanda** (1 ora; dopo le 18 → domani alle 9) e **✓ Fatto**, senza aprire l'app.
-- Promemoria ricorrenti: ogni giorno, giorni feriali, ogni settimana, ogni 2 settimane, ogni mese (se il giorno non c'è, per esempio il 31 a febbraio, l'ultimo giorno del mese: la serie non slitta al mese dopo). Allo scatto la serie passa alla data successiva e l'idea resta "da riprendere" finché non tocchi Fatto. "Rimanda" su un ricorrente aggiunge un avviso extra senza spostare la serie. Google Calendar e file .ics ricevono anche la ripetizione.
-- iPhone: solo con l'app installata sulla schermata Home (iOS 16.4+). I pulsanti nella notifica ci sono su Android; su iPhone si tocca la notifica e si usa Fatto/Rimanda nell'idea.
+- Pulsanti nella notifica: **⏰ Rimanda** (1 ora; dopo le 18 → domani alle 9) e **✓ Visto** (chiude il promemoria, l'idea resta nel suo stato), senza aprire l'app.
+- Promemoria ricorrenti: ogni giorno, giorni feriali, ogni settimana, ogni 2 settimane, ogni mese (se il giorno non c'è, per esempio il 31 a febbraio, l'ultimo giorno del mese: la serie non slitta al mese dopo). Allo scatto la serie passa alla data successiva e l'idea resta "da riprendere" finché non tocchi Visto. "Rimanda" su un ricorrente aggiunge un avviso extra senza spostare la serie. Google Calendar e file .ics ricevono anche la ripetizione.
+- iPhone: solo con l'app installata sulla schermata Home (iOS 16.4+). I pulsanti nella notifica ci sono su Android; su iPhone si tocca la notifica e si usa Visto/Rimanda nell'idea.
 - Lo stesso server fa anche da passaggio per l'accesso a Google Drive (`/gtoken`, vedi *Google Drive*).
 - Segreti del Worker, mai nel repository: `VAPID_PRIVATE_JWK` (chiave privata VAPID; la chiave pubblica è in `config.js`) e `GOOGLE_CLIENT_SECRET`.
 - Ripubblicare: `cd server && npx wrangler deploy` (token Cloudflare con permessi Workers + D1 Modifica, salvato nell'ambiente di lavoro). Il token serve solo per ripubblicare: se scade, il server continua a funzionare, ma va rinnovato prima di poter pubblicare modifiche.
@@ -118,6 +118,7 @@ node test/disegno-registrazione-test.js # disegno e registrazione: conferma prim
 node test/annulla-elimina-test.js  # «Annulla» per 6 secondi dopo Elimina
 node test/titoli-test.js           # idee senza titolo: titolo a fine parola o frase, testo intero
 node test/testi-date-test.js       # promemoria con l'anno e scaduti, «da 3 anni», singolari, ricerca senza accenti, errori in italiano, «ogni mese» dal 31
+node test/conteggi-filtri-test.js  # Fatta/Scartata chiude il promemoria, banner e pallino rosso uguali, ricerca su tutte le idee, numeri degli stati, «Visto»
 node test/apertura-test.js         # apertura con poco campo e aggiornamenti (service worker attivo; server proprio su 8766)
 node test/worker-gtoken-test.js    # passaggio /gtoken del server (Google finto)
 ```

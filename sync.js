@@ -490,7 +490,7 @@ const Sync = {
       '_File generato dall’app Idee: non modificarlo a mano, viene riscritto a ogni sincronizzazione._', ''];
     const groups = [[null, 'Senza categoria'], ...flatTree().map(({ c }) => [c.id, catPath(c.id)])];
     for (const [cid, name] of groups) {
-      const list = S.ideas.filter(i => (i.catId || null) === cid).sort((a, b) => b.createdAt - a.createdAt);
+      const list = S.ideas.filter(i => ideaCat(i) === cid).sort((a, b) => b.createdAt - a.createdAt); // categoria eliminata: «Senza categoria»
       if (!list.length) continue;
       lines.push(`## ${name}`, '');
       for (const i of list) {
