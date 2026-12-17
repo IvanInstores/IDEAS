@@ -263,7 +263,12 @@ function filteredIdeas() {
 function renderList(enterId) {
   freeUrls();
   renderChips();
-  $('#count').textContent = S.ideas.length || '';
+  { // il numero accanto a «Idee» conta tutte le idee (non quelle del filtro): ora lo dice anche a voce e al passaggio del mouse
+    const c = $('#count'), tot = S.ideas.length;
+    c.textContent = tot || '';
+    if (tot) { const t = `${tot} ${tot === 1 ? 'idea' : 'idee'} in tutto`; c.setAttribute('role', 'img'); c.setAttribute('aria-label', t); c.title = t; }
+    else { c.removeAttribute('role'); c.removeAttribute('aria-label'); c.removeAttribute('title'); }
+  }
   const list = filteredIdeas();
   const main = $('#list');
   if (!list.length) {
