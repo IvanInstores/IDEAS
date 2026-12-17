@@ -84,6 +84,11 @@ jobs:
           export NODE_PATH="$RUNNER_TEMP/pw/node_modules"
           node test/annulla-elimina-test.js | tee "$RUNNER_TEMP/annullaelimina.log"
           grep -q "ANNULLA ELIMINA: OK" "$RUNNER_TEMP/annullaelimina.log"
+      - name: Prova del dado (sei immagini sulle facce del cubo, peso, guscio, niente icone dentro)
+        run: |
+          export NODE_PATH="$RUNNER_TEMP/pw/node_modules"
+          node test/dado-test.js | tee "$RUNNER_TEMP/dado.log"
+          grep -q "DADO: OK" "$RUNNER_TEMP/dado.log"
       - name: Prova della palette (colori chiari e scuri, stati, cubo, categorie con i colori di prima, contrasti)
         run: |
           export NODE_PATH="$RUNNER_TEMP/pw/node_modules"

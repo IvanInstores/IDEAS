@@ -222,17 +222,16 @@ svg.lucide { width: 22px; height: 22px; stroke-width: 2; flex: none; }
 }
 .cube.intro { animation: spin 1.6s cubic-bezier(.2,.7,.25,1) both; }
 .face {
-  position: absolute; inset: 0; display: grid; place-items: center;
-  background: var(--spark); color: var(--spark-ink); border-radius: 12px;
-  border: 2px solid rgba(58,42,0,.18); backface-visibility: hidden;
+  position: absolute; inset: 0; display: block;
+  background: #C9A24B center / 100% 100% no-repeat; backface-visibility: hidden;   /* ocra di riserva finché l'immagine non è pronta */
 }
-.face svg { width: 26px; height: 26px; stroke-width: 2.3; }
-.f-front  { transform: translateZ(29px); }
-.f-back   { transform: rotateY(180deg) translateZ(29px); background: #E2C47A; }
-.f-right  { transform: rotateY(90deg) translateZ(29px); background: #C9A24B; }
-.f-left   { transform: rotateY(-90deg) translateZ(29px); background: #C9A24B; }
-.f-top    { transform: rotateX(90deg) translateZ(29px); background: #EBD59B; }
-.f-bottom { transform: rotateX(-90deg) translateZ(29px); background: #A9862F; }
+/* le sei facce del dado sono immagini fatte con Blender (cubo arrotondato ocra, simboli incisi e riempiti di blu notte): icons/dado-*.webp */
+.f-front  { transform: translateZ(29px); background-image: url(icons/dado-davanti.webp); }
+.f-back   { transform: rotateY(180deg) translateZ(29px); background-image: url(icons/dado-dietro.webp); }
+.f-right  { transform: rotateY(90deg) translateZ(29px); background-image: url(icons/dado-destra.webp); }
+.f-left   { transform: rotateY(-90deg) translateZ(29px); background-image: url(icons/dado-sinistra.webp); }
+.f-top    { transform: rotateX(90deg) translateZ(29px); background-image: url(icons/dado-sopra.webp); }
+.f-bottom { transform: rotateX(-90deg) translateZ(29px); background-image: url(icons/dado-sotto.webp); }
 @keyframes spin {
   from { transform: rotateX(-18deg) rotateY(-390deg); }
   to   { transform: rotateX(-18deg) rotateY(-30deg); }

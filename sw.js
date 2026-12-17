@@ -1,10 +1,11 @@
 importScripts('config.js', 'reminder-core.js');
 // Offline cache: app shell cache-first, Google Fonts at runtime (in una cache a parte che resta tra una versione e l'altra).
-const V = 'idee-v40';
+const V = 'idee-v41';
 const FONTS = 'idee-caratteri';
 const NET_WAIT = 2500; // con campo debole: dopo 2,5 s si apre la copia sul telefono (la rete intanto aggiorna la copia)
 const SHELL = ['./', 'index.html', 'styles.css', 'app.js', 'sync.js', 'push.js', 'config.js', 'reminder-core.js', 'vendor/lucide.min.js', 'manifest.webmanifest',
-  'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png'];
+  'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png',
+  'icons/dado-davanti.webp', 'icons/dado-dietro.webp', 'icons/dado-destra.webp', 'icons/dado-sinistra.webp', 'icons/dado-sopra.webp', 'icons/dado-sotto.webp'];
 // cache: 'reload' = scarica sempre dalla rete, mai dalla memoria del browser (altrimenti una versione nuova può riempirsi di file vecchi)
 self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => c.addAll(SHELL.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => {
