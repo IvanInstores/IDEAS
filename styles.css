@@ -206,6 +206,12 @@ svg.lucide { width: 22px; height: 22px; stroke-width: 2; flex: none; }
 .empty p { color: var(--ink-soft); margin: 0 auto; max-width: 30ch; }
 
 /* ---------- 3D cube FAB ---------- */
+/* sfumatura sotto il dado: mentre si scorre, testo e miniature che passano dietro al dado svaniscono nel colore della carta (non intercetta i tocchi) */
+body::after {
+  content: ""; position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; pointer-events: none;
+  height: calc(124px + var(--safe-b));
+  background: linear-gradient(to bottom, color-mix(in srgb, var(--paper) 0%, transparent), color-mix(in srgb, var(--paper) 85%, transparent) 55%, var(--paper));
+}
 .fab {
   position: fixed; left: 50%; bottom: calc(22px + var(--safe-b)); z-index: 6;
   width: 76px; height: 76px; margin-left: calc(-38px + (var(--safe-l) - var(--safe-r)) / 2); border-radius: 26px;
