@@ -18,8 +18,9 @@ const AIUTO = () => {
 (async () => {
   const b = await chromium.launch(), r = {}, ok = (k, v) => { r[k] = !!v; }, errors = [], misure = {};
   const w = ms => new Promise(res => setTimeout(res, ms));
-  async function apri(extra = {}, init = null) {
+  async function apri(extra = {}, init = null, senzaCaratteri = false) {
     const ctx = await b.newContext({ ...devices['Pixel 7'], serviceWorkers: 'block', ...extra }), p = await ctx.newPage();
+    if (senzaCaratteri) await ctx.route(/fonts\.(googleapis|gstatic)/, r => r.abort()); // caratteri di riserva, più larghi: il caso peggiore
     p.on('pageerror', e => errors.push(e.message));
     await p.addInitScript(AIUTO); if (init) await p.addInitScript(init);
     await p.goto(BASE); await p.waitForFunction(() => window.Sync && Sync.cfg);
@@ -183,14 +184,18 @@ const AIUTO = () => {
   }
   {
     const LARGO = 206;
-    const { ctx, p } = await apri({ viewport: { width: LARGO, height: 457 }, deviceScaleFactor: devices['Pixel 7'].deviceScaleFactor * 2 });
+    const { ctx, p } = await apri({ viewport: { width: LARGO, height: 457 }, deviceScaleFactor: devices['Pixel 7'].deviceScaleFactor * 2 }, null, true);
+    await w(500); const largaHome = await p.evaluate(() => innerWidth);
+    // misura solo a pannello fermo: durante l'animazione d'entrata (rotazione in prospettiva) i pulsanti sembrano più larghi
+    const quieto = async () => { for (let i = 0; i < 50; i++) { if (await p.evaluate(() => document.getAnimations().every(a => a.playState !== 'running'))) return; await w(100); } };
     const dentro = (sel, box) => p.evaluate(([sel, box, LARGO]) => [...$(box).querySelectorAll(sel)].every(e => { const r = e.getBoundingClientRect(); return r.width > 0 && r.left >= -1 && r.right <= LARGO + 1; }), [sel, box, LARGO]);
-    await p.evaluate(() => openComposer(S.ideas.find(i => i.id === 'S0'))); await w(500);
+    await p.evaluate(() => openComposer(S.ideas.find(i => i.id === 'S0'))); await w(500); await quieto();
     const salva = await dentro('#cmpSave, #cmpClose', '#composer'), barra = await dentro('.tool', '#composer');
-    await p.evaluate(() => { closeSheet('composer'); openDetail('S0'); }); await w(500);
+    await p.evaluate(() => { closeSheet('composer'); openDetail('S0'); }); await w(500); await quieto();
     const elimina = await dentro('#detDelete, #detEdit, #detShare', '#detail');
-    await p.evaluate(() => { closeSheet('detail'); openComposer(); $('#cmpRemind').click(); }); await w(500);
+    await p.evaluate(() => { closeSheet('detail'); openComposer(); $('#cmpRemind').click(); }); await w(500); await quieto();
     const prom = await dentro('#remOk, #remCancel, #remClear:not([hidden])', '#remDlg');
+    ok('9 zoom 200%: la home non si allarga (badge dello stato nelle card), anche con i caratteri di riserva', largaHome <= LARGO + 1);
     ok('9 zoom 200%: Salva e Annulla dell\'editor sullo schermo', salva);
     ok('9 zoom 200%: tutti i pulsanti della barra (Detta… Galleria) sullo schermo', barra);
     ok('9 zoom 200%: Elimina, Modifica e Condividi del dettaglio sullo schermo', elimina);
