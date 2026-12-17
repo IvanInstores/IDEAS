@@ -83,8 +83,8 @@ Alla fine di ogni passo: tabella breve di cosa è cambiato; cosa non è stato co
 - **Programmi Playwright:** chiudere sempre il browser, altrimenti restano appesi.
 - **Non dedurre dal codice senza provare:** un difetto visto solo leggendo il codice si prova a schermo prima di chiedere di correggerlo.
 
-### Applicazione a IDEAS (proposta del 17/12, in attesa del sì dell'utente)
-IDEAS è una sola pagina con più schermate. Già fatti il 16-17/12: 1 (25/40, da rifare dopo la v40), 3 (audit e v38), 4 (v37), 5 (22 rotture), 6 (v37). **Proposta: partire dalla Home**, poi Dettaglio, «Da fare», editor; passi **11 → 9 → 10 → 2**, saltando **7** (l'app non è un cruscotto) e **8** (niente grafici). `DESIGN.md` e i file di lavoro delle skill fuori dall'archivio, salvo sì dell'utente. Niente parte senza il sì.
+### Applicazione a IDEAS (sì dell'utente il 17/12/2026)
+IDEAS è una sola pagina con più schermate. Già fatti: 1 (25/40 il 16/12, da rifare dopo le v40-v42), 2 (`docs/DESIGN.md`, v42), 3 (audit e v38), 4 (v37), 5 (22 rotture), 6 (v37). **Si prosegue, uno alla volta e senza aspettare un altro via (17/12): 11 → 9 → 10**; **saltati 7** (l'app non è un cruscotto) **e 8** (niente grafici). Home per prima, poi Dettaglio, «Da fare», editor. I file di lavoro delle skill restano fuori dall'archivio; `docs/DESIGN.md` è nell'archivio per sì dell'utente. Le modifiche all'app restano sul ramo con anteprima e sì per `main`.
 
 ## Coordinamento con le altre chat dell'utente (Hub, MENTAT, BankIA, PillolAPP) — decisioni dell'utente, 02/12/2026
 - Ognuna fa il proprio lavoro, anche se è un doppione.
