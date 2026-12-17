@@ -1,21 +1,21 @@
 :root {
-  --ink: #18233F;
-  --ink-soft: #4A5677;
-  --paper: #EAEEF4;
+  --ink: #2F4B6E;
+  --ink-soft: #566B89;
+  --paper: #EDF2F6;
   --card: #FFFFFF;
-  --line: #D3DAE6;
-  --spark: #FFC531;
-  --spark-ink: #3A2A00;
-  --sage: #5E9A84;
-  --coral: #BF3040;      /* corallo per testi e icone (prima #EE5D6C: 2,8-3,3:1, ora 4,6-5,7:1) */
-  --coral-bg: #D33B4B;   /* corallo pieno con testo bianco (banner, pallino, Registra): 4,7:1 */
+  --line: #D5DFEA;
+  --spark: #C9A24B;
+  --spark-ink: #2F2410;
+  --sage: #4A7A50;
+  --coral: #8C3041;      /* bordeaux per testi e icone (palette campione): 8:1 su bianco */
+  --coral-bg: #8C3041;   /* bordeaux pieno con testo bianco (banner, pallino, Registra): 8:1 */
   --focus: var(--ink);   /* anello del focus da tastiera: ben visibile su chiaro e scuro (prima giallo, 1,4:1) */
   /* colori degli stati, stessa tinta un poco più scura: --stc pieno e icone, --stt testo dei badge, --sto testo sul pieno */
-  --st-nuova: #4072D7; --st-nuova-t: #2C62CF;
-  --st-valutazione: #C68813; --st-valutazione-t: #8B600D; --st-valutazione-o: #18233F;
-  --st-corso: #885ED5; --st-corso-t: #7B4CD0;
-  --st-fatta: #4E7F6D; --st-fatta-t: #457161;
-  --st-scartata: #6B768F; --st-scartata-t: #5F6980;
+  --st-nuova: #3A8DC0; --st-nuova-t: #2F4B6E; --st-nuova-o: #10182B;
+  --st-valutazione: #C9A24B; --st-valutazione-t: #646135; --st-valutazione-o: #2F2410;
+  --st-corso: #80508A; --st-corso-t: #7C4E86; --st-corso-o: #FFFFFF;
+  --st-fatta: #4A7A50; --st-fatta-t: #406A45; --st-fatta-o: #FFFFFF;
+  --st-scartata: #A79B8E; --st-scartata-t: #6B4636; --st-scartata-o: #10182B;
   --st-o: #FFFFFF;
   --shadow: 0 1px 0 rgba(24,35,63,.06), 0 8px 24px -12px rgba(24,35,63,.35);
   --r-lg: 22px;
@@ -31,19 +31,21 @@
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --ink: #E7ECF6;
-    --ink-soft: #9AA7C4;
-    --paper: #10182B;
-    --card: #1A2540;
-    --line: #2B3858;
+    --ink: #E8EEF5;
+    --ink-soft: #8DB0CC;
+    --paper: #16243A;
+    --card: #1F3350;
+    --line: #2F4668;
     --shadow: 0 1px 0 rgba(0,0,0,.2), 0 10px 28px -14px rgba(0,0,0,.8);
-    --coral: #F17884;
+    --coral: #CF8A97;
+    --coral-bg: #8C3041;
+    --sage: #A3BE8C;
     /* tema scuro: stati quasi come prima per il pieno (con testo scuro), testo dei badge più chiaro */
-    --st-nuova: #5280DA; --st-nuova-t: #7EA0E4;
-    --st-valutazione: #E9A21B; --st-valutazione-t: #E9A21B; --st-valutazione-o: #10182B;
-    --st-corso: #936DD9; --st-corso-t: #AF92E2;
-    --st-fatta: #5E9A84; --st-fatta-t: #75AB97;
-    --st-scartata: #8A93A8; --st-scartata-t: #98A0B2;
+    --st-nuova: #3A8DC0; --st-nuova-t: #96B6D0; --st-nuova-o: #10182B;
+    --st-valutazione: #C9A24B; --st-valutazione-t: #CFAD60; --st-valutazione-o: #10182B;
+    --st-corso: #8480BE; --st-corso-t: #B1AED6; --st-corso-o: #10182B;
+    --st-fatta: #A3BE8C; --st-fatta-t: #A3BE8C; --st-fatta-o: #10182B;
+    --st-scartata: #A79B8E; --st-scartata-t: #BAB1A7; --st-scartata-o: #10182B;
     --st-o: #10182B;
     color-scheme: dark;
   }
@@ -226,11 +228,11 @@ svg.lucide { width: 22px; height: 22px; stroke-width: 2; flex: none; }
 }
 .face svg { width: 26px; height: 26px; stroke-width: 2.3; }
 .f-front  { transform: translateZ(29px); }
-.f-back   { transform: rotateY(180deg) translateZ(29px); background: #FFD45F; }
-.f-right  { transform: rotateY(90deg) translateZ(29px); background: #F2B400; }
-.f-left   { transform: rotateY(-90deg) translateZ(29px); background: #F2B400; }
-.f-top    { transform: rotateX(90deg) translateZ(29px); background: #FFDC7A; }
-.f-bottom { transform: rotateX(-90deg) translateZ(29px); background: #E3A800; }
+.f-back   { transform: rotateY(180deg) translateZ(29px); background: #E2C47A; }
+.f-right  { transform: rotateY(90deg) translateZ(29px); background: #C9A24B; }
+.f-left   { transform: rotateY(-90deg) translateZ(29px); background: #C9A24B; }
+.f-top    { transform: rotateX(90deg) translateZ(29px); background: #EBD59B; }
+.f-bottom { transform: rotateX(-90deg) translateZ(29px); background: #A9862F; }
 @keyframes spin {
   from { transform: rotateX(-18deg) rotateY(-390deg); }
   to   { transform: rotateX(-18deg) rotateY(-30deg); }
@@ -429,12 +431,12 @@ dialog::backdrop { background: rgba(16,24,43,.5); }
 /* ---------- stati ---------- */
 /* colori di ogni stato, chiaro e scuro (in :root): --c pieno e icone, --ct testo dei badge, --co testo sul pieno */
 [data-st] { --co: var(--st-o); }
-[data-st="nuova"] { --c: var(--st-nuova); --ct: var(--st-nuova-t); }
+[data-st="nuova"] { --c: var(--st-nuova); --ct: var(--st-nuova-t); --co: var(--st-nuova-o); }
 [data-st="valutazione"] { --c: var(--st-valutazione); --ct: var(--st-valutazione-t); --co: var(--st-valutazione-o); }
-[data-st="corso"] { --c: var(--st-corso); --ct: var(--st-corso-t); }
-[data-st="fatta"] { --c: var(--st-fatta); --ct: var(--st-fatta-t); }
-[data-st="scartata"] { --c: var(--st-scartata); --ct: var(--st-scartata-t); }
-.chip.st svg { width: 18px; height: 18px; color: var(--c); }
+[data-st="corso"] { --c: var(--st-corso); --ct: var(--st-corso-t); --co: var(--st-corso-o); }
+[data-st="fatta"] { --c: var(--st-fatta); --ct: var(--st-fatta-t); --co: var(--st-fatta-o); }
+[data-st="scartata"] { --c: var(--st-scartata); --ct: var(--st-scartata-t); --co: var(--st-scartata-o); }
+.chip.st svg { width: 18px; height: 18px; color: var(--ct); }
 .chip.st.on, .chip.stato.on { background: var(--c); border-color: var(--c); color: var(--co); }
 .chip.st.on svg { color: var(--co); }
 /* piccole scelte (stato, calendario): elenco di righe come i tempi del promemoria */
@@ -475,7 +477,7 @@ dialog::backdrop { background: rgba(16,24,43,.5); }
   display: inline-flex; align-items: center; gap: 6px; padding: 8px 12px; border-radius: 99px; font-weight: 700; font-size: 14px;
   background: var(--card); border: 1.5px solid var(--line); color: var(--ink); min-height: 40px;
 }
-.spill svg { width: 16px; height: 16px; color: var(--c); }
+.spill svg { width: 16px; height: 16px; color: var(--ct); }
 .spill.on { background: var(--c); border-color: var(--c); color: var(--co); transform: perspective(400px) translateZ(12px); box-shadow: 0 6px 14px -6px var(--c); transition: transform .25s cubic-bezier(.2,.9,.3,1.4); }
 .spill.on svg { color: var(--co); }
 .rem-line { display: flex; gap: 8px; align-items: center; font-weight: 700; margin: 0; }

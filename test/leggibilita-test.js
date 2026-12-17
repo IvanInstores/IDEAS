@@ -86,7 +86,7 @@ const AIUTO = () => {
     await p.focus('#cmpRemind'); await p.keyboard.press('Tab'); const f4 = await anello();
     ok(`2 focus da tastiera sui campi dell'editor: ${f2.chi} ${f2.contrasto}:1, categoria ${f3.contrasto}:1, ${f4.chi} ${f4.contrasto}:1 (≥ 3:1)`, f2.chi === 'cmpTitle' && f4.chi === 'cmpText' && [f2, f3, f4].every(f => f.stile !== 'none' && f.contrasto >= 3));
     await p.tap('#cmpTitle'); const f6 = await anello(); await p.tap('#cmpText'); const f7 = await p.evaluate(() => getComputedStyle($('#cmpText')).outlineColor);
-    ok('2 col dito i campi restano come prima (titolo senza anello, testo col bordo giallo)', f6.chi === 'cmpTitle' && f6.stile === 'none' && f7 === 'rgb(255, 197, 49)');
+    ok('2 col dito i campi restano come prima (titolo senza anello, testo col bordo ocra)', f6.chi === 'cmpTitle' && f6.stile === 'none' && f7 === 'rgb(201, 162, 75)');
     await p.evaluate(() => { $('#composer').hidden = true; }); await w(200);
     await p.evaluate(() => { const c = document.querySelector('#chips .chip'); c.focus(); }); await p.keyboard.press('ArrowRight'); await p.keyboard.press('Tab'); await p.keyboard.press('Shift+Tab');
     const f5 = await anello();
