@@ -94,6 +94,13 @@ svg.lucide { width: 22px; height: 22px; stroke-width: 2; flex: none; }
 }
 .chips::-webkit-scrollbar { display: none; }
 .chips.sub { padding-top: 0; }
+/* una sola fila: «Stato» fermo a sinistra, le categorie scorrono accanto (sfumano sotto il bordo) */
+.filters { display: flex; align-items: flex-start; padding-left: 16px; }
+.filters .chips { flex: 1; min-width: 0; padding-left: 8px;
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 8px); mask-image: linear-gradient(to right, transparent, #000 8px); }
+.chip.stato { margin-top: 6px; gap: 6px; padding-right: 10px; }
+.chip.stato svg { width: 16px; height: 16px; }
+.chip.stato .chev { width: 15px; height: 15px; opacity: .7; }
 .chip {
   flex: none; display: inline-flex; align-items: center; gap: 7px;
   padding: 8px 14px; border-radius: 99px; font-weight: 600; font-size: 14px;
@@ -151,12 +158,10 @@ svg.lucide { width: 22px; height: 22px; stroke-width: 2; flex: none; }
   width: 120px; height: 120px; margin: 0 auto 18px; border-radius: 34px;
   background: var(--spark); display: grid; place-items: center; color: var(--spark-ink);
   transform: rotateX(18deg) rotateY(-22deg); box-shadow: 18px 22px 0 -6px color-mix(in srgb, var(--spark) 35%, transparent);
-  animation: bob 5s ease-in-out infinite;
 }
 .empty .bulb svg { width: 56px; height: 56px; }
 .empty h2 { font-family: var(--display); font-size: 26px; letter-spacing: -0.03em; margin: 0 0 6px; }
 .empty p { color: var(--ink-soft); margin: 0 auto; max-width: 30ch; }
-@keyframes bob { 50% { transform: rotateX(8deg) rotateY(18deg) translateY(-6px); } }
 
 /* ---------- 3D cube FAB ---------- */
 .fab {
@@ -171,8 +176,9 @@ svg.lucide { width: 22px; height: 22px; stroke-width: 2; flex: none; }
 .cube-scene { width: 58px; height: 58px; perspective: 380px; display: block; }
 .cube {
   --s: 58px; position: relative; display: block; width: var(--s); height: var(--s);
-  transform-style: preserve-3d; animation: spin 14s linear infinite;
+  transform-style: preserve-3d; transform: rotateX(-18deg) rotateY(-30deg);
 }
+.cube.intro { animation: spin 1.6s cubic-bezier(.2,.7,.25,1) both; }
 .face {
   position: absolute; inset: 0; display: grid; place-items: center;
   background: var(--spark); color: var(--spark-ink); border-radius: 12px;
@@ -186,14 +192,14 @@ svg.lucide { width: 22px; height: 22px; stroke-width: 2; flex: none; }
 .f-top    { transform: rotateX(90deg) translateZ(29px); background: #FFDC7A; }
 .f-bottom { transform: rotateX(-90deg) translateZ(29px); background: #E3A800; }
 @keyframes spin {
-  0%   { transform: rotateX(-18deg) rotateY(0deg); }
-  100% { transform: rotateX(-18deg) rotateY(360deg); }
+  from { transform: rotateX(-18deg) rotateY(-390deg); }
+  to   { transform: rotateX(-18deg) rotateY(-30deg); }
 }
 .fab.burst .cube { animation: burst .55s cubic-bezier(.3,.7,.3,1) both; }
 @keyframes burst {
-  from { transform: rotateX(-18deg) rotateY(0) scale(1); }
-  60% { transform: rotateX(200deg) rotateY(240deg) scale(1.25); }
-  to { transform: rotateX(342deg) rotateY(360deg) scale(1); }
+  from { transform: rotateX(-18deg) rotateY(-30deg) scale(1); }
+  60% { transform: rotateX(200deg) rotateY(210deg) scale(1.25); }
+  to { transform: rotateX(342deg) rotateY(330deg) scale(1); }
 }
 
 /* ---------- sheets ---------- */
@@ -372,12 +378,14 @@ dialog::backdrop { background: rgba(16,24,43,.5); }
 .toast-act { background: none; border: 0; color: inherit; font: inherit; font-weight: 800; text-decoration: underline; min-height: 44px; padding: 0 14px; cursor: pointer; }
 
 /* ---------- stati ---------- */
-.chips.status { padding-top: 0; }
-.chip.st { padding: 6px 12px; font-size: 13px; gap: 5px; }
-.chip.st svg { width: 15px; height: 15px; color: var(--c); }
-.chip.st b { font-weight: 800; opacity: .7; }
-.chip.st.on { background: var(--c); border-color: var(--c); color: #fff; }
+.chip.st svg { width: 18px; height: 18px; color: var(--c); }
+.chip.st.on, .chip.stato.on { background: var(--c); border-color: var(--c); color: #fff; }
 .chip.st.on svg { color: #fff; }
+/* piccole scelte (stato, calendario): elenco di righe come i tempi del promemoria */
+.pick-list { display: flex; flex-direction: column; gap: 8px; }
+.pick-list .chip { width: 100%; padding: 12px 16px; font-size: 15px; gap: 10px; min-height: 48px; }
+.pick-list .chip svg { width: 18px; height: 18px; }
+.pick-list .chip b { margin-left: auto; font-weight: 800; opacity: .7; }
 .idea .catline { justify-content: space-between; }
 .idea .catline .cl { display: flex; gap: 6px; align-items: center; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .sbadge {
@@ -457,6 +465,15 @@ dialog::backdrop { background: rgba(16,24,43,.5); }
 .synclog li { padding: 3px 0; border-top: 1px solid var(--line); }
 .synclog li span { font-weight: 600; color: var(--ink); }
 .synclog li.bad { color: var(--coral); }
+/* «Altri cloud»: i cloud non in uso, chiusi sotto il cloud attivo */
+.others { margin-top: 10px; }
+.others summary { display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 4px 2px; cursor: pointer; list-style: none; }
+.others summary::-webkit-details-marker { display: none; }
+.others summary span { display: flex; flex-direction: column; line-height: 1.25; }
+.others summary small { font-size: 13px; color: var(--ink-soft); font-weight: 500; }
+.others summary .chev { width: 18px; height: 18px; color: var(--ink-soft); transition: transform .2s ease; }
+.others[open] summary .chev { transform: rotate(90deg); }
+.others .prov:first-of-type { margin-top: 4px; }
 .pill { margin-left: auto; font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 99px; background: var(--paper); color: var(--ink-soft); }
 .pill.ok { background: color-mix(in srgb, var(--sage) 20%, transparent); color: var(--sage); }
 .sync-head.spin svg { animation: rot 1s linear infinite; }
@@ -493,6 +510,7 @@ dialog::backdrop { background: rgba(16,24,43,.5); }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+  .cube, .fab.burst .cube { animation: none !important; }
 }
 @media (min-width: 700px) {
   .list, .sheet-body { max-width: 680px; margin-inline: auto; width: 100%; }

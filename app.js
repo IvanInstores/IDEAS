@@ -182,11 +182,16 @@ function renderChips() {
     sub.innerHTML = `<button class="chip ${S.filter === active ? 'on' : ''}" data-f="${active}">Tutta «${esc(catById(active).name)}»</button>` +
       items.map(({ c, depth }) => `<button class="chip ${S.filter === c.id ? 'on' : ''}" data-f="${c.id}">${depth ? '· '.repeat(depth) : ''}${esc(c.name)}</button>`).join('');
   } else sub.hidden = true;
+  // pulsante «Stato» nella stessa fila delle categorie: mostra lo stato scelto e si accende con il suo colore
+  const cur = S.status ? statusOf(S.status) : null, bs = $('#btnStato');
+  bs.classList.toggle('on', !!cur);
+  if (cur) bs.style.setProperty('--c', cur.color); else bs.style.removeProperty('--c');
+  bs.innerHTML = `<i data-lucide="${cur ? cur.icon : 'flag'}"></i>${cur ? 'Stato: ' + cur.label : 'Stato'}<i data-lucide="chevron-down" class="chev"></i>`;
   const base = baseIdeas(); // i numeri degli stati contano le idee della categoria e della ricerca scelte, come la lista
-  $('#statuschips').innerHTML = `<button class="chip ${!S.status ? 'on' : ''}" data-s="">Tutti gli stati</button>` +
+  $('#statuschips').innerHTML = `<button type="button" class="chip ${!S.status ? 'on' : ''}" data-s=""><i data-lucide="list"></i>Tutti gli stati <b>${base.length}</b></button>` +
     STATUSES.map(st => {
       const n = base.filter(i => i.status === st.id).length;
-      return `<button class="chip st ${S.status === st.id ? 'on' : ''}" data-s="${st.id}" style="--c:${st.color}"><i data-lucide="${st.icon}"></i>${st.label}${n ? ` <b>${n}</b>` : ''}</button>`;
+      return `<button type="button" class="chip st ${S.status === st.id ? 'on' : ''}" data-s="${st.id}" style="--c:${st.color}"><i data-lucide="${st.icon}"></i>${st.label} <b>${n}</b></button>`;
     }).join('');
   const due = S.ideas.filter(isDue).length;
   const tb = $('#todoBadge'); if (tb) tb.textContent = due || '';
@@ -635,9 +640,7 @@ function openDetail(id) {
         ${RC.active(i) ? `<p class="rem-line"><i data-lucide="${i.remindRepeat ? 'repeat' : 'bell'}"></i>${i.remindRepeat ? esc(RC.repeatLabel(i.remindRepeat)) + ' · prossimo: ' : ''}${esc(fmtFull(i.remindAt))}</p>` : ''}
         ${i.snoozeUntil ? `<p class="rem-line"><i data-lucide="alarm-clock"></i>Rimandato a ${esc(fmtFull(i.snoozeUntil))}</p>` : ''}
         <div class="rem-actions">
-          <button class="btn small" data-cal="google"><i data-lucide="calendar-plus"></i>Google Calendar</button>
-          <button class="btn small" data-cal="outlook"><i data-lucide="calendar-plus"></i>Outlook</button>
-          <button class="btn small" data-cal="ics"><i data-lucide="calendar-arrow-down"></i>File calendario</button>
+          <button class="btn small" data-calmenu aria-haspopup="dialog"><i data-lucide="calendar-plus"></i>Aggiungi al calendario</button>
         </div>
         <div class="rem-actions">
           <button class="btn small" data-rem="edit"><i data-lucide="clock"></i>Modifica</button>
@@ -1001,7 +1004,8 @@ function bind() {
     const f = $('#fab'); f.classList.remove('burst'); void f.offsetWidth; f.classList.add('burst');
     setTimeout(() => openComposer(), reduceMotion ? 0 : 220);
   };
-  $('#fab').addEventListener('animationend', () => $('#fab').classList.remove('burst'));
+  // il cubo gira una volta all'apertura e quando lo si tocca, poi resta fermo
+  $('#fab').addEventListener('animationend', () => { $('#fab').classList.remove('burst'); $('#cube').classList.remove('intro'); });
   $('#list').onclick = e => { const b = e.target.closest('.idea'); if (b) openDetail(b.dataset.id); };
   const onChip = async e => {
     const b = e.target.closest('.chip'); if (!b) return;
@@ -1009,7 +1013,13 @@ function bind() {
     S.filter = b.dataset.f || null; renderList();
   };
   $('#chips').onclick = onChip; $('#subchips').onclick = onChip;
-  $('#statuschips').onclick = e => { const b = e.target.closest('.chip'); if (!b) return; S.status = b.dataset.s || null; renderList(); };
+  // «Stato» apre la scelta degli stati; toccando uno stato la scelta si chiude e la lista si filtra
+  $('#btnStato').onclick = () => { $('#statusDlg').showModal(); icons(); };
+  $('#statuschips').onclick = e => { const b = e.target.closest('.chip'); if (!b) return; $('#statusDlg').close(); S.status = b.dataset.s || null; renderList(); };
+  // le piccole scelte si chiudono con «Annulla» o toccando fuori
+  for (const d of [$('#statusDlg'), $('#calDlg')]) d.addEventListener('click', e => { if (e.target === d || e.target.closest('[data-close]')) d.close(); });
+  // un solo pulsante «Aggiungi al calendario»: chiede quale (Google Calendar, Outlook, File calendario), stesse azioni di prima
+  $('#calDlg').querySelector('.pick-list').onclick = e => { const b = e.target.closest('[data-cal]'); if (!b) return; $('#calDlg').close(); addToCalendar(currentId, b.dataset.cal); };
   $('#dueBanner').onclick = openTodo;
   $('#composer').addEventListener('input', keepDraft); $('#composer').addEventListener('change', keepDraft);
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') { storeDraft(); commitDelete(); } });
@@ -1017,7 +1027,7 @@ function bind() {
   $('#cmpRemind').onclick = async () => { const r = await pickReminder(RC.active(draft) ? draft.remindAt : null, draft.remindRepeat); if (applyReminder(draft, r)) renderCmpRemind(); };
   $('#detBody').onclick = e => {
     const st = e.target.closest('[data-status]'); if (st) return changeStatus(currentId, st.dataset.status);
-    const cal = e.target.closest('[data-cal]'); if (cal) return addToCalendar(currentId, cal.dataset.cal);
+    if (e.target.closest('[data-calmenu]')) return $('#calDlg').showModal();
     const rm = e.target.closest('[data-rem]'); if (rm) return ({ done: reminderDone, snooze: reminderSnooze, clear: reminderClear, edit: editReminderOf })[rm.dataset.rem](currentId);
   };
   $('#btnSearch').onclick = () => { $('#searchbar').hidden = false; $('#q').focus(); };
@@ -1028,7 +1038,7 @@ function bind() {
     const reset = q && !S.q && (S.filter || S.status);
     if (reset) { S.filter = null; S.status = null; toast('Cerco in tutte le idee: filtri tolti'); }
     S.q = q; renderList();
-    if (reset) $('#chips').scrollLeft = $('#statuschips').scrollLeft = 0; // «Tutte» e «Tutti gli stati» bene in vista
+    if (reset) $('#chips').scrollLeft = 0; // «Tutte» bene in vista (il pulsante «Stato» torna su «Stato»)
   };
   $('#btnCats').onclick = () => { renderTree(); openSheet('cats'); };
   $('#btnTodo').onclick = openTodo;
@@ -1131,6 +1141,7 @@ function bind() {
 function topLayerCloser() {
   if ($('#dlg').open) return () => $('#dlg').close('cancel');
   if ($('#remDlg').open) return () => $('#remCancel').click();
+  for (const d of ['#statusDlg', '#calDlg']) if ($(d).open) return () => $(d).close();
   if (!$('#recorder').hidden) return cancelRecording;
   if (!$('#draw').hidden) return closeDraw;
   if (!$('#composer').hidden) return closeComposer;

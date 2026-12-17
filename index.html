@@ -38,9 +38,12 @@
   <button class="icon-btn small" id="btnSearchClose" aria-label="Chiudi ricerca"><i data-lucide="x"></i></button>
 </div>
 
-<nav class="chips" id="chips" aria-label="Filtra per categoria"></nav>
+<!-- una sola fila di filtri: «Stato» fisso a sinistra (apre la scelta degli stati), poi le categorie che scorrono -->
+<div class="filters">
+  <button class="chip stato" id="btnStato" type="button" aria-haspopup="dialog"></button>
+  <nav class="chips" id="chips" aria-label="Filtra per categoria"></nav>
+</div>
 <nav class="chips sub" id="subchips" aria-label="Sottocategorie" hidden></nav>
-<nav class="chips status" id="statuschips" aria-label="Filtra per stato"></nav>
 <button class="due-banner" id="dueBanner" hidden></button>
 <button class="due-banner backup-banner" id="backupBanner" hidden></button>
 
@@ -49,7 +52,7 @@
 <!-- 3D capture cube -->
 <button id="fab" class="fab" aria-label="Nuova idea">
   <span class="cube-scene">
-    <span class="cube" id="cube">
+    <span class="cube intro" id="cube">
       <span class="face f-front"><i data-lucide="lightbulb"></i></span>
       <span class="face f-back"><i data-lucide="mic"></i></span>
       <span class="face f-right"><i data-lucide="pen-tool"></i></span>
@@ -243,6 +246,28 @@
       <button type="button" class="btn ghost" id="remCancel">Annulla</button>
       <button type="button" class="btn primary" id="remOk">Imposta</button>
     </div>
+  </div>
+</dialog>
+
+<!-- scelta dello stato (dal pulsante «Stato» della schermata iniziale): i numeri contano categoria e ricerca scelte -->
+<dialog id="statusDlg" aria-labelledby="statusDlgTitle">
+  <div class="dlg">
+    <h3 id="statusDlgTitle">Filtra per stato</h3>
+    <div class="pick-list" id="statuschips" role="group" aria-label="Stati"></div>
+    <div class="row end"><button type="button" class="btn ghost" data-close>Annulla</button></div>
+  </div>
+</dialog>
+
+<!-- «Aggiungi al calendario» (dal dettaglio di un'idea con promemoria) -->
+<dialog id="calDlg" aria-labelledby="calDlgTitle">
+  <div class="dlg">
+    <h3 id="calDlgTitle">Aggiungi al calendario</h3>
+    <div class="pick-list">
+      <button type="button" class="chip" data-cal="google"><i data-lucide="calendar-plus"></i>Google Calendar</button>
+      <button type="button" class="chip" data-cal="outlook"><i data-lucide="calendar-plus"></i>Outlook</button>
+      <button type="button" class="chip" data-cal="ics"><i data-lucide="calendar-arrow-down"></i>File calendario</button>
+    </div>
+    <div class="row end"><button type="button" class="btn ghost" data-close>Annulla</button></div>
   </div>
 </dialog>
 

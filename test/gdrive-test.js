@@ -107,6 +107,8 @@ const seedIdeas = p => p.evaluate(async () => {
 const setDrive = (p, extra = {}) => p.evaluate(e => DB.setMeta('sync', { provider: 'gdrive', folder: '/09 - IDEE', auth: { refresh: 'gr', access: 'gx', exp: Date.now() + 3e6 }, appKey: 'cid-test', lastSync: Date.now() - 1e6, ...e }), extra);
 const waitSync = (p, n) => p.waitForFunction(n => !Sync.busy && Sync.log.length >= n, n, { timeout: 20000 });
 const confirm = async p => { await p.waitForSelector('#dlg[open]'); await p.click('#dlgOk'); };
+// dalla versione 36, con un cloud collegato gli altri stanno sotto «Altri cloud» (chiuso): lo si apre come farebbe l'utente
+const altri = async p => { if (await p.$('#syncPanel details.others:not([open])')) { await p.click('#syncPanel details.others summary'); await p.waitForTimeout(100); } };
 
 (async () => {
   const b = await chromium.launch(), r = {}, ok = (k, v) => { r[k] = v; if (v !== true) console.log('  ✗', k); };
@@ -180,6 +182,7 @@ const confirm = async p => { await p.waitForSelector('#dlg[open]'); await p.clic
     const dbxFiles = [...X.files.keys()].sort();
     ok('E1 prima: tutto su Dropbox (idee.json, elenco, 2 allegati)', dbxFiles.length === 4 && await p.evaluate(() => !Sync.cfg.lastError));
     await p.click('#btnSettings'); await p.waitForTimeout(200);
+    await altri(p);
     ok('E2 nel pannello c\'è «Passa a Google Drive»', await p.evaluate(() => !!document.querySelector('[data-sync="switch"][data-p="gdrive"]')));
     const nW = X.writes.length;
     await p.click('[data-sync="switch"][data-p="gdrive"]'); await confirm(p);
@@ -196,6 +199,7 @@ const confirm = async p => { await p.waitForSelector('#dlg[open]'); await p.clic
     ok('E6 Dropbox «messo da parte», non scollegato (nessuna revoca)', await p.evaluate(() => Sync.cfg.parked?.provider === 'dropbox' && !!Sync.cfg.parked.auth?.refresh) && !X.writes.some(w => /revoke/.test(w)));
     await p.click('[data-go="close"]'); await p.waitForTimeout(200);
     await p.click('#btnSettings'); await p.waitForTimeout(200);
+    await altri(p);
     ok('E7 pannello: Google Drive attivo, Dropbox «Messo da parte» con «Torna a Dropbox»', await p.evaluate(() => /Messo da parte/.test(document.querySelector('#syncPanel').innerText) && !!document.querySelector('[data-sync="switch"][data-p="dropbox"]')));
     await p.click('[data-sync="switch"][data-p="dropbox"]'); await confirm(p);
     await p.waitForFunction(() => Sync.cfg.provider === 'dropbox' && Sync.on && !Sync.busy && Sync.cfg.lastSync, null, { timeout: 20000 });
@@ -211,6 +215,7 @@ const confirm = async p => { await p.waitForSelector('#dlg[open]'); await p.clic
     await p.evaluate(() => DB.setMeta('sync', { provider: 'dropbox', folder: '/09 - IDEE', auth: { refresh: 'r', access: 'x', exp: Date.now() + 1e7 }, appKey: self.IDEE_CONFIG.dropboxAppKey, lastSync: Date.now() - 1e6 }));
     await p.reload(); await waitSync(p, 1);
     await p.click('#btnSettings'); await p.waitForTimeout(200);
+    await altri(p);
     const t = await p.evaluate(() => document.querySelector('#syncPanel').innerText);
     ok('G1 senza Client ID: «Google Drive – In arrivo», nessun «Passa a»', /Google Drive\s*Da attivare\s*In arrivo/.test(t) && !(await p.$('[data-sync="switch"]')));
     ok('G2 Dropbox funziona come prima', await p.evaluate(() => Sync.on && !Sync.cfg.lastError));
@@ -227,6 +232,7 @@ const confirm = async p => { await p.waitForSelector('#dlg[open]'); await p.clic
     await p.evaluate(() => DB.setMeta('sync', { provider: 'dropbox', folder: '/09 - IDEE', auth: { refresh: 'r', access: 'x', exp: Date.now() + 1e7 }, appKey: self.IDEE_CONFIG.dropboxAppKey, lastSync: null }));
     await p.reload(); await waitSync(p, 1);
     await p.click('#btnSettings'); await p.waitForTimeout(200);
+    await altri(p);
     await p.click('[data-sync="switch"][data-p="gdrive"]'); await confirm(p);
     for (let k = 0; k < 100 && !D4.authUrl; k++) await new Promise(res => setTimeout(res, 200));
     const st = D4.authUrl.searchParams.get('state');
