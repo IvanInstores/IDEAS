@@ -137,6 +137,8 @@ jobs:
           grep -q "SFUMATURA-DADO: OK" "$RUNNER_TEMP/sfumatura.log"
           node test/zone-tocco-test.js | tee "$RUNNER_TEMP/zone.log"
           grep -q "ZONE-TOCCO: OK" "$RUNNER_TEMP/zone.log"
+          node test/testata-test.js | tee "$RUNNER_TEMP/testata.log"
+          grep -q "TESTATA: OK" "$RUNNER_TEMP/testata.log"
       - name: Prova dell'apertura con poco campo (service worker attivo, server di prova proprio)
         run: |
           export NODE_PATH="$RUNNER_TEMP/pw/node_modules"

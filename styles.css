@@ -98,7 +98,7 @@ svg.lucide { width: 22px; height: 22px; stroke-width: 2; flex: none; }
   position: sticky; top: 0; z-index: 5;
   display: flex; align-items: center; justify-content: space-between;
   padding: calc(14px + var(--safe-t)) 16px 8px;
-  background: color-mix(in srgb, var(--paper) 88%, transparent);
+  background: color-mix(in srgb, var(--paper) 96%, transparent);   /* quasi pieno: il testo che scorre sotto non si intravede dietro «Idee» */
   backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
 }
 .brand {
