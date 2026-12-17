@@ -34,6 +34,57 @@
 - Prima del responso controllo che **ogni analisi sia completa**: le prove che un sotto-agente non ha portato a termine le faccio **rifare** (regola dell'utente, 16/12/2026).
 - Le analisi girano su una **copia dell'app fuori dall'archivio** con idee finte: i file di lavoro delle skill (per esempio `.impeccable/`) non devono finire nell'archivio.
 
+## Sequenza di 11 skill di design e metodo di lavoro (dall'Hub, ricevuta il 16/12/2026, memorizzata il 17/12)
+Le chat di IDEAS la usano sull'app **solo con il sì dell'utente**; prima si dice su quale pagina si parte e si aspetta l'ok, poi si va avanti passo per passo senza soste (ci si ferma solo per una scelta dell'utente). Vale insieme alle regole di «Modifiche grafiche dell'app»; se contrastano, vincono quelle di IDEAS.
+
+### Regole di fondo
+1. **Una pagina alla volta, e solo se nella sostanza è finita.** Prima si decidono contenuti, numeri e regole; le skill curano l'aspetto. Un problema di sostanza (un numero, una regola, un testo) **non si corregge**: si scrive all'utente a parte, come domanda.
+2. **Mai sulla pagina vera: sempre su copie.** Ogni passo parte dalla copia del passo prima e ne fa una nuova, con nome che dice passo e data (es. `prove/salti_AAAA-MM-GG.html`). La copia nuova la scrive un piccolo programma che: controlla l'impronta (md5; prima di confrontare verificare quale algoritmo usa il progetto) della copia di partenza e si ferma se non è quella attesa; sostituisce ogni pezzo solo se lo trova **una volta sola**, altrimenti si ferma; scrive la copia nuova e stampa l'impronta. Così la copia si rifà identica e si sa cosa portare sulla pagina vera e in che ordine. (Per IDEAS: copia dell'app fuori dall'archivio con idee finte + ramo git.)
+3. **Online solo con il sì dell'utente**, dopo un controllo finale: la pagina vera finale si confronta con l'ultima copia.
+4. **I numeri non cambiano mai.** Dopo ogni passo si confronta la copia nuova con quella di prima (larghezze 1440, 768 e 375 px; per l'app soprattutto 375-390): testi e posizioni uguali, tranne ciò che si è voluto cambiare; niente fuori dallo schermo; nessun errore nuovo in console.
+5. **Ogni scelta dell'utente si scrive subito** nel documento delle regole (qui `STATO.md`/`CLAUDE.md`), con data e le sue parole. Ogni versione nuova di un documento è un file nuovo, mai sovrascritto (cercare la versione più alta e scrivere la successiva nello stesso comando).
+6. **Parlare semplice:** una domanda alla volta, con esempi di cosa cambia con ogni risposta; niente termini tecnici. Le proposte tecniche sono mie e ne rispondo io.
+
+### Metodo dell'anteprima (fondamentale)
+- Mai descrivere una scelta solo a parole: **farla vedere nella pagina vera, al suo posto, con i dati veri** (per l'app: idee finte).
+- **Ipotesi da scegliere con un clic**: copia della pagina intera con una barretta di pulsantini fissa in basso (scura, piccola), una fila per domanda (es. «Versione: A ★ / B / C», «Prima / Dopo»). Ogni pulsante cambia la pagina subito o la ricarica con un parametro (`?ver=B`). La **versione consigliata è segnata ★** e si apre per prima; il pulsante scelto si vede premuto.
+- **Prima / dopo** per ogni correzione, nello stesso punto della pagina.
+- **Situazioni difficili simulate** (dati che non arrivano, liste vuote, nomi lunghissimi, numeri enormi, data nei primi giorni del mese) con pulsanti nella barretta; la simulazione vive solo nella copia, barretta e simulazioni **mai online**.
+- **Video affiancati** per ciò che si muove (salti mentre carica, animazioni): stessa pagina e condizioni, prima a sinistra e dopo a destra. L'ffmpeg di Playwright è ridotto; quello completo con `pip install imageio-ffmpeg`.
+- Le anteprime si fanno **subito, senza chiedere se farle**: all'utente si chiede solo quale versione preferisce. Si mostrano come pagina privata a fianco della chat.
+
+### I 11 passi, sempre in quest'ordine
+| N. | Skill | Cosa fa | Note di metodo |
+|---|---|---|---|
+| 1 | `impeccable` → critique | Revisione dell'aspetto, voto su 40 | Due assistenti separati: uno giudica il design, l'altro fa girare il rilevatore e guarda nel browser; poi si uniscono i giudizi. Difetti in ordine di gravità |
+| 2 | `impeccable` → document | Scrive i valori di stile (colori, caratteri, misure, raggi, ombre) in `DESIGN.md` | Descrive cosa c'è; le regole della pagina restano nel loro documento, che vince in caso di contrasto |
+| 3 | `design:accessibility-review` | Contrasto, zone da toccare, tastiera, lettori di schermo | Ogni correzione con prima/dopo. Attenzione ai grigi troppo chiari |
+| 4 | `make-interfaces-feel-better` | Movimenti, tocco, cifre incolonnate, andate a capo | Niente ritocchi di gusto senza anteprima |
+| 5 | `break-ui` | Dati peggiori: nomi lunghissimi, zero righe, una riga, numeri enormi, campi vuoti | Banco di prova con pulsanti «peggio / uno / vuoto» e **nomi inventati**, mai dati veri di persone |
+| 6 | `mobile-native` | Telefono come app: barra in basso, niente zoom involontari, niente evidenziazioni al tocco, spazi del notch | Prova a 375-390 px; alla fine anche su un telefono vero |
+| 7 | `dashboard-design:dashboard-review` | Revisione da cruscotto a 1440, 768, 375 px e senza dati | Un secondo assistente controlla nel documento delle regole cosa è già deciso. La sostanza si passa come domanda |
+| 8 | `dataviz` | Colori dei grafici misurati con il programma della skill; segni e scritte accanto ai colori; fumetti ed elenchi | I colori si misurano, non si scelgono a occhio |
+| 9 | `fix-layout-shift` | Niente salti della pagina mentre carica | Rete lenta («Slow 4G»), cache spenta, 390 e 1440 px, video prima/dopo. Si corregge la causa (spazio riservato, misure fisse), mai nascondendo o ritardando |
+| 10 | `interrupt-ui` | Ogni animazione si può interrompere: vince l'ultimo clic, si riparte da dove si è | Prove: cinque clic di fila, cambio pagina a metà, apri e chiudi subito; vale anche con «movimento ridotto» |
+| 11 | `impeccable` → critique finale | Ultimo giro sulla copia finita | Stesso metodo del passo 1; poi si correggono i ritocchi d'aspetto approvati |
+Alla fine di ogni passo: tabella breve di cosa è cambiato; cosa non è stato corretto e perché; anteprima prima/dopo; **una sola** domanda per la scelta.
+
+### Errori già fatti nell'Hub, da non ripetere
+- **Misure lunghe:** con rete lenta una misura costa ~10 minuti; misurare solo pagine e larghezze necessarie, attese brevi.
+- **Server che si ricarica da solo:** `networkidle` di Playwright non finisce mai; usare un'attesa fissa di 4-6 s. `impeccable detect` su un indirizzo va in timeout: usare il rilevatore iniettato nel browser (`detect.js`).
+- **Elementi che pulsano** falsano i confronti di posizione: riconoscerli, non «correggerli».
+- **Conteggi animati** (requestAnimationFrame): usare un «gettone» per elemento, ogni conteggio nuovo annulla il vecchio e parte dal valore visibile.
+- **Regole CSS più forti:** prima di aggiungere una regola, cercare se ce n'è già una più forte con `!important`.
+- **Link con «#»:** `href="#"` può cambiare scheda; «Vai al contenuto» come pulsante.
+- **`<base href>`:** `impeccable detect` su un file non lo segue, i CSS collegati non vengono letti.
+- **Falsi positivi:** le barrette colorate di stato segnalate come «side-tab», se sono una scelta decisa, si pesano e non si tolgono.
+- **A-capo su Windows:** in Python scrivere in binario o con `newline='\n'` e controllare.
+- **Programmi Playwright:** chiudere sempre il browser, altrimenti restano appesi.
+- **Non dedurre dal codice senza provare:** un difetto visto solo leggendo il codice si prova a schermo prima di chiedere di correggerlo.
+
+### Applicazione a IDEAS (proposta del 17/12, in attesa del sì dell'utente)
+IDEAS è una sola pagina con più schermate. Già fatti il 16-17/12: 1 (25/40, da rifare dopo la v40), 3 (audit e v38), 4 (v37), 5 (22 rotture), 6 (v37). **Proposta: partire dalla Home**, poi Dettaglio, «Da fare», editor; passi **11 → 9 → 10 → 2**, saltando **7** (l'app non è un cruscotto) e **8** (niente grafici). `DESIGN.md` e i file di lavoro delle skill fuori dall'archivio, salvo sì dell'utente. Niente parte senza il sì.
+
 ## Coordinamento con le altre chat dell'utente (Hub, MENTAT, BankIA, PillolAPP) — decisioni dell'utente, 02/12/2026
 - Ognuna fa il proprio lavoro, anche se è un doppione.
 - Nessuna mia attività deve compromettere quella di un'altra chat (mai toccare posta, file o attività altrui).
