@@ -99,6 +99,11 @@ jobs:
           export NODE_PATH="$RUNNER_TEMP/pw/node_modules"
           node test/conteggi-filtri-test.js | tee "$RUNNER_TEMP/conteggi.log"
           grep -q "CONTEGGI E FILTRI: OK" "$RUNNER_TEMP/conteggi.log"
+      - name: Prova di «meno affollamento» (una sola fila di filtri, un pulsante calendario, «Altri cloud», cubo fermo)
+        run: |
+          export NODE_PATH="$RUNNER_TEMP/pw/node_modules"
+          node test/affollamento-test.js | tee "$RUNNER_TEMP/affollamento.log"
+          grep -q "AFFOLLAMENTO: OK" "$RUNNER_TEMP/affollamento.log"
       - name: Prova dell'apertura con poco campo (service worker attivo, server di prova proprio)
         run: |
           export NODE_PATH="$RUNNER_TEMP/pw/node_modules"

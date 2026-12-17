@@ -37,6 +37,8 @@ const { chromium, devices } = require('playwright'); const BASE = process.env.BA
   const idea = id => p.evaluate(id => { const i = S.ideas.find(x => x.id === id); return { ...i, due: isDue(i), blocks: undefined }; }, id);
   const home = () => p.evaluate(() => { document.querySelectorAll('.sheet:not([hidden])').forEach(s => closeSheet(s.id)); if ('due' in S) S.due = false; $('#searchbar').hidden = true; $('#q').value = ''; S.q = ''; S.filter = null; S.status = null; renderList(); });
   const tap = async (sel, ms = 400) => { await p.tap(sel, { timeout: 3000 }); await p.waitForTimeout(ms); };
+  // dalla versione 36 gli stati non sono più una fila di chip: il pulsante «Stato» apre la scelta, poi si tocca lo stato
+  const stato = async (s, ms = 400) => { await tap('#btnStato', 300); await tap(`#statuschips .chip[data-s="${s}"]`, ms); };
   const num = sel => p.evaluate(sel => { const m = (document.querySelector(sel)?.textContent || '').match(/\d+/); return m ? +m[0] : 0; }, sel);
   const todoOpen = () => p.evaluate(() => !$('#todo').hidden);
   const dueSec = () => p.evaluate(() => { const s = document.querySelector('#todoBody .todo-sec.due'); return s ? [...s.querySelectorAll('.idea')].map(x => x.dataset.id) : []; });
@@ -84,7 +86,7 @@ const { chromium, devices } = require('playwright'); const BASE = process.env.BA
   await home();
   // 6. B8: con filtri accesi (categoria e stato in home, categoria in «Da fare»), «Vedi» mostra tutte le idee da riprendere e la chip «Tutte»
   await step('6 «Vedi» con filtri accesi: tutte le idee da riprendere, chip su «Tutte»', async () => {
-    await tap('#chips .chip[data-f="K2"]'); await tap('#statuschips .chip[data-s="corso"]');
+    await tap('#chips .chip[data-f="K2"]'); await stato('corso');
     await tap('#btnTodo', 500); await tap('#todoChips .chip[data-t="K1"]'); await p.evaluate(() => closeSheet('todo')); await p.waitForTimeout(300);
     await tap('#dueBanner', 600);
     const open = await todoOpen(), sec = await dueSec(), all = await p.evaluate(() => S.ideas.filter(isDue).length);
@@ -94,14 +96,15 @@ const { chromium, devices } = require('playwright'); const BASE = process.env.BA
   await home();
   // 7. F19: la ricerca guarda tutte le idee: all'inizio spegne categoria e stato, e si vede (chip su «Tutte», avviso)
   await step('7 ricerca con filtri accesi: trova anche fuori dai filtri, chip tornate su «Tutte» e «Tutti gli stati»', async () => {
-    await tap('#chips .chip[data-f="K1"]'); await tap('#statuschips .chip[data-s="corso"]');
-    await p.evaluate(() => { $('#statuschips').scrollLeft = 200; });
+    await tap('#chips .chip[data-f="K1"]'); await stato('corso');
+    const spostata = await p.evaluate(() => { $('#chips').scrollLeft = 200; return $('#chips').scrollLeft > 0; });
     await tap('#btnSearch', 300); await p.type('#q', 'cucina', { delay: 30 }); await p.waitForTimeout(400);
     const t = await toast();
     const s = await p.evaluate(() => ({ found: !!document.querySelector('#list .idea[data-id="N1"]'),
-      tutte: document.querySelector('#chips .chip.on')?.dataset.f === '', stati: document.querySelector('#statuschips .chip.on')?.dataset.s === '',
-      inVista: $('#chips').scrollLeft === 0 && $('#statuschips').scrollLeft === 0 }));
-    return s.found && s.tutte && s.stati && s.inVista && /filtri tolti/.test(t);
+      tutte: document.querySelector('#chips .chip.on')?.dataset.f === '', stati: document.querySelector('#statuschips .chip.on')?.dataset.s === ''
+        && $('#btnStato').textContent.trim() === 'Stato' && !$('#btnStato').classList.contains('on'),
+      inVista: $('#chips').scrollLeft === 0 }));
+    return s.found && s.tutte && s.stati && spostata && s.inVista && /filtri tolti/.test(t);
   });
   await home();
   // 8. F20: il numero su ogni stato = le idee che si vedono toccandolo (con una categoria scelta e con una ricerca)
@@ -109,10 +112,10 @@ const { chromium, devices } = require('playwright'); const BASE = process.env.BA
     const check = async () => {
       const chips = await p.evaluate(() => [...document.querySelectorAll('#statuschips .chip.st')].map(c => [c.dataset.s, +(c.querySelector('b')?.textContent || 0)]));
       for (const [s, n] of chips) {
-        await tap(`#statuschips .chip[data-s="${s}"]`, 200);
+        await stato(s, 200);
         if (await p.evaluate(() => document.querySelectorAll('#list .idea').length) !== n) return false;
       }
-      await tap('#statuschips .chip[data-s=""]', 200); return true;
+      await stato('', 200); return true;
     };
     await tap('#chips .chip[data-f="K2"]'); const a = await check(); await home();
     await tap('#btnSearch', 300); await p.fill('#q', 'cucina'); await p.waitForTimeout(300); const c = await check();

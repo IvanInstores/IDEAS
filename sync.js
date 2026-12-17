@@ -278,6 +278,7 @@ const Sync = {
   tomb: null,         // { ideas: {id: ts}, cats: {id: ts}, files: [paths da cancellare] }
   busy: false, timer: null, lastAuto: 0,
   log: [], logOpen: false,   // elenco delle ultime sincronizzazioni (solo su questo telefono, mai su Dropbox)
+  othersOpen: false,         // «Altri cloud» aperto (si richiude a ogni apertura delle impostazioni)
 
   get p() { return this.cfg && PROVIDERS[this.cfg.provider]; },
   get on() { return !!(this.cfg?.auth?.refresh && this.p && this.cfg.folder); },
@@ -587,10 +588,20 @@ const Sync = {
           : this.on ? (this.ro ? '' : `<button class="btn" data-sync="switch" data-p="${p.id}"><i data-lucide="arrow-right-left"></i>Passa a ${p.label}</button>`)
           : `<button class="btn primary" data-sync="connect" data-p="${p.id}"><i data-lucide="link"></i>Collega ${p.label}</button>`}
         </div></div>`;
-    }).join('') + plannedList().map(p => `<div class="prov off">
+    });
+    const planned = plannedList().map(p => `<div class="prov off">
         <div class="prov-head"><i data-lucide="cloud-off"></i><b>${p.label}</b><span class="pill">Da attivare</span></div>
-        <p class="hint">${esc(p.note)}</p></div>`).join('');
-    el.innerHTML = rows;
+        <p class="hint">${esc(p.note)}</p></div>`);
+    // con un cloud collegato si vede solo quello; gli altri (messo da parte, da attivare…) stanno sotto «Altri cloud», chiuso.
+    // Senza cloud collegato si vedono tutte le scelte. Cambia solo dove stanno i pulsanti, non cosa fanno.
+    const act = this.on ? available().findIndex(p => p.id === this.cfg.provider) : -1;
+    if (act >= 0) {
+      const others = [...rows.filter((_, k) => k !== act), ...planned];
+      const names = [...available().filter((_, k) => k !== act), ...plannedList()].map(p => p.label).join(', ');
+      el.innerHTML = rows[act] + (others.length ? `<details class="others"${this.othersOpen ? ' open' : ''}>
+        <summary><i data-lucide="chevron-right" class="chev"></i><span><b>Altri cloud</b><small>${esc(names)}</small></span></summary>
+        ${others.join('')}</details>` : '');
+    } else el.innerHTML = rows.join('') + planned.join('');
     icons();
   },
   bind() {
@@ -599,7 +610,12 @@ const Sync = {
       ({ now: () => this.run('manual'), off: () => this.disconnect(), connect: () => this.connect(), switch: () => this.switchTo(b.dataset.p),
          relogin: () => this.p.connect().catch(() => toast('Collegamento non disponibile', null, ERR_MS)) })[b.dataset.sync]();
     };
-    $('#syncPanel').addEventListener('toggle', e => { if (e.target.classList?.contains('synclog')) this.logOpen = e.target.open; }, true);
+    $('#syncPanel').addEventListener('toggle', e => {
+      if (e.target.classList?.contains('synclog')) this.logOpen = e.target.open;
+      if (e.target.classList?.contains('others')) this.othersOpen = e.target.open;
+    }, true);
+    // «Altri cloud» è chiuso ogni volta che si aprono le impostazioni (anche dal banner del backup)
+    $('#btnSettings').addEventListener('click', () => { if (this.othersOpen) { this.othersOpen = false; this.render(); } });
     $('#syncHead').onclick = () => this.run('manual');
   },
 };
