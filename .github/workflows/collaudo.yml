@@ -155,6 +155,8 @@ jobs:
           grep -q "SFUMATURA-FILTRI: OK" "$RUNNER_TEMP/sfumfiltri.log"
           node test/numero-sezioni-test.js | tee "$RUNNER_TEMP/numsez.log"
           grep -q "NUMERO-SEZIONI: OK" "$RUNNER_TEMP/numsez.log"
+          node test/titolo-card-test.js | tee "$RUNNER_TEMP/titcard.log"
+          grep -q "TITOLO-CARD: OK" "$RUNNER_TEMP/titcard.log"
       - name: Prova dell'apertura con poco campo (service worker attivo, server di prova proprio)
         run: |
           export NODE_PATH="$RUNNER_TEMP/pw/node_modules"

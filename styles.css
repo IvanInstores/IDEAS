@@ -180,7 +180,8 @@ svg.lucide { width: 22px; height: 22px; stroke-width: 2; flex: none; }
   letter-spacing: -0.02em; padding-top: 1px; grid-row: span 3;
 }
 .idea .catline { font-size: 12.5px; color: var(--ink-soft); font-weight: 600; display: flex; gap: 6px; align-items: center; }
-.idea h4 { margin: 2px 0 2px; font-size: 16.5px; font-weight: 700; line-height: 1.3; }
+.idea h4 { margin: 2px 0 2px; font-size: 16.5px; font-weight: 700; line-height: 1.3;
+  display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }   /* al massimo 3 righe (un titolo automatico da 90 caratteri ci sta tutto); il titolo intero è nel dettaglio */
 .idea p {
   margin: 0; color: var(--ink-soft); font-size: 14.5px;
   display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
