@@ -21,7 +21,7 @@ const { chromium, devices } = require('playwright'); const BASE = process.env.BA
     const apri = async id => { await p.evaluate(() => document.querySelectorAll('.sheet:not([hidden])').forEach(s => s.id && closeSheet(s.id))); await w(300); await p.evaluate(id => document.querySelector(`.idea[data-id="${id}"]`).click(), id); await w(900); };
     await apri('R1');
     dett.stamp = await p.evaluate(() => { const s = document.getElementById('detStamp'); return { t: s.textContent, b: !!s.querySelector('b'), h: Math.round(s.getBoundingClientRect().height) }; });
-    ok('testata: una riga sola «gio 17 dic 2026 · hh:mm»', /\d{4} · \d{2}:\d{2}$/.test(dett.stamp.t) && !dett.stamp.b && dett.stamp.h <= 22);
+    ok('testata: data e ora in un solo testo «gio 17 dic 2026 · hh:mm», senza il grassetto di prima', /\d{4} · \d{2}:\d{2}$/.test(dett.stamp.t) && !dett.stamp.b && dett.stamp.h <= 40);   // una riga con i caratteri dell'app; con i caratteri di riserva (più larghi, come sul server del collaudo) al massimo due
     ok('in fondo niente «Creata»', !(await p.evaluate(() => /Creata/.test(document.getElementById('detBody').innerText))));
     ok('senza modifiche né storia: nessun paragrafo vuoto in fondo', await p.evaluate(() => !document.querySelector('#detBody .det-meta')));
     const rem = await p.evaluate(() => [...document.querySelectorAll('#detBody [data-rem]')].map(x => x.dataset.rem + ':' + x.textContent.trim()));
