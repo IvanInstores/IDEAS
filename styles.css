@@ -137,7 +137,8 @@ svg.lucide { width: 22px; height: 22px; stroke-width: 2; flex: none; }
 .chips::-webkit-scrollbar { display: none; }
 .chips.sub { padding-top: 0; }
 /* una sola fila: «Stato» fermo a sinistra, le categorie scorrono accanto (sfumano sotto il bordo) */
-.filters { display: flex; align-items: flex-start; padding-left: 16px; }
+.filters { display: flex; align-items: flex-start; padding-left: 16px;
+  position: sticky; top: var(--topbar-h, 66px); z-index: 4; background: var(--paper); padding-bottom: 2px; }   /* resta ferma sotto la testata mentre si scorre */
 .filters .chips { flex: 1; min-width: 0; padding-left: 8px;
   -webkit-mask-image: linear-gradient(to right, transparent, #000 8px); mask-image: linear-gradient(to right, transparent, #000 8px); }
 .chip.stato { margin-top: 6px; gap: 6px; padding-right: 10px; }

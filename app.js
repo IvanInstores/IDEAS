@@ -1240,6 +1240,10 @@ async function seed() {
 }
 (async function boot() {
   icons(); watchOverlays();
+  { // la fila dei filtri resta ferma sotto la testata: si legge l'altezza vera della testata (va a capo su schermi stretti)
+    const tb = document.querySelector('.topbar'), put = () => document.documentElement.style.setProperty('--topbar-h', tb.getBoundingClientRect().height + 'px');
+    put(); if (window.ResizeObserver) new ResizeObserver(put).observe(tb); else addEventListener('resize', put);
+  }
   try { await DB.open(); }
   catch { $('#list').innerHTML = '<div class="empty"><h2>Memoria non disponibile</h2><p>Apri l’app fuori dalla navigazione privata.</p></div>'; return; }
   S.cats = await DB.all('cats');

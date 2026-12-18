@@ -141,6 +141,8 @@ jobs:
           grep -q "TESTATA: OK" "$RUNNER_TEMP/testata.log"
           node test/numero-testata-test.js | tee "$RUNNER_TEMP/numero.log"
           grep -q "NUMERO-TESTATA: OK" "$RUNNER_TEMP/numero.log"
+          node test/filtri-fissi-test.js | tee "$RUNNER_TEMP/filtri.log"
+          grep -q "FILTRI-FISSI: OK" "$RUNNER_TEMP/filtri.log"
       - name: Prova dell'apertura con poco campo (service worker attivo, server di prova proprio)
         run: |
           export NODE_PATH="$RUNNER_TEMP/pw/node_modules"
