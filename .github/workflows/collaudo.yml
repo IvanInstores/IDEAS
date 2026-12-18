@@ -143,6 +143,8 @@ jobs:
           grep -q "NUMERO-TESTATA: OK" "$RUNNER_TEMP/numero.log"
           node test/filtri-fissi-test.js | tee "$RUNNER_TEMP/filtri.log"
           grep -q "FILTRI-FISSI: OK" "$RUNNER_TEMP/filtri.log"
+          node test/elimina-distante-test.js | tee "$RUNNER_TEMP/elimina.log"
+          grep -q "ELIMINA-DISTANTE: OK" "$RUNNER_TEMP/elimina.log"
       - name: Prova dell'apertura con poco campo (service worker attivo, server di prova proprio)
         run: |
           export NODE_PATH="$RUNNER_TEMP/pw/node_modules"
