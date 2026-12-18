@@ -75,7 +75,7 @@ button { cursor: pointer; border: 0; background: none; }
 textarea:focus-visible { outline-color: var(--spark); }
 html.kbd .title-input:focus-visible, html.kbd textarea:focus-visible, html.kbd .dlg input:focus-visible, html.kbd .wiz-new input:focus-visible { outline: 3px solid var(--focus); }
 /* campi dentro una «pillola» (ricerca, categoria, stato, ripetizione): l'anello va attorno alla pillola */
-html.kbd .searchbar:has(input:focus-visible), .cat-select:has(select:focus-visible), .rem-repeat:has(select:focus-visible) { outline: 3px solid var(--focus); outline-offset: 2px; }
+html.kbd .searchbar:has(input:focus-visible), html.kbd .cat-select:has(select:focus-visible), html.kbd .rem-repeat:has(select:focus-visible) { outline: 3px solid var(--focus); outline-offset: 2px; }
 .searchbar input:focus-visible, .cat-select select:focus-visible, .rem-repeat select:focus-visible { outline: none; }
 /* su fondi scuri o sempre bianchi l'anello cambia colore per restare visibile */
 .backup-banner :focus-visible, .toast :focus-visible { outline-color: var(--paper); }
@@ -301,7 +301,7 @@ body::after {
   /* va a capo e cresce (è un campo di più righe): niente riquadro, niente maniglia */
   display: block; resize: none; overflow: hidden; min-height: 0; line-height: 1.2; padding: 7px 0 12px; border-radius: 0; box-shadow: none;
 }
-.title-input::placeholder { color: var(--ink-soft); opacity: .55; }
+.title-input::placeholder, #cmpText::placeholder { color: var(--ink-soft); opacity: 1; }
 .cat-select {
   display: inline-flex; align-items: center; gap: 8px; max-width: 100%;
   background: var(--card); border: 1.5px solid var(--line); border-radius: 99px; padding: 0 6px 0 12px; min-height: 44px;
@@ -324,6 +324,7 @@ textarea {
 }
 @keyframes popIn { from { transform: perspective(600px) rotateY(-70deg) scale(.8); opacity: 0; } }
 .block img, .block video { width: 100%; height: 140px; object-fit: cover; display: block; }
+.block.drawing img { object-fit: contain; background: #fff; padding: 36px 8px 6px; }   /* il disegno si vede tutto (è verticale come lo schermo), sotto le etichette */
 .block audio { width: calc(100% - 16px); margin: 34px 8px 12px; }
 .block.audio { grid-column: 1 / -1; }
 .block .kind {
@@ -354,7 +355,12 @@ textarea {
 html.kb-open .toolbar { padding-block: 4px; }
 html.kb-open .tool { padding: 10px 0; min-height: 44px; justify-content: center; }
 html.kb-open .tool span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.tool.live { color: var(--coral); }
+.tool.live { background: var(--coral-bg); color: #fff; }
+/* dettatura in corso: riga «In ascolto» sotto il testo finché non arriva la prima parola */
+.listening .interim:empty { display: flex; align-items: center; gap: 8px; }
+.listening .interim:empty::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--coral); animation: pulse 1s ease-in-out infinite; }
+.listening .interim:empty::after { content: 'In ascolto… parla pure'; }
+@media (prefers-reduced-motion: reduce) { .listening .interim:empty::before { animation: none; } }
 .tool.live svg { animation: pulse 1s ease-in-out infinite; }
 .tool:disabled { opacity: .35; }
 /* scorciatoie «Foto» e «Detta» dell'icona: il pulsante da toccare in risalto, con l'invito sopra la barra */
@@ -409,7 +415,13 @@ html.kb-open .tool span { position: absolute; width: 1px; height: 1px; overflow:
 .swatches { display: flex; gap: 8px; flex-wrap: wrap; }
 .sw { width: 32px; height: 32px; border-radius: 50%; background: var(--c); border: 3px solid transparent; box-shadow: inset 0 0 0 1px rgba(0,0,0,.12); }
 .sw.on { border-color: #2F4B6E; box-shadow: 0 0 0 2px #fff inset; }
-.sizes { display: flex; gap: 6px; }
+.draw .sw { display: grid; place-items: center; color: #2F4B6E; }
+.draw .sw svg { width: 16px; height: 16px; }
+.sizes { display: flex; gap: 8px; }
+.draw .swatches { gap: 12px; }
+.draw .sw, .sz { position: relative; }
+.draw .sw::before, .sz::before { content: ''; position: absolute; inset: -4px; border-radius: 50%; }
+.draw .sw::before { inset: -9px; }   /* il pallino ha un bordo di 3 px: dal bordo interno servono 9 px per arrivare a 44 */
 .sz { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: #fff; }
 .sz span { background: #2F4B6E; border-radius: 50%; display: block; }
 .sz.on { outline: 2px solid #2F4B6E; }
