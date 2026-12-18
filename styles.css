@@ -490,8 +490,11 @@ dialog::backdrop { background: rgba(16,24,43,.5); }
 .meta-row > [hidden] { display: none; }
 .meta-row.more-r { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 40px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 40px), transparent); }
 .remind-btn { padding: 10px 14px 10px 12px; font-weight: 600; }
-.remind-btn.set { border-color: var(--coral); color: var(--coral); }
-.remind-btn.set svg { color: var(--coral); }
+/* promemoria impostato: futuro in inchiostro; bordeaux solo se scaduto (classe «due», come nelle card) */
+.remind-btn.set { border-color: var(--ink-soft); color: var(--ink); }
+.remind-btn.set svg { color: var(--ink); }
+.remind-btn.set.due { border-color: var(--coral); color: var(--coral); }
+.remind-btn.set.due svg { color: var(--coral); }
 .det-section { margin: 22px 0 0; }
 .det-section h3 { font-size: 14px; color: var(--ink-soft); margin: 0 0 8px; font-weight: 700; }
 .status-pills, .rem-actions { display: flex; flex-wrap: wrap; gap: 8px; }

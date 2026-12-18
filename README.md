@@ -144,6 +144,7 @@ node test/titolo-card-test.js       # titolo della card al massimo 3 righe (Home
 node test/titolo-editor-test.js     # editor: titolo che va a capo (anche una parola lunghissima), Invio porta al testo, testo che si allunga, idea nuova vuota come prima
 node test/spazio-tastiera-test.js   # editor su Android (pagina che si accorcia): pillole su una riga (Categoria, Promemoria, Stato), barra senza scritte con la tastiera aperta (≥ 44 px, nomi letti), spazio per scrivere ≥ 190 px
 node test/annulla-allegato-test.js  # editor: × sugli allegati toccabile su 44 px, «Foto tolta · Annulla» rimette l'allegato al suo posto, avviso tolto alla chiusura
+node test/promemoria-editor-test.js # editor: pillola del promemoria in inchiostro se futuro (bordo ≥ 3:1), bordeaux con campanella che suona solo se scaduto (chiaro e scuro)
 node test/apertura-test.js         # apertura con poco campo e aggiornamenti (service worker attivo; server proprio su 8766)
 node test/worker-gtoken-test.js    # passaggio /gtoken del server (Google finto)
 ```

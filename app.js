@@ -990,8 +990,9 @@ function pickReminder(current, repeat) {
 function renderCmpRemind() {
   const has = RC.active(draft);
   keepDraft();
-  $('#cmpRemind').innerHTML = `<i data-lucide="${has ? (draft.remindRepeat ? 'repeat' : 'bell') : 'bell-plus'}"></i><span>${has ? esc(fmtRemind(draft.remindAt)) + (draft.remindRepeat ? ' · ' + esc(RC.repeatLabel(draft.remindRepeat).toLowerCase()) : '') : 'Promemoria'}</span>`;
-  $('#cmpRemind').classList.toggle('set', !!has);
+  const due = has && isDue(draft);
+  $('#cmpRemind').innerHTML = `<i data-lucide="${has ? (due ? 'bell-ring' : draft.remindRepeat ? 'repeat' : 'bell') : 'bell-plus'}"></i><span>${has ? esc(fmtRemind(draft.remindAt)) + (draft.remindRepeat ? ' · ' + esc(RC.repeatLabel(draft.remindRepeat).toLowerCase()) : '') : 'Promemoria'}</span>`;
+  $('#cmpRemind').classList.toggle('set', !!has); $('#cmpRemind').classList.toggle('due', !!due);
   icons();
 }
 function applyReminder(i, r) {
