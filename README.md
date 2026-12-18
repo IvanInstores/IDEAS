@@ -146,6 +146,7 @@ node test/spazio-tastiera-test.js   # editor su Android (pagina che si accorcia)
 node test/annulla-allegato-test.js  # editor: × sugli allegati toccabile su 44 px, «Foto tolta · Annulla» rimette l'allegato al suo posto, avviso tolto alla chiusura
 node test/promemoria-editor-test.js # editor: pillola del promemoria in inchiostro se futuro (bordo ≥ 3:1), bordeaux con campanella che suona solo se scaduto (chiaro e scuro)
 node test/editor-ritocchi-test.js   # editor, punti 5-11: «Cancella tutto» col cestino e Annulla, «Gomma», spessore iniziale scelto, pallini del disegno su 44 px, anello di Ripetizione solo da tastiera, miniatura del disegno intera, segnaposto ≥ 4,5:1, dettatura «Stop» e «In ascolto», niente avviso dei promemoria con l'editor aperto, nomi per i lettori di schermo, focus che torna al pulsante (Android simulato)
+node test/dafare-data-test.js       # Da fare: «creata» in piccolo sopra la data delle card (≥ 4,5:1, su una riga), letta «creata …» con il promemoria; in Home data senza «creata»
 node test/apertura-test.js         # apertura con poco campo e aggiornamenti (service worker attivo; server proprio su 8766)
 node test/worker-gtoken-test.js    # passaggio /gtoken del server (Google finto)
 ```

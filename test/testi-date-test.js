@@ -42,7 +42,7 @@ const DETTATA = 'Proporre ai venditori una gara mensile sulle vendite delle cuci
   ok('F.1 niente maiuscola a metà frase: «prossimo domani 09:00 · rimandato a oggi 11:00»', c4 === 'Ogni settimana · prossimo domani 09:00 · rimandato a oggi 11:00');
 
   await p.evaluate(() => openTodo()); await p.waitForTimeout(300);
-  const td = id => p.evaluate(id => { const c = document.querySelector(`#todoBody .idea[data-id="${id}"]`); return { nota: c?.querySelector('.stale')?.textContent || '', data: c?.querySelector('.time')?.textContent || '' }; }, id);
+  const td = id => p.evaluate(id => { const c = document.querySelector(`#todoBody .idea[data-id="${id}"]`); return { nota: c?.querySelector('.stale')?.textContent || '', data: c?.querySelector('.time')?.lastChild?.textContent || '' }; }, id);
   const t = {}; for (const id of ['T1', 'T2', 'T3', 'T4', 'T5']) t[id] = await td(id);
   ok('B5.1 Da fare: oltre i 60 giorni mesi o anni («da 3 anni», «da 1 anno», «da 3 mesi»), sotto restano i giorni', t.T1.nota === 'In corso da 3 anni' && t.T2.nota === 'In valutazione da 1 anno'
     && t.T3.nota === 'In corso da 3 mesi' && t.T4.nota === 'In valutazione da 1 giorno' && t.T5.nota === 'In corso da 45 giorni');

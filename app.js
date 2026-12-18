@@ -301,7 +301,7 @@ function tryOther() {
   const a = [S.filter && 'un’altra categoria', S.status && 'un altro stato', S.q && 'un’altra parola'].filter(Boolean);
   return a.length ? 'Prova ' + (a.length > 1 ? a.slice(0, -1).join(', ') + ' o ' + a[a.length - 1] : a[0]) + '.' : '';
 }
-function cardHtml(i, enterId, timeLabel, note) {
+function cardHtml(i, enterId, timeLabel, note, timeTag = '') {   // timeTag: parolina sopra la data (es. «creata» in Da fare)
   const cat = ideaCat(i), col = catColor(cat);
   const sp = splitText(i.text);
   const title = i.title || sp.head || mediaTitle(i);
@@ -310,9 +310,9 @@ function cardHtml(i, enterId, timeLabel, note) {
   const counts = countBlocks(i);
   // nome breve per i lettori di schermo (senza, la card veniva letta per intero, fino a ~3000 caratteri)
   const short = [...title].length > 80 ? [...title].slice(0, 80).join('').trimEnd() + '…' : title;
-  const name = [short, cat ? catPath(cat) : 'Senza categoria', statusOf(i.status).label, isDue(i) ? 'da riprendere' : '', timeLabel || fmtTime(i.createdAt)].filter(Boolean).join(', ');
+  const name = [short, cat ? catPath(cat) : 'Senza categoria', statusOf(i.status).label, isDue(i) ? 'da riprendere' : '', RC.active(i) ? 'promemoria ' + remindText(i) : '', (timeTag ? timeTag + ' ' : '') + (timeLabel || fmtTime(i.createdAt))].filter(Boolean).join(', ');
   return `<button class="idea ${i.id === enterId ? 'enter' : ''}" data-id="${i.id}" aria-label="${esc(name)}" ${col ? `style="--c:${col}"` : ''}>
-      <span class="time">${esc(timeLabel || fmtTime(i.createdAt))}</span>
+      <span class="time">${timeTag ? `<small>${esc(timeTag)}</small>` : ''}${esc(timeLabel || fmtTime(i.createdAt))}</span>
       <span class="catline"><span class="cl">${cat ? `<span class="dot" style="--c:${col}"></span>${esc(catPath(cat))}` : 'Senza categoria'}</span>${statusBadge(i)}</span>
       <h4>${esc(title)}</h4>
       ${body ? `<p>${esc(body)}</p>` : ''}
@@ -366,7 +366,7 @@ function renderTodo() {
   ].filter(x => x[2].length);
   $('#todoBody').innerHTML = sections.length ? sections.map(([ic, t, items, cls]) =>
     `<div class="todo-sec ${cls}"><h3><i data-lucide="${ic}"></i>${t}<span class="sr">, </span><span class="n">${items.length}</span></h3>
-     ${items.map(i => cardHtml(i, null, short(i.createdAt), cls === 'due' || nextIds.has(i.id) ? '' : note(i))).join('')}</div>`).join('')
+     ${items.map(i => cardHtml(i, null, short(i.createdAt), cls === 'due' || nextIds.has(i.id) ? '' : note(i), 'creata')).join('')}</div>`).join('')
     : `<div class="empty"><div class="bulb"><i data-lucide="list-checks"></i></div><h2>Niente da fare</h2>
        <p>Qui compaiono le idee In valutazione e In corso e i promemoria da riprendere.</p></div>`;
   icons();

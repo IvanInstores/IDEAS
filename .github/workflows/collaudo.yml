@@ -167,6 +167,8 @@ jobs:
           grep -q "PROMEMORIA-EDITOR: OK" "$RUNNER_TEMP/premed.log"
           node test/editor-ritocchi-test.js | tee "$RUNNER_TEMP/editrit.log"
           grep -q "EDITOR-RITOCCHI: OK" "$RUNNER_TEMP/editrit.log"
+          node test/dafare-data-test.js | tee "$RUNNER_TEMP/dafdata.log"
+          grep -q "DAFARE-DATA: OK" "$RUNNER_TEMP/dafdata.log"
       - name: Prova dell'apertura con poco campo (service worker attivo, server di prova proprio)
         run: |
           export NODE_PATH="$RUNNER_TEMP/pw/node_modules"
