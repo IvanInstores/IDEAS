@@ -1247,6 +1247,13 @@ async function seed() {
 }
 (async function boot() {
   icons(); watchOverlays();
+  // righe di filtri che scorrono: se a destra c'è ancora qualcosa, l'ultimo chip sfuma sul bordo (classe «more-r»); a fine corsa o senza scorrimento niente sfumatura
+  for (const row of [$('#chips'), $('#todoChips')]) {
+    const upd = () => row.classList.toggle('more-r', row.scrollWidth > row.clientWidth + 1 && row.scrollLeft + row.clientWidth < row.scrollWidth - 2);
+    row.addEventListener('scroll', upd, { passive: true }); new MutationObserver(upd).observe(row, { childList: true });
+    if (window.ResizeObserver) new ResizeObserver(upd).observe(row); else addEventListener('resize', upd);
+    upd();
+  }
   { // la fila dei filtri resta ferma sotto la testata: si legge l'altezza vera della testata (va a capo su schermi stretti)
     const tb = document.querySelector('.topbar'), put = () => document.documentElement.style.setProperty('--topbar-h', tb.getBoundingClientRect().height + 'px');
     put(); if (window.ResizeObserver) new ResizeObserver(put).observe(tb); else addEventListener('resize', put);

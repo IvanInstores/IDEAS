@@ -138,6 +138,7 @@ node test/elimina-distante-test.js   # Dettaglio: cestino staccato dalla matita 
 node test/promemoria-scaduto-test.js # Dettaglio: promemoria scaduto («Visto / Rimanda») prima dello Stato; con promemoria futuro o assente ordine di sempre
 node test/allegati-nomi-test.js      # Dettaglio: nomi degli allegati per i lettori di schermo («Foto 2 di 3», «Registrazione audio», «Video»)
 node test/dettaglio-ritocchi-test.js # Dettaglio: data in testata su una riga, niente «Creata» in fondo, «Cambia ora», foto a tutto schermo (X, tocco, Esc, gesto indietro)
+node test/sfumatura-filtri-test.js   # righe di filtri (Home e Da fare): sfumatura a destra finché c'è altro da scorrere, non a fine corsa né senza scorrimento
 node test/apertura-test.js         # apertura con poco campo e aggiornamenti (service worker attivo; server proprio su 8766)
 node test/worker-gtoken-test.js    # passaggio /gtoken del server (Google finto)
 ```
