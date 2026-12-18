@@ -139,6 +139,7 @@ node test/promemoria-scaduto-test.js # Dettaglio: promemoria scaduto («Visto / 
 node test/allegati-nomi-test.js      # Dettaglio: nomi degli allegati per i lettori di schermo («Foto 2 di 3», «Registrazione audio», «Video»)
 node test/dettaglio-ritocchi-test.js # Dettaglio: data in testata su una riga, niente «Creata» in fondo, «Cambia ora», foto a tutto schermo (X, tocco, Esc, gesto indietro)
 node test/sfumatura-filtri-test.js   # righe di filtri (Home e Da fare): sfumatura a destra finché c'è altro da scorrere, non a fine corsa né senza scorrimento
+node test/numero-sezioni-test.js     # Da fare: numero delle sezioni in pastiglia leggibile (≥ 4,5:1, chiaro e scuro), rosso per «Da riprendere ora», letto «Titolo, N»
 node test/apertura-test.js         # apertura con poco campo e aggiornamenti (service worker attivo; server proprio su 8766)
 node test/worker-gtoken-test.js    # passaggio /gtoken del server (Google finto)
 ```
