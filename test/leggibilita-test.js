@@ -83,7 +83,7 @@ const AIUTO = () => {
     await p.evaluate(() => openComposer()); await w(500);
     await p.focus('#cmpSave'); await p.keyboard.press('Tab'); const f2 = await anello();
     await p.keyboard.press('Tab'); const f3 = await anello('.cat-select');
-    await p.focus('#cmpRemind'); await p.keyboard.press('Tab'); const f4 = await anello();
+    await p.focus('#cmpStatus'); await p.keyboard.press('Tab'); const f4 = await anello();   // dalla v45 lo Stato è l'ultima pillola prima del testo
     ok(`2 focus da tastiera sui campi dell'editor: ${f2.chi} ${f2.contrasto}:1, categoria ${f3.contrasto}:1, ${f4.chi} ${f4.contrasto}:1 (≥ 3:1)`, f2.chi === 'cmpTitle' && f4.chi === 'cmpText' && [f2, f3, f4].every(f => f.stile !== 'none' && f.contrasto >= 3));
     await p.tap('#cmpTitle'); const f6 = await anello(); await p.tap('#cmpText'); const f7 = await p.evaluate(() => getComputedStyle($('#cmpText')).outlineColor);
     ok('2 col dito i campi restano come prima (titolo senza anello, testo col bordo ocra)', f6.chi === 'cmpTitle' && f6.stile === 'none' && f7 === 'rgb(201, 162, 75)');
