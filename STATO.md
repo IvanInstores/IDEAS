@@ -143,16 +143,18 @@ App per smartphone (web app installabile) per raccogliere idee: testo, dettatura
 
 65. (18/12) L'utente: **«V49 ok»**: v49 provata sul telefono, ok.
 
+66. (18/12) «Da fare», 4 dettagli piccoli provati a schermo (vuoto senza invito, filtro che torna a «Tutte», avviso sopra una card, 14 allegati su due righe): nessuno è un vero difetto (pagina con le 4 schermate). L'utente: **«Chiudi senza modifiche»**. Non riproporli.
+
 ## Cose aperte, in ordine
 1. **Sequenza di 11 skill**: passo 11 fatto su Home, Dettaglio, «Da fare» (v43) ed **editor completo** (correzioni 1-4 v44-v47, punti 5-11 v48). Gomma vera: risolta (il pallino bianco è la gomma, decisione 56). «Salva» solo in alto (decisione 60), niente Esc (decisione 61): editor chiuso. Poi passo **9** (fix-layout-shift), **10** (interrupt-ui), **11 finale** su tutta l'app. Saltati 7 e 8.
-2. **«Da fare», ancora aperto**: (a) ~~data a sinistra~~ fatto: «creata» (v49, decisione 62); (b) dettagli piccoli (tolti quelli da tastiera, decisione 61): vuoto senza invito, filtro categoria che si azzera in silenzio, toast «Hai un'idea da riprendere» che può coprire una card, miniature/contatori su due righe con 14 allegati. Domande di sostanza lasciate senza risposta: ordine di «Prossimi promemoria» (ricorrenti separati?), «Visto/Rimanda» dalla lista (funzione nuova), idee ferme da molto che salgono di priorità. Non decisi: «ogni mese» dal 31 resta sul 28 dopo febbraio (proposta: lasciare così); pallini ocra/rosa antico/tortora sotto 3:1 sul bianco.
+2. **«Da fare»**: data con «creata» fatta (v49, decisione 62); i 4 dettagli piccoli chiusi senza modifiche (decisione 66). Restano solo idee di funzioni nuove, da riproporre solo se l'utente lo chiede: ordine di «Prossimi promemoria» (ricorrenti separati?), «Visto/Rimanda» dalla lista (funzione nuova), idee ferme da molto che salgono di priorità. Non decisi: «ogni mese» dal 31 resta sul 28 dopo febbraio (proposta: lasciare così); pallini ocra/rosa antico/tortora sotto 3:1 sul bianco.
 3. **Chiave Cloudflare**: scade il **15/12/2027**; prima di allora rifarla (stessa procedura del 15/12). Promemoria nel calendario Google **personale** dell'utente (notifiche predefinite di quel calendario): **15/11/2027 ore 9**. Serve **solo per ripubblicare** il server: se scade, promemoria e accesso a Drive continuano a funzionare (il 15/12 avevo detto il contrario: sbagliato, corretto).
 4. **Dipendenza nuova da sapere**: la sincronizzazione con Google Drive passa dal server Cloudflare a ogni rinnovo dell'accesso (circa ogni ora). Se il server è fermo, la sincronizzazione si ferma (le idee restano sul telefono). Dal 15/12 il controllo giornaliero «sito risponde» verifica anche `/gtoken` (segreto giusto, Client ID uguale, altri siti rifiutati): un guasto arriva come errore su GitHub.
 5. **Controlli giornalieri di GitHub**: in un archivio pubblico GitHub li spegne dopo 60 giorni senza modifiche (supposto dalla documentazione: dal 15/12 sarebbe circa il 13/02/2027). Si riattivano da Actions → «Sito risponde» → «Enable workflow». Promemoria nel calendario Google **personale** dell'utente (notifiche predefinite di quel calendario): **10/02/2027 ore 9**.
 6. ~~Nome di persona nei file di memoria~~ **fatto** (17/12, decisione 33): sostituito con «l'utente».
 
 ## Prossimo passo
-**v49 online e ok sul telefono (18/12).** Prossimo: i dettagli piccoli di «Da fare» (cose aperte 2b) e i passi **9**, **10** e **11 finale** su tutta l'app.
+**v49 online e ok (18/12); «Da fare» chiuso.** Prossimo: passo **9** (fix-layout-shift: niente salti della pagina mentre carica; rete lenta, 390 px, video prima/dopo), poi **10** (interrupt-ui) e **11 finale** su tutta l'app.
 
 ## Cosa deve fare l'utente
 0. Segnalare qualsiasi cosa strana della v49; se serve si torna alla v48 annullando un solo commit (`57b3de3`).
