@@ -275,6 +275,7 @@ body::after {
   border-bottom: 1px solid var(--line);
 }
 .sheet-title { font-family: var(--display); font-weight: 700; font-size: 20px; letter-spacing: -0.02em; text-align: center; margin: 0; line-height: 1.45; }
+#detDelete { margin-left: 16px; }   /* «Elimina» staccato dagli altri: il pollice non lo prende per sbaglio */
 .stamp { text-align: center; font-size: 13px; font-weight: 600; color: var(--ink-soft); line-height: 1.25; }
 .stamp b { display: block; color: var(--ink); font-family: var(--display); font-size: 17px; letter-spacing: -0.01em; }
 .sheet-body { flex: 1; overflow-y: auto; overscroll-behavior: contain; padding: 16px 16px 32px; }
@@ -601,6 +602,7 @@ dialog::backdrop { background: rgba(16,24,43,.5); }
   .sheet-head .stamp { grid-column: 1 / -1; grid-row: 2; }
   .sheet-head > :last-child { justify-self: end; }
   .sheet-head .row { gap: 0; }
+  #detDelete { margin-left: 8px; }
   .sheet-title { min-width: 0; overflow-wrap: anywhere; }
   .toolbar { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .rem-presets .chip { white-space: normal; flex-wrap: wrap; text-align: left; }

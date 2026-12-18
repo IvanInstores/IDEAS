@@ -134,6 +134,7 @@ node test/zone-tocco-test.js          # tutti i pulsanti, filtri e selettori di 
 node test/testata-test.js             # testata quasi opaca: un riquadro rosso dietro non si intravede (chiaro e scuro)
 node test/numero-testata-test.js     # numero accanto a «Idee»: conta tutte le idee, ha il nome «N idee in tutto» per i lettori di schermo
 node test/filtri-fissi-test.js       # fila dei filtri ferma sotto la testata scorrendo (390 e 320 px, chiaro e scuro), toccabile, pagina non più larga
+node test/elimina-distante-test.js   # Dettaglio: cestino staccato dalla matita (16 px a 390, 8 px a 320), 44×44, conferma ancora chiesta
 node test/apertura-test.js         # apertura con poco campo e aggiornamenti (service worker attivo; server proprio su 8766)
 node test/worker-gtoken-test.js    # passaggio /gtoken del server (Google finto)
 ```
