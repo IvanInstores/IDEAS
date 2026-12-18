@@ -298,6 +298,8 @@ body::after {
   width: 100%; border: 0; background: none;
   font-family: var(--display); font-weight: 700; font-size: 26px; letter-spacing: -0.025em;
   padding: 4px 0 8px;
+  /* va a capo e cresce (è un campo di più righe): niente riquadro, niente maniglia */
+  display: block; resize: none; overflow: hidden; min-height: 0; line-height: 1.2; padding: 7px 0 12px; border-radius: 0; box-shadow: none;
 }
 .title-input::placeholder { color: var(--ink-soft); opacity: .55; }
 .cat-select {
@@ -309,7 +311,7 @@ body::after {
 .text-wrap { margin-top: 14px; position: relative; }
 textarea {
   width: 100%; border: 0; resize: none; background: var(--card);
-  border-radius: var(--r-md); padding: 14px; min-height: 140px; font-size: 17px; line-height: 1.5;
+  border-radius: var(--r-md); padding: 14px; min-height: 140px; font-size: 17px; line-height: 1.5; overflow: hidden;
   box-shadow: var(--shadow);
 }
 .interim { color: var(--sage); font-style: italic; padding: 6px 4px 0; min-height: 0; font-size: 15px; }

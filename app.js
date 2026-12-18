@@ -430,6 +430,8 @@ function catOptions(sel) {
   return `<option value="">Senza categoria</option>` + flatTree().map(({ c, depth }) =>
     `<option value="${c.id}" ${c.id === sel ? 'selected' : ''}>${' '.repeat(depth)}${depth ? '↳ ' : ''}${esc(c.name)}</option>`).join('');
 }
+// titolo e testo dell'editor crescono con il contenuto: la pagina scorre una volta sola
+function fitCmp() { for (const el of [$('#cmpTitle'), $('#cmpText')]) { el.style.height = 'auto'; el.style.height = el.scrollHeight + 'px'; } }
 function openComposer(idea = null, preset = null) {
   stopDictation(); uninvite();
   editingId = idea?.id || null;
@@ -443,7 +445,7 @@ function openComposer(idea = null, preset = null) {
   updateStamp();
   renderBlocks();
   cmpStart = cmpState();
-  openSheet('composer');
+  openSheet('composer'); fitCmp();
   if (preset) preset();
   else if (!idea) setTimeout(() => $('#cmpText').focus(), 350);
 }
@@ -555,7 +557,7 @@ async function resumeDraft() {
   openComposer(orig || null);
   draft = { ...s.idea, blocks: blocks.map(b => ({ ...b })) };
   if (!orig && s.editingId) draft.id = uid(); // idea eliminata nel frattempo: torna come idea nuova
-  $('#cmpTitle').value = s.form.title; $('#cmpText').value = s.form.text;
+  $('#cmpTitle').value = s.form.title; $('#cmpText').value = s.form.text; fitCmp();
   $('#cmpCat').innerHTML = catOptions(s.form.catId); $('#cmpStatus').value = s.form.status;
   updateStamp(); renderCmpRemind(); renderBlocks(); storeDraft();
   toast(orig ? 'Riprese le modifiche che non avevi salvato' : 'Ripresa l’idea che non avevi salvato');
@@ -573,7 +575,7 @@ function startDictation() {
       const r = e.results[k];
       if (r.isFinal) {
         const ta = $('#cmpText'), t = r[0].transcript.trim();
-        ta.value = (ta.value ? ta.value.replace(/\s*$/, ' ') : '') + t.charAt(0).toUpperCase() + t.slice(1); keepDraft();
+        ta.value = (ta.value ? ta.value.replace(/\s*$/, ' ') : '') + t.charAt(0).toUpperCase() + t.slice(1); fitCmp(); keepDraft();
       } else interim += r[0].transcript;
     }
     $('#interim').textContent = interim;
@@ -1123,6 +1125,10 @@ function bind() {
   $('#tVideo').onclick = () => $('#inVideo').click();
   $('#tFile').onclick = () => $('#inFile').click();
   $('#composer .toolbar').addEventListener('click', uninvite); $('#cmpText').addEventListener('input', uninvite);
+  $('#cmpText').addEventListener('input', fitCmp);
+  // titolo: niente a-capo (Invio porta al testo; un a-capo incollato diventa spazio)
+  $('#cmpTitle').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('#cmpText').focus(); } });
+  $('#cmpTitle').addEventListener('input', e => { const t = e.target; if (/\n/.test(t.value)) t.value = t.value.replace(/\s*\n\s*/g, ' '); fitCmp(); });
   const onFiles = e => {
     for (const f of e.target.files) {
       const t = f.type.startsWith('video') ? 'video' : f.type.startsWith('audio') ? 'audio' : f.type.startsWith('image') ? 'image' : null;

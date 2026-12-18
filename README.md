@@ -141,6 +141,7 @@ node test/dettaglio-ritocchi-test.js # Dettaglio: data in testata su una riga, n
 node test/sfumatura-filtri-test.js   # righe di filtri (Home e Da fare): sfumatura a destra finché c'è altro da scorrere, non a fine corsa né senza scorrimento
 node test/numero-sezioni-test.js     # Da fare: numero delle sezioni in pastiglia leggibile (≥ 4,5:1, chiaro e scuro), rosso per «Da riprendere ora», letto «Titolo, N»
 node test/titolo-card-test.js       # titolo della card al massimo 3 righe (Home e Da fare), titolo automatico da 90 caratteri letto tutto, titolo intero nel Dettaglio
+node test/titolo-editor-test.js     # editor: titolo che va a capo (anche una parola lunghissima), Invio porta al testo, testo che si allunga, idea nuova vuota come prima
 node test/apertura-test.js         # apertura con poco campo e aggiornamenti (service worker attivo; server proprio su 8766)
 node test/worker-gtoken-test.js    # passaggio /gtoken del server (Google finto)
 ```
