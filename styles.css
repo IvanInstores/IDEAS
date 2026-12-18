@@ -268,7 +268,7 @@ body::after {
   from { transform: perspective(900px) rotateX(14deg) translateY(60%); opacity: 0; }
   to { transform: none; opacity: 1; }
 }
-.sheet.leaving { animation: sheetOut .45s cubic-bezier(.5,0,.7,.4) both; }
+.sheet.leaving { animation: sheetOut .45s cubic-bezier(.5,0,.7,.4) both; pointer-events: none; }   /* mentre esce non prende i tocchi: vanno alla pagina sotto */
 @keyframes sheetOut {
   to { transform: perspective(900px) rotateX(-28deg) translateY(30%) scale(.7); opacity: 0; }
 }
