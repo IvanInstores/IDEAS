@@ -516,7 +516,11 @@ dialog::backdrop { background: rgba(16,24,43,.5); }
 #todoBody { padding-top: 6px; }
 .todo-sec h3 { display: flex; align-items: center; gap: 8px; font-family: var(--display); font-size: 19px; letter-spacing: -0.02em; margin: 18px 4px 10px; }
 .todo-sec h3 svg { width: 20px; height: 20px; color: var(--ink-soft); }
-.todo-sec h3 span { font-family: var(--body); font-size: 13px; font-weight: 800; color: var(--ink-soft); }
+.todo-sec h3 .n { font-family: var(--body); font-size: 14px; font-weight: 800; color: var(--ink); line-height: 1;
+  min-width: 26px; height: 26px; padding: 0 8px; border-radius: 99px; display: inline-grid; place-items: center;
+  background: color-mix(in srgb, currentColor 12%, transparent); }   /* il numero sta in una pastiglia, nel colore della sezione */
+.todo-sec.due h3 .n { color: var(--coral); }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }   /* solo per i lettori di schermo */
 .todo-sec.due h3, .todo-sec.due h3 svg { color: var(--coral); }
 #todoBody .idea .time { font-size: 15px; }
 .idea .stale { grid-column: 2; margin-top: 8px; font-size: 12.5px; font-weight: 700; color: var(--ink-soft); }

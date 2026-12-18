@@ -362,7 +362,7 @@ function renderTodo() {
     ['scale', 'In valutazione', rest('valutazione'), ''],
   ].filter(x => x[2].length);
   $('#todoBody').innerHTML = sections.length ? sections.map(([ic, t, items, cls]) =>
-    `<div class="todo-sec ${cls}"><h3><i data-lucide="${ic}"></i>${t}<span>${items.length}</span></h3>
+    `<div class="todo-sec ${cls}"><h3><i data-lucide="${ic}"></i>${t}<span class="sr">, </span><span class="n">${items.length}</span></h3>
      ${items.map(i => cardHtml(i, null, short(i.createdAt), cls === 'due' || nextIds.has(i.id) ? '' : note(i))).join('')}</div>`).join('')
     : `<div class="empty"><div class="bulb"><i data-lucide="list-checks"></i></div><h2>Niente da fare</h2>
        <p>Qui compaiono le idee In valutazione e In corso e i promemoria da riprendere.</p></div>`;
