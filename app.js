@@ -672,7 +672,8 @@ let currentId = null;
 function openDetail(id) {
   const i = S.ideas.find(x => x.id === id); if (!i) return;
   currentId = id;
-  $('#detStamp').innerHTML = `<b>${fmtTime(i.createdAt)}</b>${new Date(i.createdAt).toLocaleDateString('it-IT', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })}`;
+  // data e ora di creazione: una riga sola in testata (in fondo restano solo le modifiche e la storia degli stati)
+  $('#detStamp').textContent = new Date(i.createdAt).toLocaleDateString('it-IT', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }) + ' · ' + fmtTime(i.createdAt);
   const cat = ideaCat(i), col = catColor(cat), sp = splitText(i.text), detText = i.title ? i.text : sp.rest;
   const body = $('#detBody');
   body.querySelectorAll('[data-url]').forEach(el => URL.revokeObjectURL(el.dataset.url));
@@ -696,7 +697,7 @@ function openDetail(id) {
           <button class="btn small" data-calmenu aria-haspopup="dialog"><i data-lucide="calendar-plus"></i>Aggiungi al calendario</button>
         </div>
         <div class="rem-actions">
-          <button class="btn small" data-rem="edit"><i data-lucide="clock"></i>Modifica</button>
+          <button class="btn small" data-rem="edit"><i data-lucide="clock"></i>Cambia ora</button>
           <button class="btn small" data-rem="clear"><i data-lucide="bell-off"></i>Togli</button>
         </div>`
       : `<button class="btn small" data-rem="edit"><i data-lucide="bell-plus"></i>Imposta promemoria</button>`}
@@ -710,8 +711,7 @@ function openDetail(id) {
         : b.type === 'audio' ? `<audio src="${u}" data-url="${u}" controls preload="metadata" aria-label="${nome}"></audio>`
         : `<img src="${u}" data-url="${u}" alt="${nome}">`;
     }).join('')}</div>
-    <p class="det-meta">Creata ${esc(fmtFull(i.createdAt))}${i.editedAt ? `<br>Modificata ${esc(fmtFull(i.editedAt))}` : ''}
-      ${i.statusHistory.length > 1 ? '<br>' + i.statusHistory.slice(1).map(h => `${esc(statusOf(h.status).label)}: ${esc(fmtFull(h.at))}`).join('<br>') : ''}</p>`;
+    ${(() => { const righe = [...(i.editedAt ? [`Modificata ${esc(fmtFull(i.editedAt))}`] : []), ...(i.statusHistory.length > 1 ? i.statusHistory.slice(1).map(h => `${esc(statusOf(h.status).label)}: ${esc(fmtFull(h.at))}`) : [])]; return righe.length ? `<p class="det-meta">${righe.join('<br>')}</p>` : ''; })()}`;
   // promemoria scaduto: la scelta «Visto / Rimanda» sta subito sotto il testo, prima dello Stato (anche l'ordine con il tasto Tab segue)
   if (isDue(i)) { const sec = body.querySelectorAll('.det-section'); if (sec.length > 1) sec[0].before(sec[1]); }
   $('#toast').classList.remove('show');
@@ -1087,8 +1087,10 @@ function bind() {
   $('#detBody').onclick = e => {
     const st = e.target.closest('[data-status]'); if (st) return changeStatus(currentId, st.dataset.status);
     if (e.target.closest('[data-calmenu]')) return $('#calDlg').showModal();
+    const im = e.target.closest('img[data-url]'); if (im) { $('#viewImg').src = im.src; $('#viewImg').alt = im.alt; $('#viewDlg').showModal(); return icons(); }
     const rm = e.target.closest('[data-rem]'); if (rm) return ({ done: reminderDone, snooze: reminderSnooze, clear: reminderClear, edit: editReminderOf })[rm.dataset.rem](currentId);
   };
+  for (const d of [$('#viewDlg')]) d.addEventListener('click', e => { if (e.target === d || e.target.closest('[data-close]') || e.target.id === 'viewImg') d.close(); });
   $('#btnSearch').onclick = () => { $('#searchbar').hidden = false; $('#q').focus(); };
   $('#btnSearchClose').onclick = () => { $('#searchbar').hidden = true; $('#q').value = ''; S.q = ''; renderList(); };
   $('#q').oninput = e => {
@@ -1216,7 +1218,7 @@ function bind() {
 function topLayerCloser() {
   if ($('#dlg').open) return () => $('#dlg').close('cancel');
   if ($('#remDlg').open) return () => $('#remCancel').click();
-  for (const d of ['#statusDlg', '#calDlg']) if ($(d).open) return () => $(d).close();
+  for (const d of ['#viewDlg', '#statusDlg', '#calDlg']) if ($(d).open) return () => $(d).close();
   if (!$('#recorder').hidden) return cancelRecording;
   if (!$('#draw').hidden) return closeDraw;
   if (!$('#composer').hidden) return closeComposer;

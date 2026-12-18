@@ -137,6 +137,7 @@ node test/filtri-fissi-test.js       # fila dei filtri ferma sotto la testata sc
 node test/elimina-distante-test.js   # Dettaglio: cestino staccato dalla matita (16 px a 390, 8 px a 320), 44×44, conferma ancora chiesta
 node test/promemoria-scaduto-test.js # Dettaglio: promemoria scaduto («Visto / Rimanda») prima dello Stato; con promemoria futuro o assente ordine di sempre
 node test/allegati-nomi-test.js      # Dettaglio: nomi degli allegati per i lettori di schermo («Foto 2 di 3», «Registrazione audio», «Video»)
+node test/dettaglio-ritocchi-test.js # Dettaglio: data in testata su una riga, niente «Creata» in fondo, «Cambia ora», foto a tutto schermo (X, tocco, Esc, gesto indietro)
 node test/apertura-test.js         # apertura con poco campo e aggiornamenti (service worker attivo; server proprio su 8766)
 node test/worker-gtoken-test.js    # passaggio /gtoken del server (Google finto)
 ```

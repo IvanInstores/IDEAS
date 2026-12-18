@@ -276,7 +276,7 @@ body::after {
 }
 .sheet-title { font-family: var(--display); font-weight: 700; font-size: 20px; letter-spacing: -0.02em; text-align: center; margin: 0; line-height: 1.45; }
 #detDelete { margin-left: 16px; }   /* «Elimina» staccato dagli altri: il pollice non lo prende per sbaglio */
-.stamp { text-align: center; font-size: 13px; font-weight: 600; color: var(--ink-soft); line-height: 1.25; }
+.stamp { text-align: center; font-size: 14px; font-weight: 600; color: var(--ink-soft); line-height: 1.25; }
 .stamp b { display: block; color: var(--ink); font-family: var(--display); font-size: 17px; letter-spacing: -0.01em; }
 .sheet-body { flex: 1; overflow-y: auto; overscroll-behavior: contain; padding: 16px 16px 32px; }
 
@@ -613,3 +613,11 @@ dialog::backdrop { background: rgba(16,24,43,.5); }
 @media (min-width: 700px) {
   .list, .sheet-body { max-width: 680px; margin-inline: auto; width: 100%; }
 }
+
+/* foto a tutto schermo */
+.viewer { margin: 0; padding: 0; border: 0; width: 100vw; max-width: 100vw; height: 100dvh; max-height: 100dvh; background: #000; color: #fff; }
+.viewer::backdrop { background: #000; }
+.viewer[open] { display: grid; place-items: center; }
+.viewer img { max-width: 100%; max-height: 100dvh; object-fit: contain; }
+.viewer .icon-btn { position: fixed; top: calc(10px + var(--safe-t)); right: 10px; background: rgba(255,255,255,.18); color: #fff; z-index: 2; }
+.det-media img { cursor: zoom-in; }
