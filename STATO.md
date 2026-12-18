@@ -149,6 +149,8 @@ App per smartphone (web app installabile) per raccogliere idee: testo, dettatura
 
 68. (18/12) **Passo 10 (animazioni interrotte)**: prove con tocchi rapidi (5 tocchi sul «+», Dettaglio e «Da fare» aperti e chiusi subito, «movimento ridotto»): tutto a posto tranne uno. Difetto: dopo «Salva» l'editor esce con un'animazione di ~0,45 s durante la quale la Home resta bloccata e il tocco sul «+» finisce sull'editor che sparisce (va perso). Anteprima con video affiancato. L'utente: **«Approvo»**. Correzione: pannello che esce = già chiuso (non prende tocchi, Home subito libera, focus restituito); riaperto a metà, la chiusura si annulla. Sul ramo come v50.
 
+69. (18/12) v50 sul ramo (`839a1ac`), identica alla copia approvata. Prova nuova `test/chiusura-salva-test.js` (rossa con v49, verde con v50; con «movimento ridotto» verde in entrambe). Batteria **43/43**, Collaudo GitHub verde. **Non su `main`**: serve il sì.
+
 ## Cose aperte, in ordine
 1. **Sequenza di 11 skill**: passo 11 fatto su Home, Dettaglio, «Da fare» (v43) ed **editor completo** (correzioni 1-4 v44-v47, punti 5-11 v48). Gomma vera: risolta (il pallino bianco è la gomma, decisione 56). «Salva» solo in alto (decisione 60), niente Esc (decisione 61): editor chiuso. Poi passo **9** (fix-layout-shift), **10** (interrupt-ui), **11 finale** su tutta l'app. Saltati 7 e 8.
 2. **«Da fare»**: data con «creata» fatta (v49, decisione 62); i 4 dettagli piccoli chiusi senza modifiche (decisione 66). Restano solo idee di funzioni nuove, da riproporre solo se l'utente lo chiede: ordine di «Prossimi promemoria» (ricorrenti separati?), «Visto/Rimanda» dalla lista (funzione nuova), idee ferme da molto che salgono di priorità. Non decisi: «ogni mese» dal 31 resta sul 28 dopo febbraio (proposta: lasciare così); pallini ocra/rosa antico/tortora sotto 3:1 sul bianco.
@@ -158,7 +160,7 @@ App per smartphone (web app installabile) per raccogliere idee: testo, dettatura
 6. ~~Nome di persona nei file di memoria~~ **fatto** (17/12, decisione 33): sostituito con «l'utente».
 
 ## Prossimo passo
-**v49 online e ok (18/12); «Da fare» chiuso.** Passo 9 fatto senza correzioni (decisione 67). Prossimo: passo **10** (interrupt-ui: ogni animazione si può interrompere) e poi **11 finale** su tutta l'app.
+**v49 online e ok (18/12); «Da fare» chiuso.** Passo 9 fatto senza correzioni (decisione 67); passo 10: v50 sul ramo, da pubblicare col sì (decisioni 68-69). Poi **11 finale** su tutta l'app.
 
 ## Cosa deve fare l'utente
 0. Segnalare qualsiasi cosa strana della v49; se serve si torna alla v48 annullando un solo commit (`57b3de3`).
