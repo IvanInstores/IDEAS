@@ -147,6 +147,8 @@ jobs:
           grep -q "ELIMINA-DISTANTE: OK" "$RUNNER_TEMP/elimina.log"
           node test/promemoria-scaduto-test.js | tee "$RUNNER_TEMP/scaduto.log"
           grep -q "PROMEMORIA-SCADUTO: OK" "$RUNNER_TEMP/scaduto.log"
+          node test/allegati-nomi-test.js | tee "$RUNNER_TEMP/allegati.log"
+          grep -q "ALLEGATI-NOMI: OK" "$RUNNER_TEMP/allegati.log"
       - name: Prova dell'apertura con poco campo (service worker attivo, server di prova proprio)
         run: |
           export NODE_PATH="$RUNNER_TEMP/pw/node_modules"

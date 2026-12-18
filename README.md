@@ -136,6 +136,7 @@ node test/numero-testata-test.js     # numero accanto a «Idee»: conta tutte le
 node test/filtri-fissi-test.js       # fila dei filtri ferma sotto la testata scorrendo (390 e 320 px, chiaro e scuro), toccabile, pagina non più larga
 node test/elimina-distante-test.js   # Dettaglio: cestino staccato dalla matita (16 px a 390, 8 px a 320), 44×44, conferma ancora chiesta
 node test/promemoria-scaduto-test.js # Dettaglio: promemoria scaduto («Visto / Rimanda») prima dello Stato; con promemoria futuro o assente ordine di sempre
+node test/allegati-nomi-test.js      # Dettaglio: nomi degli allegati per i lettori di schermo («Foto 2 di 3», «Registrazione audio», «Video»)
 node test/apertura-test.js         # apertura con poco campo e aggiornamenti (service worker attivo; server proprio su 8766)
 node test/worker-gtoken-test.js    # passaggio /gtoken del server (Google finto)
 ```

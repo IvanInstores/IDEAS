@@ -703,9 +703,12 @@ function openDetail(id) {
     </div>
     <div class="det-media" style="margin-top:22px">${i.blocks.map(b => {
       const u = URL.createObjectURL(b.blob);
-      return b.type === 'video' ? `<video src="${u}" data-url="${u}" controls playsinline preload="metadata"></video>`
-        : b.type === 'audio' ? `<audio src="${u}" data-url="${u}" controls preload="metadata"></audio>`
-        : `<img src="${u}" data-url="${u}" alt="${b.type === 'drawing' ? 'Disegno' : 'Foto'}">`;
+      // nome per i lettori di schermo: «Foto 2 di 3» (senza numero se ce n'è una sola di quel tipo)
+      const NOMI = { video: 'Video', audio: 'Registrazione audio', drawing: 'Disegno', image: 'Foto' };
+      const stessi = i.blocks.filter(x => x.type === b.type), nome = (NOMI[b.type] || 'Foto') + (stessi.length > 1 ? ` ${stessi.indexOf(b) + 1} di ${stessi.length}` : '');
+      return b.type === 'video' ? `<video src="${u}" data-url="${u}" controls playsinline preload="metadata" aria-label="${nome}"></video>`
+        : b.type === 'audio' ? `<audio src="${u}" data-url="${u}" controls preload="metadata" aria-label="${nome}"></audio>`
+        : `<img src="${u}" data-url="${u}" alt="${nome}">`;
     }).join('')}</div>
     <p class="det-meta">Creata ${esc(fmtFull(i.createdAt))}${i.editedAt ? `<br>Modificata ${esc(fmtFull(i.editedAt))}` : ''}
       ${i.statusHistory.length > 1 ? '<br>' + i.statusHistory.slice(1).map(h => `${esc(statusOf(h.status).label)}: ${esc(fmtFull(h.at))}`).join('<br>') : ''}</p>`;
