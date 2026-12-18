@@ -13,7 +13,7 @@ const nc = c => LEGACY_COLORS[String(c).toUpperCase()] || c;
 const COLOR_NAMES = { '#4A7A50': 'Verde bosco', '#3A8DC0': 'Azzurro', '#BF6448': 'Terracotta', '#C9A24B': 'Ocra', '#80508A': 'Prugna',
   '#1F7A85': 'Petrolio', '#CF8A97': 'Rosa antico', '#A79B8E': 'Tortora',
   '#5E9A84': 'Verde', '#4C7BD9': 'Blu', '#EE5D6C': 'Corallo', '#E9A21B': 'Giallo ocra', '#8C63D6': 'Viola',
-  '#2FA7B8': 'Turchese', '#D86AA8': 'Rosa', '#6B7590': 'Grigio', '#18233F': 'Blu notte', '#2F4B6E': 'Blu notte', '#FFFFFF': 'Bianco (gomma)' };
+  '#2FA7B8': 'Turchese', '#D86AA8': 'Rosa', '#6B7590': 'Grigio', '#18233F': 'Blu notte', '#2F4B6E': 'Blu notte', '#FFFFFF': 'Gomma' };
 const colorName = c => COLOR_NAMES[String(c).toUpperCase()] || 'Colore ' + c;
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -144,19 +144,20 @@ function syncInert() {
   const open = [...document.querySelectorAll(OVERLAYS)].filter(el => !el.hidden);
   const z = el => parseInt(getComputedStyle(el).zIndex) || 0;
   const top = open.reduce((a, el) => !a || z(el) >= z(a) ? el : a, null); // a parità di livello vince l'ultimo nella pagina
+  const act = document.activeElement;   // letto prima di bloccare la pagina sotto (dopo, il pulsante che ha aperto il pannello perde il focus)
   for (const el of document.body.children) {
     if (el.tagName === 'SCRIPT' || el.tagName === 'DIALOG' || el.id === 'toast') continue;
     el.inert = !!top && el !== top;
   }
-  const act = document.activeElement;
-  if (top && !top.contains(act)) {
-    if (!openers.has(top)) openers.set(top, act);
-    if (!document.querySelector('dialog[open]')) top.focus({ preventScroll: true });
-  }
+  // prima si restituisce il focus dei pannelli chiusi, poi (se serve) lo prende il pannello in cima
   for (const [el, prev] of openers) if (el.hidden) {
     openers.delete(el);
     const a = document.activeElement; // focus perso (sul pannello appena chiuso o sulla pagina): torna dove era
     if ((!a || a === document.body || el.contains(a)) && prev?.isConnected && !prev.closest('[inert]')) prev.focus({ preventScroll: true });
+  }
+  if (top && !top.contains(document.activeElement)) {
+    if (!openers.has(top)) openers.set(top, act);
+    if (!document.querySelector('dialog[open]')) top.focus({ preventScroll: true });
   }
 }
 // chi usa la tastiera (tasto Tab) vede l'anello anche sui campi di testo; al primo tocco col dito torna l'aspetto di sempre
@@ -591,14 +592,14 @@ function startDictation() {
   // microfono negato: la dettatura si ferma (prima ripartiva all'infinito da onend) e lo dice
   rec.onerror = e => { if (e.error === 'not-allowed' || e.error === 'service-not-allowed') { stopDictation(); toast('Microfono non consentito: permettilo nelle impostazioni per dettare'); } };
   rec.onend = () => { if (dictating) { try { rec.start(); } catch { stopDictation(); } } };
-  try { rec.start(); dictating = true; $('#tDictate').classList.add('live'); $('#tDictate span').textContent = 'Stop'; }
+  try { rec.start(); dictating = true; $('#tDictate').classList.add('live'); $('#tDictate span').textContent = 'Stop'; $('#tDictate').setAttribute('aria-pressed', 'true'); $('#cmpText').parentElement.classList.add('listening'); }
   catch { toast('Microfono non disponibile'); }
 }
 function stopDictation() {
   dictating = false;
   if (rec) { try { rec.stop(); } catch {} rec = null; }
   $('#interim').textContent = '';
-  $('#tDictate').classList.remove('live'); $('#tDictate span').textContent = 'Detta';
+  $('#tDictate').classList.remove('live'); $('#tDictate span').textContent = 'Detta'; $('#tDictate').removeAttribute('aria-pressed'); $('#cmpText').parentElement.classList.remove('listening');
 }
 
 /* ---- audio recorder ---- */
@@ -646,7 +647,7 @@ async function startAudio() {
 }
 
 /* ---- drawing ---- */
-const D = { ctx: null, color: '#2F4B6E', size: 5, drawing: false, undo: [], last: null };
+const D = { ctx: null, color: '#2F4B6E', size: 6, drawing: false, undo: [], last: null };
 const DRAW_COLORS = ['#2F4B6E', '#BF6448', '#3A8DC0', '#4A7A50', '#C9A24B', '#80508A', '#FFFFFF'];   // palette campione (blu notte, terracotta, azzurro, verde bosco, ocra, prugna, bianco = gomma)
 const DRAW_SIZES = [3, 6, 12, 24];
 function openDraw() {
@@ -658,8 +659,9 @@ function openDraw() {
   D.ctx.fillStyle = '#fff'; D.ctx.fillRect(0, 0, innerWidth, innerHeight);
   D.ctx.lineCap = 'round'; D.ctx.lineJoin = 'round';
   D.undo = [];
-  $('#swatches').innerHTML = DRAW_COLORS.map(c => `<button class="sw ${c === D.color ? 'on' : ''}" style="--c:${c}" data-c="${c}" aria-label="${colorName(c)}" aria-pressed="${c === D.color}"></button>`).join('');
+  $('#swatches').innerHTML = DRAW_COLORS.map(c => `<button class="sw ${c === D.color ? 'on' : ''}" style="--c:${c}" data-c="${c}" aria-label="${colorName(c)}" aria-pressed="${c === D.color}">${c === '#FFFFFF' ? '<i data-lucide="eraser"></i>' : ''}</button>`).join('');
   $('#sizes').innerHTML = DRAW_SIZES.map(s => `<button class="sz ${s === D.size ? 'on' : ''}" data-s="${s}" aria-label="Spessore ${s}" aria-pressed="${s === D.size}"><span style="width:${Math.min(s, 22)}px;height:${Math.min(s, 22)}px"></span></button>`).join('');
+  icons();
 }
 // X o gesto indietro: se c'è qualcosa disegnato, chiede prima di buttarlo
 async function closeDraw() {
@@ -993,6 +995,7 @@ function renderCmpRemind() {
   const due = has && isDue(draft);
   $('#cmpRemind').innerHTML = `<i data-lucide="${has ? (due ? 'bell-ring' : draft.remindRepeat ? 'repeat' : 'bell') : 'bell-plus'}"></i><span>${has ? esc(fmtRemind(draft.remindAt)) + (draft.remindRepeat ? ' · ' + esc(RC.repeatLabel(draft.remindRepeat).toLowerCase()) : '') : 'Promemoria'}</span>`;
   $('#cmpRemind').classList.toggle('set', !!has); $('#cmpRemind').classList.toggle('due', !!due);
+  $('#cmpRemind').setAttribute('aria-label', has ? (due ? 'Promemoria scaduto: ' : 'Promemoria: ') + $('#cmpRemind span').textContent : 'Promemoria');
   icons();
 }
 function applyReminder(i, r) {
@@ -1062,7 +1065,7 @@ const Reminders = {
       } catch {}
     }
     window.Sync?.schedule(); window.Push?.schedule();
-    if (document.visibilityState === 'visible') toast(fresh.length === 1 ? 'Hai un’idea da riprendere' : `Hai ${fresh.length} idee da riprendere`);
+    if (document.visibilityState === 'visible' && $('#composer').hidden) toast(fresh.length === 1 ? 'Hai un’idea da riprendere' : `Hai ${fresh.length} idee da riprendere`);
     renderList();
   },
 };
@@ -1166,7 +1169,8 @@ function bind() {
   $('#swatches').onclick = e => { const b = e.target.closest('.sw'); if (!b) return; D.color = b.dataset.c; $('#swatches').querySelectorAll('.sw').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); }); };
   $('#sizes').onclick = e => { const b = e.target.closest('.sz'); if (!b) return; D.size = +b.dataset.s; $('#sizes').querySelectorAll('.sz').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); }); };
   $('#drwUndo').onclick = () => { const s = D.undo.pop(); if (s) D.ctx.putImageData(s, 0, 0); };
-  $('#drwClear').onclick = () => { snapshot(); D.ctx.fillStyle = '#fff'; D.ctx.fillRect(0, 0, innerWidth, innerHeight); };
+  $('#drwClear').onclick = () => { if (!D.undo.length) return; snapshot(); D.ctx.fillStyle = '#fff'; D.ctx.fillRect(0, 0, innerWidth, innerHeight);
+    toast('Disegno cancellato', { label: 'Annulla', run: () => { const s = D.undo.pop(); if (s) D.ctx.putImageData(s, 0, 0); } }, 6000); };
   $('#drwCancel').onclick = closeDraw;
   $('#drwDone').onclick = () => {
     if (!D.undo.length) { $('#draw').hidden = true; return; }

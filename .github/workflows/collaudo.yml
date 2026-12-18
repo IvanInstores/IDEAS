@@ -157,6 +157,16 @@ jobs:
           grep -q "NUMERO-SEZIONI: OK" "$RUNNER_TEMP/numsez.log"
           node test/titolo-card-test.js | tee "$RUNNER_TEMP/titcard.log"
           grep -q "TITOLO-CARD: OK" "$RUNNER_TEMP/titcard.log"
+          node test/titolo-editor-test.js | tee "$RUNNER_TEMP/tited.log"
+          grep -q "TITOLO-EDITOR: OK" "$RUNNER_TEMP/tited.log"
+          node test/spazio-tastiera-test.js | tee "$RUNNER_TEMP/spazio.log"
+          grep -q "SPAZIO-TASTIERA: OK" "$RUNNER_TEMP/spazio.log"
+          node test/annulla-allegato-test.js | tee "$RUNNER_TEMP/annall.log"
+          grep -q "ANNULLA-ALLEGATO: OK" "$RUNNER_TEMP/annall.log"
+          node test/promemoria-editor-test.js | tee "$RUNNER_TEMP/premed.log"
+          grep -q "PROMEMORIA-EDITOR: OK" "$RUNNER_TEMP/premed.log"
+          node test/editor-ritocchi-test.js | tee "$RUNNER_TEMP/editrit.log"
+          grep -q "EDITOR-RITOCCHI: OK" "$RUNNER_TEMP/editrit.log"
       - name: Prova dell'apertura con poco campo (service worker attivo, server di prova proprio)
         run: |
           export NODE_PATH="$RUNNER_TEMP/pw/node_modules"
