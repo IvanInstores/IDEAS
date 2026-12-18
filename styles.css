@@ -348,6 +348,10 @@ textarea {
   padding: 8px 0; border-radius: var(--r-md); font-size: 11.5px; font-weight: 700; color: var(--ink);
 }
 .tool:active { background: var(--paper); }
+/* tastiera aperta (classe «kb-open» da app.js): barra più bassa, scritte nascoste a vista ma lette dai lettori di schermo; più righe per scrivere */
+html.kb-open .toolbar { padding-block: 4px; }
+html.kb-open .tool { padding: 10px 0; min-height: 44px; justify-content: center; }
+html.kb-open .tool span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .tool.live { color: var(--coral); }
 .tool.live svg { animation: pulse 1s ease-in-out infinite; }
 .tool:disabled { opacity: .35; }
@@ -477,7 +481,12 @@ dialog::backdrop { background: rgba(16,24,43,.5); }
 /* banner del backup: il tocco sul testo scarica il backup, la ✕ (pulsante a sé, raggiungibile) lo rimanda di una settimana */
 .backup-banner .bn-main { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; padding: 12px 4px 12px 14px; color: inherit; text-align: left; border-radius: var(--r-md); }
 .backup-banner .bn-x { min-width: 44px; min-height: 44px; padding: 0 8px; opacity: .8; font-weight: 700; color: inherit; border-radius: var(--r-md); }
-.meta-row { display: flex; flex-wrap: wrap; gap: 8px; }
+/* una riga sola (più spazio per scrivere con la tastiera aperta): scorre di lato; se c'è altro a destra l'ultima pillola sfuma (classe «more-r» da app.js) */
+.meta-row { display: flex; flex-wrap: nowrap; gap: 8px; overflow-x: auto; scrollbar-width: none; margin-inline: -16px; padding: 6px 16px; margin-block: -6px; }
+.meta-row::-webkit-scrollbar { display: none; }
+.meta-row > * { flex: none; }
+.meta-row > [hidden] { display: none; }
+.meta-row.more-r { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 40px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 40px), transparent); }
 .remind-btn { padding: 10px 14px 10px 12px; font-weight: 600; }
 .remind-btn.set { border-color: var(--coral); color: var(--coral); }
 .remind-btn.set svg { color: var(--coral); }

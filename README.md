@@ -142,6 +142,7 @@ node test/sfumatura-filtri-test.js   # righe di filtri (Home e Da fare): sfumatu
 node test/numero-sezioni-test.js     # Da fare: numero delle sezioni in pastiglia leggibile (≥ 4,5:1, chiaro e scuro), rosso per «Da riprendere ora», letto «Titolo, N»
 node test/titolo-card-test.js       # titolo della card al massimo 3 righe (Home e Da fare), titolo automatico da 90 caratteri letto tutto, titolo intero nel Dettaglio
 node test/titolo-editor-test.js     # editor: titolo che va a capo (anche una parola lunghissima), Invio porta al testo, testo che si allunga, idea nuova vuota come prima
+node test/spazio-tastiera-test.js   # editor su Android (pagina che si accorcia): pillole su una riga (Categoria, Promemoria, Stato), barra senza scritte con la tastiera aperta (≥ 44 px, nomi letti), spazio per scrivere ≥ 190 px
 node test/apertura-test.js         # apertura con poco campo e aggiornamenti (service worker attivo; server proprio su 8766)
 node test/worker-gtoken-test.js    # passaggio /gtoken del server (Google finto)
 ```

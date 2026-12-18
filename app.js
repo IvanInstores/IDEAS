@@ -432,6 +432,12 @@ function catOptions(sel) {
 }
 // titolo e testo dell'editor crescono con il contenuto: la pagina scorre una volta sola
 function fitCmp() { for (const el of [$('#cmpTitle'), $('#cmpText')]) { el.style.height = 'auto'; el.style.height = el.scrollHeight + 'px'; } }
+// pillole Categoria e Stato larghe quanto la voce scelta (il menu del telefono resta uguale)
+function fitSel() { const c = fitSel.c || (fitSel.c = document.createElement('canvas').getContext('2d'));
+  for (const s of [$('#cmpCat'), $('#cmpStatus')]) { const o = s.options[s.selectedIndex]; s.style.width = ''; s.style.maxWidth = 'none'; if (!o || !s.offsetWidth) { s.style.maxWidth = ''; continue; }
+    const cs = getComputedStyle(s); c.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`; const tw = t => c.measureText(t).width;
+    const extra = s.getBoundingClientRect().width - Math.max(...[...s.options].map(x => tw(x.text)));
+    s.style.maxWidth = ''; s.style.width = Math.ceil(tw(o.text) + Math.max(extra, 24)) + 'px'; } }
 function openComposer(idea = null, preset = null) {
   stopDictation(); uninvite();
   editingId = idea?.id || null;
@@ -445,7 +451,7 @@ function openComposer(idea = null, preset = null) {
   updateStamp();
   renderBlocks();
   cmpStart = cmpState();
-  openSheet('composer'); fitCmp();
+  openSheet('composer'); fitCmp(); fitSel();
   if (preset) preset();
   else if (!idea) setTimeout(() => $('#cmpText').focus(), 350);
 }
@@ -558,7 +564,7 @@ async function resumeDraft() {
   draft = { ...s.idea, blocks: blocks.map(b => ({ ...b })) };
   if (!orig && s.editingId) draft.id = uid(); // idea eliminata nel frattempo: torna come idea nuova
   $('#cmpTitle').value = s.form.title; $('#cmpText').value = s.form.text; fitCmp();
-  $('#cmpCat').innerHTML = catOptions(s.form.catId); $('#cmpStatus').value = s.form.status;
+  $('#cmpCat').innerHTML = catOptions(s.form.catId); $('#cmpStatus').value = s.form.status; fitSel();
   updateStamp(); renderCmpRemind(); renderBlocks(); storeDraft();
   toast(orig ? 'Riprese le modifiche che non avevi salvato' : 'Ripresa l’idea che non avevi salvato');
 }
@@ -1126,6 +1132,7 @@ function bind() {
   $('#tFile').onclick = () => $('#inFile').click();
   $('#composer .toolbar').addEventListener('click', uninvite); $('#cmpText').addEventListener('input', uninvite);
   $('#cmpText').addEventListener('input', fitCmp);
+  for (const s of ['#cmpCat', '#cmpStatus']) $(s).addEventListener('change', fitSel);
   // titolo: niente a-capo (Invio porta al testo; un a-capo incollato diventa spazio)
   $('#cmpTitle').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('#cmpText').focus(); } });
   $('#cmpTitle').addEventListener('input', e => { const t = e.target; if (/\n/.test(t.value)) t.value = t.value.replace(/\s*\n\s*/g, ' '); fitCmp(); });
@@ -1187,10 +1194,15 @@ function bind() {
   // dove la tastiera copre la pagina senza accorciarla (iPhone) l'editor si accorcia di quanto copre. Con lo zoom a due dita non fa niente.
   const vv = window.visualViewport;
   if (vv) {
+    // tastiera aperta: iPhone = la tastiera copre (kb); Android = la pagina si accorcia rispetto all'altezza piena (stessa larghezza)
+    let maxH = 0, lastW = innerWidth;
     const fit = () => {
       const kb = Math.abs(vv.scale - 1) < 0.01 ? Math.round(innerHeight - vv.height - vv.offsetTop) : 0;
       document.documentElement.style.setProperty('--kb', (kb > 80 ? kb : 0) + 'px');
+      if (innerWidth !== lastW) { lastW = innerWidth; maxH = 0; } maxH = Math.max(maxH, innerHeight);
+      document.documentElement.classList.toggle('kb-open', kb > 80 || innerHeight < maxH - 150);
     };
+    fit();
     vv.addEventListener('resize', fit); vv.addEventListener('scroll', fit); addEventListener('resize', fit);
   }
 
@@ -1254,7 +1266,7 @@ async function seed() {
 (async function boot() {
   icons(); watchOverlays();
   // righe di filtri che scorrono: se a destra c'è ancora qualcosa, l'ultimo chip sfuma sul bordo (classe «more-r»); a fine corsa o senza scorrimento niente sfumatura
-  for (const row of [$('#chips'), $('#todoChips')]) {
+  for (const row of [$('#chips'), $('#todoChips'), $('#composer .meta-row')]) {
     const upd = () => row.classList.toggle('more-r', row.scrollWidth > row.clientWidth + 1 && row.scrollLeft + row.clientWidth < row.scrollWidth - 2);
     row.addEventListener('scroll', upd, { passive: true }); new MutationObserver(upd).observe(row, { childList: true });
     if (window.ResizeObserver) new ResizeObserver(upd).observe(row); else addEventListener('resize', upd);
