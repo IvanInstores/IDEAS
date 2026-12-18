@@ -136,12 +136,14 @@ function toast(msg, action = null, ms = 2600) {
   t.classList.toggle('act', !!action); t.classList.add('show');
   clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show', 'act'), ms);
 }
-function openSheet(id) { const el = $('#' + id); el.hidden = false; el.classList.remove('leaving'); }
+// riaperto mentre si stava chiudendo (dopo «Salva»): la chiusura in corso si annulla, vince l'ultimo tocco
+function openSheet(id) { const el = $('#' + id); if (el._fine) { el.removeEventListener('animationend', el._fine); el._fine = null; } el.hidden = false; el.classList.remove('leaving'); }
 // pannello aperto (schermata, disegno, registrazione): tutto ciò che sta dietro diventa irraggiungibile (inert) per tastiera e
 // lettori di schermo; alla chiusura torna raggiungibile e il focus torna dove era. I dialoghi lo fanno già da soli (showModal).
 const OVERLAYS = '.sheet, .draw, .recorder', openers = new Map();
 function syncInert() {
-  const open = [...document.querySelectorAll(OVERLAYS)].filter(el => !el.hidden);
+  const chiuso = el => el.hidden || el.classList.contains('leaving');   // un pannello che sta uscendo conta già come chiuso: la pagina sotto risponde subito
+  const open = [...document.querySelectorAll(OVERLAYS)].filter(el => !chiuso(el));
   const z = el => parseInt(getComputedStyle(el).zIndex) || 0;
   const top = open.reduce((a, el) => !a || z(el) >= z(a) ? el : a, null); // a parità di livello vince l'ultimo nella pagina
   const act = document.activeElement;   // letto prima di bloccare la pagina sotto (dopo, il pulsante che ha aperto il pannello perde il focus)
@@ -150,7 +152,7 @@ function syncInert() {
     el.inert = !!top && el !== top;
   }
   // prima si restituisce il focus dei pannelli chiusi, poi (se serve) lo prende il pannello in cima
-  for (const [el, prev] of openers) if (el.hidden) {
+  for (const [el, prev] of openers) if (chiuso(el)) {
     openers.delete(el);
     const a = document.activeElement; // focus perso (sul pannello appena chiuso o sulla pagina): torna dove era
     if ((!a || a === document.body || el.contains(a)) && prev?.isConnected && !prev.closest('[inert]')) prev.focus({ preventScroll: true });
@@ -165,7 +167,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Tab') document.docume
 document.addEventListener('pointerdown', () => document.documentElement.classList.remove('kbd'), true);
 function watchOverlays() {
   const mo = new MutationObserver(syncInert);
-  document.querySelectorAll(OVERLAYS).forEach(el => mo.observe(el, { attributes: true, attributeFilter: ['hidden'] }));
+  document.querySelectorAll(OVERLAYS).forEach(el => mo.observe(el, { attributes: true, attributeFilter: ['hidden', 'class'] }));
   syncInert();
 }
 let rmUndo = false;
@@ -174,7 +176,8 @@ function closeSheet(id, fancy = false) {
   if (id === 'composer' && rmUndo) { rmUndo = false; clearTimeout(toastT); $('#toast').classList.remove('show', 'act'); }
   if (fancy && !reduceMotion) {
     el.classList.add('leaving');
-    el.addEventListener('animationend', () => { el.hidden = true; el.classList.remove('leaving'); }, { once: true });
+    el._fine = () => { el._fine = null; el.hidden = true; el.classList.remove('leaving'); };
+    el.addEventListener('animationend', el._fine, { once: true });
   } else el.hidden = true;
 }
 function track(url) { S.urls.push(url); return url; }
