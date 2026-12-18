@@ -127,7 +127,7 @@ const fold = s => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').rep
 /* ---------------- ui helpers ---------------- */
 let toastT;
 function toast(msg, action = null, ms = 2600) {
-  const t = $('#toast'); t.textContent = msg;
+  const t = $('#toast'); t.textContent = msg; rmUndo = false;
   if (action) { // avviso con un tasto (es. «Annulla» dopo Elimina)
     const b = document.createElement('button'); b.type = 'button'; b.className = 'toast-act'; b.textContent = action.label;
     b.onclick = () => { clearTimeout(toastT); t.classList.remove('show', 'act'); action.run(); };
@@ -167,8 +167,10 @@ function watchOverlays() {
   document.querySelectorAll(OVERLAYS).forEach(el => mo.observe(el, { attributes: true, attributeFilter: ['hidden'] }));
   syncInert();
 }
+let rmUndo = false;
 function closeSheet(id, fancy = false) {
   const el = $('#' + id);
+  if (id === 'composer' && rmUndo) { rmUndo = false; clearTimeout(toastT); $('#toast').classList.remove('show', 'act'); }
   if (fancy && !reduceMotion) {
     el.classList.add('leaving');
     el.addEventListener('animationend', () => { el.hidden = true; el.classList.remove('leaving'); }, { once: true });
@@ -1123,7 +1125,10 @@ function bind() {
   // composer
   $('#cmpClose').onclick = closeComposer;
   $('#cmpSave').onclick = saveDraft;
-  $('#cmpBlocks').onclick = e => { const b = e.target.closest('[data-rm]'); if (b) { draft.blocks.splice(+b.dataset.rm, 1); renderBlocks(); } };
+  // × su un allegato: lo toglie e per 6 secondi «Annulla» lo rimette al suo posto (solo finché l'editor resta aperto sulla stessa idea)
+  $('#cmpBlocks').onclick = e => { const b = e.target.closest('[data-rm]'); if (!b) return;
+    const k = +b.dataset.rm, [blk] = draft.blocks.splice(k, 1), d = draft; renderBlocks();
+    toast(`${blockKind(blk.type)[1]} ${blk.type === 'image' ? 'tolta' : 'tolto'}`, { label: 'Annulla', run: () => { rmUndo = false; if (draft !== d || $('#composer').hidden) return; d.blocks.splice(Math.min(k, d.blocks.length), 0, blk); renderBlocks(); } }, UNDO_MS); rmUndo = true; };
   $('#tDictate').onclick = () => dictating ? stopDictation() : startDictation();
   $('#tAudio').onclick = startAudio;
   $('#tDraw').onclick = openDraw;
