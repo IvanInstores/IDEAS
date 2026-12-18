@@ -709,6 +709,8 @@ function openDetail(id) {
     }).join('')}</div>
     <p class="det-meta">Creata ${esc(fmtFull(i.createdAt))}${i.editedAt ? `<br>Modificata ${esc(fmtFull(i.editedAt))}` : ''}
       ${i.statusHistory.length > 1 ? '<br>' + i.statusHistory.slice(1).map(h => `${esc(statusOf(h.status).label)}: ${esc(fmtFull(h.at))}`).join('<br>') : ''}</p>`;
+  // promemoria scaduto: la scelta «Visto / Rimanda» sta subito sotto il testo, prima dello Stato (anche l'ordine con il tasto Tab segue)
+  if (isDue(i)) { const sec = body.querySelectorAll('.det-section'); if (sec.length > 1) sec[0].before(sec[1]); }
   $('#toast').classList.remove('show');
   openSheet('detail'); icons();
 }
