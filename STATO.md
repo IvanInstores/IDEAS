@@ -145,6 +145,8 @@ App per smartphone (web app installabile) per raccogliere idee: testo, dettatura
 
 66. (18/12) «Da fare», 4 dettagli piccoli provati a schermo (vuoto senza invito, filtro che torna a «Tutte», avviso sopra una card, 14 allegati su due righe): nessuno è un vero difetto (pagina con le 4 schermate). L'utente: **«Chiudi senza modifiche»**. Non riproporli.
 
+67. (18/12) **Passo 9 (salti mentre carica)** misurato (skill non disponibile nel cloud: misura standard del browser, «layout shift»): 384 px, tema scuro, rete Slow 4G, processore ×4, cache spenta, idee finte. Home copia v49 **0,005**, «Da fare» **0,005**, Home sito vero **0,005** (buono sotto 0,1). Unico movimento: la fila dei filtri che prende l'altezza mentre compare il resto; nel video la Home arriva intera dopo ~3 s, nessun salto visibile. **Nessuna correzione proposta.** Pagina col risultato. Prossimo: passo 10.
+
 ## Cose aperte, in ordine
 1. **Sequenza di 11 skill**: passo 11 fatto su Home, Dettaglio, «Da fare» (v43) ed **editor completo** (correzioni 1-4 v44-v47, punti 5-11 v48). Gomma vera: risolta (il pallino bianco è la gomma, decisione 56). «Salva» solo in alto (decisione 60), niente Esc (decisione 61): editor chiuso. Poi passo **9** (fix-layout-shift), **10** (interrupt-ui), **11 finale** su tutta l'app. Saltati 7 e 8.
 2. **«Da fare»**: data con «creata» fatta (v49, decisione 62); i 4 dettagli piccoli chiusi senza modifiche (decisione 66). Restano solo idee di funzioni nuove, da riproporre solo se l'utente lo chiede: ordine di «Prossimi promemoria» (ricorrenti separati?), «Visto/Rimanda» dalla lista (funzione nuova), idee ferme da molto che salgono di priorità. Non decisi: «ogni mese» dal 31 resta sul 28 dopo febbraio (proposta: lasciare così); pallini ocra/rosa antico/tortora sotto 3:1 sul bianco.
@@ -154,7 +156,7 @@ App per smartphone (web app installabile) per raccogliere idee: testo, dettatura
 6. ~~Nome di persona nei file di memoria~~ **fatto** (17/12, decisione 33): sostituito con «l'utente».
 
 ## Prossimo passo
-**v49 online e ok (18/12); «Da fare» chiuso.** Prossimo: passo **9** (fix-layout-shift: niente salti della pagina mentre carica; rete lenta, 390 px, video prima/dopo), poi **10** (interrupt-ui) e **11 finale** su tutta l'app.
+**v49 online e ok (18/12); «Da fare» chiuso.** Passo 9 fatto senza correzioni (decisione 67). Prossimo: passo **10** (interrupt-ui: ogni animazione si può interrompere) e poi **11 finale** su tutta l'app.
 
 ## Cosa deve fare l'utente
 0. Segnalare qualsiasi cosa strana della v49; se serve si torna alla v48 annullando un solo commit (`57b3de3`).
