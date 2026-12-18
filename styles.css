@@ -337,6 +337,8 @@ textarea {
   background: rgba(22,36,58,.75); color: #fff; display: grid; place-items: center;
 }
 .block .rm svg { width: 16px; height: 16px; }
+/* il cerchio resta di 32 px a vista, ma si tocca su 44 px */
+.block .rm::before { content: ''; position: absolute; inset: -6px; border-radius: 50%; }
 
 .toolbar {
   display: grid; grid-template-columns: repeat(6, 1fr);
