@@ -111,6 +111,7 @@ App per smartphone (web app installabile) per raccogliere idee: testo, dettatura
 43. (18/12) **Icone della testata invariate** («lasciamo le icone come sono»): niente etichette visibili sotto le icone. Nel Dettaglio **lo Stato resta a 5 pulsanti** (proposta «un solo pulsante» scartata: costa un tocco in più).
 44. (18/12) Dettaglio: l'utente **tiene** data in testata su una riga (2), «Cambia ora» (3), foto a tutto schermo (4, senza zoom a due dita); **non** lo Stato in un solo pulsante (1).
 45. (18/12) **Pubblicata la v43** in un solo invio (15 modifiche) con il sì dell'utente dopo l'elenco in italiano semplice e il modo di tornare indietro; poi sì per portare su `main` la sola correzione di una prova.
+46. (18/12, chat nuova) **v43 provata sul telefono dall'utente: ok** («V43 ok, critica editor»). Si parte con la **critica dell'editor** (passo 11, ultima schermata).
 
 ## Cose aperte, in ordine
 1. **Sequenza di 11 skill**: passo 2 fatto (`docs/DESIGN.md`, v42); **passo 11 fatto su Home, Dettaglio e «Da fare»** (v43). **Prossimi, uno alla volta**: critica dell'**editor** (stesso metodo, due assistenti), poi **9** (fix-layout-shift) e **10** (interrupt-ui), poi **11 finale da rifare** su tutta l'app. Saltati 7 e 8 (non è un cruscotto, niente grafici).
