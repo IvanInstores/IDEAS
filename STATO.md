@@ -173,6 +173,8 @@ App per smartphone (web app installabile) per raccogliere idee: testo, dettatura
 
 80. (19/12) Correzione 5 del passo 11 finale (riquadro del promemoria scaduto con solo «Visto / Rimanda»). Provata a schermo: **non è un vero difetto** (il titolo «Promemoria» tiene già insieme tutto; con un promemoria che si ripete, mettere tutto nel riquadro porterebbe «prossimo: …» dentro «Da riprendere»). Anteprima con Oggi ★ e B (tutto nel riquadro). L'utente: **«Lascia com'è»**. Non riproporre.
 
+81. (19/12) Correzione 6 del passo 11 finale (avviso «Hai un'idea da riprendere» che resta fino a ~2,6 s sopra la casella dell'editor se lo si apre subito, visto a schermo con la tastiera Android). Anteprima con una sola versione: aprendo l'editor l'avviso dei promemoria si toglie; gli avvisi con «Annulla» restano. L'utente: **«Approvo»**. Sul ramo come v55.
+
 ## Cose aperte, in ordine
 1. **Sequenza di 11 skill**: passi 9 (decisione 67) e 10 (v50) fatti; resta l'**11 finale** su tutta l'app. Passo 11 fatto su Home, Dettaglio, «Da fare» (v43) ed **editor completo** (correzioni 1-4 v44-v47, punti 5-11 v48). Gomma vera: risolta (il pallino bianco è la gomma, decisione 56). «Salva» solo in alto (decisione 60), niente Esc (decisione 61): editor chiuso. Saltati 7 e 8.
 2. **«Da fare»**: data con «creata» fatta (v49, decisione 62); i 4 dettagli piccoli chiusi senza modifiche (decisione 66). Restano solo idee di funzioni nuove, da riproporre solo se l'utente lo chiede: ordine di «Prossimi promemoria» (ricorrenti separati?), «Visto/Rimanda» dalla lista (funzione nuova), idee ferme da molto che salgono di priorità. Non decisi: «ogni mese» dal 31 resta sul 28 dopo febbraio (proposta: lasciare così); pallini ocra/rosa antico/tortora sotto 3:1 sul bianco.
