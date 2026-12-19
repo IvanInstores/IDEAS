@@ -183,6 +183,8 @@ jobs:
           grep -q "AVVISO-EDITOR: OK" "$RUNNER_TEMP/avvisoed.log"
           node test/nome-impostazioni-test.js | tee "$RUNNER_TEMP/nomeimp.log"
           grep -q "NOME-IMPOSTAZIONI: OK" "$RUNNER_TEMP/nomeimp.log"
+          node test/ritocchi-finali-test.js | tee "$RUNNER_TEMP/ritfin.log"
+          grep -q "RITOCCHI-FINALI: OK" "$RUNNER_TEMP/ritfin.log"
       - name: Prova dell'apertura con poco campo (service worker attivo, server di prova proprio)
         run: |
           export NODE_PATH="$RUNNER_TEMP/pw/node_modules"

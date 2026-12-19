@@ -154,6 +154,7 @@ node test/categorie-test.js        # Categorie: sottocategoria, rinomina ed elim
 node test/testate-centro-test.js   # titoli delle testate al centro dello schermo (Da fare, Categorie, Backup e dati, Collega), Dettaglio ed editor e zoom 200% come prima (chiaro e scuro)
 node test/avviso-editor-test.js    # l'avviso «Hai un'idea da riprendere» sparisce aprendo l'editor; un avviso con «Annulla» resta (chiaro e scuro)
 node test/nome-impostazioni-test.js # il pulsante con l'icona dei cursori si chiama «Backup e dati» come il titolo della schermata
+node test/ritocchi-finali-test.js  # lettore audio del Dettaglio con il fondo delle card, anello ocra sul campo Cerca attivo, barra alta uguale (chiaro e scuro)
 node test/apertura-test.js         # apertura con poco campo e aggiornamenti (service worker attivo; server proprio su 8766)
 node test/worker-gtoken-test.js    # passaggio /gtoken del server (Google finto)
 ```
