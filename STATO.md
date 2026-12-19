@@ -1,10 +1,10 @@
 # STATO del progetto IDEAS
 
-Ultimo aggiornamento: **18/12/2026** (v49 online: «creata» in «Da fare», provata dall'utente sul telefono: ok; salva tutto, si resta in questa chat). Regole fisse in `CLAUDE.md`, funzionamento tecnico in `README.md`.
+Ultimo aggiornamento: **19/12/2026** (v50 online: passo 10; da provare sul telefono). Regole fisse in `CLAUDE.md`, funzionamento tecnico in `README.md`.
 
 ## Dove siamo
 App per smartphone (web app installabile) per raccogliere idee: testo, dettatura, audio, disegni, foto, video; categorie, stati, promemoria con notifiche, vista «Da fare», copia nel cloud (Google Drive). In uso ogni giorno sul telefono dell'utente.
-**Versione online: `idee-v49`** (dal 18/12/2026, `57b3de3` codice, `main` a `e972a38`: «creata» sopra la data delle card in «Da fare», decisioni 62-64; verificata sul sito vero, «Sito risponde» e Collaudo verdi; **provata dall'utente sul telefono: ok**). Prima: `idee-v48` (18/12, `1db5676`: editor punti 5-11, decisioni 56-59, provata dall'utente: ok). Prima: `idee-v47` (18/12, `35060bc`: correzioni 1-4 dell'editor, decisioni 47-54, provata dall'utente: ok). Prima ancora: `idee-v43` (18/12, `d3c0093`: 15 modifiche di grafica di Home, Dettaglio e «Da fare»).
+**Versione online: `idee-v50`** (dal 19/12/2026, `839a1ac` codice, `main` a `44df328`: passo 10, «Salva» e subito «+» al primo tocco, decisioni 68-70; verificata sul sito vero, «Sito risponde» e Collaudo verdi; **da provare sul telefono**). Prima: `idee-v49` (18/12, `57b3de3`: «creata» in «Da fare», provata dall'utente: ok). Prima: `idee-v48` (18/12, `1db5676`: editor punti 5-11, decisioni 56-59, provata dall'utente: ok). Prima: `idee-v47` (18/12, `35060bc`: correzioni 1-4 dell'editor, decisioni 47-54, provata dall'utente: ok). Prima ancora: `idee-v43` (18/12, `d3c0093`: 15 modifiche di grafica di Home, Dettaglio e «Da fare»).
 
 ## Fatto e come è stato verificato
 | Cosa | Verifica |
@@ -151,6 +151,8 @@ App per smartphone (web app installabile) per raccogliere idee: testo, dettatura
 
 69. (18/12) v50 sul ramo (`839a1ac`), identica alla copia approvata. Prova nuova `test/chiusura-salva-test.js` (rossa con v49, verde con v50; con «movimento ridotto» verde in entrambe). Batteria **43/43**, Collaudo GitHub verde. **Non su `main`**: serve il sì.
 
+70. (19/12) L'utente: **«Pubblica la v50»**. Portato su `main` (avanti veloce). Verificato: `sw.js` online = idee-v50, 10/10 file principali 200, prove `chiusura-salva`, `editor-ritocchi`, `dafare-data` verdi **sul sito vero**; pubblicazione, «Sito risponde» e **Collaudo verdi**. Per tornare indietro: annullare il commit `839a1ac` (torna la v49).
+
 ## Cose aperte, in ordine
 1. **Sequenza di 11 skill**: passo 11 fatto su Home, Dettaglio, «Da fare» (v43) ed **editor completo** (correzioni 1-4 v44-v47, punti 5-11 v48). Gomma vera: risolta (il pallino bianco è la gomma, decisione 56). «Salva» solo in alto (decisione 60), niente Esc (decisione 61): editor chiuso. Poi passo **9** (fix-layout-shift), **10** (interrupt-ui), **11 finale** su tutta l'app. Saltati 7 e 8.
 2. **«Da fare»**: data con «creata» fatta (v49, decisione 62); i 4 dettagli piccoli chiusi senza modifiche (decisione 66). Restano solo idee di funzioni nuove, da riproporre solo se l'utente lo chiede: ordine di «Prossimi promemoria» (ricorrenti separati?), «Visto/Rimanda» dalla lista (funzione nuova), idee ferme da molto che salgono di priorità. Non decisi: «ogni mese» dal 31 resta sul 28 dopo febbraio (proposta: lasciare così); pallini ocra/rosa antico/tortora sotto 3:1 sul bianco.
@@ -160,10 +162,10 @@ App per smartphone (web app installabile) per raccogliere idee: testo, dettatura
 6. ~~Nome di persona nei file di memoria~~ **fatto** (17/12, decisione 33): sostituito con «l'utente».
 
 ## Prossimo passo
-**v49 online e ok (18/12); «Da fare» chiuso.** Passo 9 fatto senza correzioni (decisione 67); passo 10: v50 sul ramo, da pubblicare col sì (decisioni 68-69). Poi **11 finale** su tutta l'app.
+**v49 online e ok (18/12); «Da fare» chiuso.** Passo 9 fatto senza correzioni (decisione 67); passo 10: v50 online (decisioni 68-70), da provare sul telefono. Poi **11 finale** su tutta l'app.
 
 ## Cosa deve fare l'utente
-0. Segnalare qualsiasi cosa strana della v49; se serve si torna alla v48 annullando un solo commit (`57b3de3`).
+0. Provare la v50 sul telefono: salvare un'idea e toccare subito il «+» (deve aprirsi al primo tocco); se serve si torna alla v49 annullando un solo commit (`839a1ac`).
 1. Nell'app **non toccare «Torna a Dropbox»** (dalla v38 sta sotto «Altri cloud») (l'accesso è revocato: darebbe «Accesso scaduto»; si rimedia con «Torna a Google Drive»). «Scollega» nell'app scollegherebbe Google Drive.
 2. Usare l'app normalmente e segnalare qualsiasi avviso strano (non toccare «Ignora e continua» senza aver guardato nella cartella `Allegati`).
 3. Fare ogni tanto ⚙ → Scarica backup (l'app lo ricorda ogni 30 giorni).
