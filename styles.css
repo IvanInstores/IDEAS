@@ -128,6 +128,8 @@ svg.lucide { width: 22px; height: 22px; stroke-width: 2; flex: none; }
 }
 .searchbar svg { color: var(--ink-soft); width: 18px; height: 18px; }
 .searchbar input { flex: 1; border: 0; background: none; padding: 12px 0; }
+.searchbar input::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; display: none; } /* una sola ×, quella dell'app */
+.searchbar .icon-btn.small { width: 44px; height: 44px; } /* zona da toccare di 44 px, la barra resta alta uguale */
 
 /* ---------- chips ---------- */
 .chips {
@@ -301,7 +303,7 @@ body::after {
   /* va a capo e cresce (è un campo di più righe): niente riquadro, niente maniglia */
   display: block; resize: none; overflow: hidden; min-height: 0; line-height: 1.2; padding: 7px 0 12px; border-radius: 0; box-shadow: none;
 }
-.title-input::placeholder, #cmpText::placeholder { color: var(--ink-soft); opacity: 1; }
+.title-input::placeholder, #cmpText::placeholder, #q::placeholder { color: var(--ink-soft); opacity: 1; }
 .cat-select {
   display: inline-flex; align-items: center; gap: 8px; max-width: 100%;
   background: var(--card); border: 1.5px solid var(--line); border-radius: 99px; padding: 0 6px 0 12px; min-height: 44px;

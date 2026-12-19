@@ -171,6 +171,8 @@ jobs:
           grep -q "DAFARE-DATA: OK" "$RUNNER_TEMP/dafdata.log"
           node test/chiusura-salva-test.js | tee "$RUNNER_TEMP/chiusura.log"
           grep -q "CHIUSURA-SALVA: OK" "$RUNNER_TEMP/chiusura.log"
+          node test/cerca-test.js | tee "$RUNNER_TEMP/cerca.log"
+          grep -q "CERCA: OK" "$RUNNER_TEMP/cerca.log"
       - name: Prova dell'apertura con poco campo (service worker attivo, server di prova proprio)
         run: |
           export NODE_PATH="$RUNNER_TEMP/pw/node_modules"
