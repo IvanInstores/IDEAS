@@ -183,6 +183,8 @@ App per smartphone (web app installabile) per raccogliere idee: testo, dettatura
 
 85. (19/12) v56 sul ramo (`3bb6e6c`): pulsante con l'icona dei cursori letto «Backup e dati» (a schermo niente; senza anteprima perché invisibile). Prova nuova `test/nome-impostazioni-test.js` (rossa con v55, verde con v56). Batteria **49/49**, Collaudo GitHub verde. L'utente: **«Pubblica la v56»**. Portato su `main` (avanti veloce). Verificato: `sw.js` online = idee-v56, 10/10 file principali 200, `nome-impostazioni` e `avviso-editor` verdi **sul sito vero**; pubblicazione, «Sito risponde» e Collaudo verdi. Per tornare indietro: annullare `3bb6e6c` (torna la v55).
 
+86. (19/12) Ultima domanda di sostanza del passo 11: banner «idea da riprendere» sopra i risultati di Cerca. L'utente: **«Lascia il banner anche in Cerca»**. Nessuna modifica; non riproporre.
+
 ## Cose aperte, in ordine
 1. **Sequenza di 11 skill**: passi 9 (decisione 67) e 10 (v50) fatti; resta l'**11 finale** su tutta l'app. Passo 11 fatto su Home, Dettaglio, «Da fare» (v43) ed **editor completo** (correzioni 1-4 v44-v47, punti 5-11 v48). Gomma vera: risolta (il pallino bianco è la gomma, decisione 56). «Salva» solo in alto (decisione 60), niente Esc (decisione 61): editor chiuso. Saltati 7 e 8.
 2. **«Da fare»**: data con «creata» fatta (v49, decisione 62); i 4 dettagli piccoli chiusi senza modifiche (decisione 66). Restano solo idee di funzioni nuove, da riproporre solo se l'utente lo chiede: ordine di «Prossimi promemoria» (ricorrenti separati?), «Visto/Rimanda» dalla lista (funzione nuova), idee ferme da molto che salgono di priorità. Non decisi: «ogni mese» dal 31 resta sul 28 dopo febbraio (proposta: lasciare così); pallini ocra/rosa antico/tortora sotto 3:1 sul bianco.
