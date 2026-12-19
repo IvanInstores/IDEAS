@@ -390,12 +390,13 @@ html.kb-open .tool span { position: absolute; width: 1px; height: 1px; overflow:
 .tree { list-style: none; margin: 0; padding: 0; }
 .tree li {
   display: flex; align-items: center; gap: 8px; background: var(--card);
-  border-radius: var(--r-md); padding: 6px 4px 6px 14px; margin-bottom: 8px;
+  border-radius: var(--r-md); padding: 4px 4px 4px 14px; margin-bottom: 8px;
   box-shadow: var(--shadow); margin-left: calc(var(--d, 0) * 22px);
 }
 .tree li .name { flex: 1; font-weight: 600; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .tree li .n { font-size: 12.5px; color: var(--ink-soft); font-weight: 700; }
-.tree .icon-btn { width: 40px; height: 40px; }
+.tree .icon-btn { width: 44px; height: 44px; } /* zona da toccare di 44 px come nel resto dell'app */
+.tree .icon-btn + .icon-btn { margin-left: -6px; } /* pulsanti più vicini: il nome resta largo come prima */
 .tree .icon-btn svg { width: 19px; height: 19px; }
 
 .panel { background: var(--card); border-radius: var(--r-lg); padding: 16px; margin-bottom: 12px; box-shadow: var(--shadow); }
