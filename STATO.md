@@ -202,7 +202,7 @@ App per smartphone (web app installabile) per raccogliere idee: testo, dettatura
 6. ~~Nome di persona nei file di memoria~~ **fatto** (17/12, decisione 33): sostituito con «l'utente».
 
 ## Prossimo passo
-Nessun lavoro in corso. Aspettare che l'utente dica da dove ripartire. Possibili (solo se l'utente lo chiede): idee di funzioni nuove su «Da fare» (Cose aperte 2).
+Nessun lavoro in corso. Aspettare che l'utente dica da dove ripartire. Possibili (solo se l'utente lo chiede): prova «poco campo» sul telefono vero (proposta il 19/12 con la modalità aereo: apri l'app offline, poi riattiva la rete e guarda la sincronizzazione; l'utente: «per ora basta»); idee di funzioni nuove su «Da fare» (Cose aperte 2). TalkBack: verificato il 19/12 (decisione 90).
 
 ## Cosa deve fare l'utente
 0. Segnalare qualsiasi cosa strana della v57; se serve si torna alla v56 annullando un solo commit (`ff1593a`).
