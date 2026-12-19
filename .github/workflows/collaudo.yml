@@ -181,6 +181,8 @@ jobs:
           grep -q "TESTATE-CENTRO: OK" "$RUNNER_TEMP/testate.log"
           node test/avviso-editor-test.js | tee "$RUNNER_TEMP/avvisoed.log"
           grep -q "AVVISO-EDITOR: OK" "$RUNNER_TEMP/avvisoed.log"
+          node test/nome-impostazioni-test.js | tee "$RUNNER_TEMP/nomeimp.log"
+          grep -q "NOME-IMPOSTAZIONI: OK" "$RUNNER_TEMP/nomeimp.log"
       - name: Prova dell'apertura con poco campo (service worker attivo, server di prova proprio)
         run: |
           export NODE_PATH="$RUNNER_TEMP/pw/node_modules"
