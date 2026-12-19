@@ -127,7 +127,7 @@ const fold = s => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').rep
 /* ---------------- ui helpers ---------------- */
 let toastT;
 function toast(msg, action = null, ms = 2600) {
-  const t = $('#toast'); t.textContent = msg; rmUndo = false;
+  const t = $('#toast'); t.textContent = msg; rmUndo = false; t.dataset.tipo = '';
   if (action) { // avviso con un tasto (es. «Annulla» dopo Elimina)
     const b = document.createElement('button'); b.type = 'button'; b.className = 'toast-act'; b.textContent = action.label;
     b.onclick = () => { clearTimeout(toastT); t.classList.remove('show', 'act'); action.run(); };
@@ -446,6 +446,7 @@ function fitSel() { const c = fitSel.c || (fitSel.c = document.createElement('ca
     s.style.maxWidth = ''; s.style.width = Math.ceil(tw(o.text) + Math.max(extra, 24)) + 'px'; } }
 function openComposer(idea = null, preset = null) {
   stopDictation(); uninvite();
+  { const t = $('#toast'); if (t.dataset.tipo === 'promemoria') { clearTimeout(toastT); t.classList.remove('show', 'act'); } } // l'avviso dei promemoria non resta sopra l'editor
   editingId = idea?.id || null;
   draft = idea ? { ...idea, blocks: idea.blocks.map(b => ({ ...b })) }
     : normalizeIdea({ id: uid(), createdAt: Date.now(), title: '', text: '', catId: S.filter || null, blocks: [] });
@@ -1069,7 +1070,7 @@ const Reminders = {
       } catch {}
     }
     window.Sync?.schedule(); window.Push?.schedule();
-    if (document.visibilityState === 'visible' && $('#composer').hidden) toast(fresh.length === 1 ? 'Hai un’idea da riprendere' : `Hai ${fresh.length} idee da riprendere`);
+    if (document.visibilityState === 'visible' && $('#composer').hidden) { toast(fresh.length === 1 ? 'Hai un’idea da riprendere' : `Hai ${fresh.length} idee da riprendere`); $('#toast').dataset.tipo = 'promemoria'; }
     renderList();
   },
 };
