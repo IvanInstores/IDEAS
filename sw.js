@@ -1,6 +1,6 @@
 importScripts('config.js', 'reminder-core.js');
 // Offline cache: app shell cache-first, Google Fonts at runtime (in una cache a parte che resta tra una versione e l'altra).
-const V = 'idee-v52';
+const V = 'idee-v53';
 const FONTS = 'idee-caratteri';
 const NET_WAIT = 2500; // con campo debole: dopo 2,5 s si apre la copia sul telefono (la rete intanto aggiorna la copia)
 const SHELL = ['./', 'index.html', 'styles.css', 'app.js', 'sync.js', 'push.js', 'config.js', 'reminder-core.js', 'vendor/lucide.min.js', 'manifest.webmanifest',
