@@ -1,39 +1,37 @@
 # Messaggio per la chat nuova di IDEAS
 
-**Scritto il 18/12/2026 alle 15:01 (ora italiana).** Ogni cosa qui era vera a quest'ora, ma può essere cambiata: prima di agire su un file, un dato o un servizio, controlla che sia ancora così.
+**Scritto il 19/12/2026 alle 03:00 (ora italiana).** Ogni cosa qui era vera a quest'ora, ma può essere cambiata: prima di agire su un file, un dato o un servizio, controlla che sia ancora così.
 
 ## Compiti della chat nuova
 a. Leggere il messaggio e i file indicati, e verificare di avere tutto. Guardare data e ora del messaggio: ciò che è segnato «non verificato», o che può essere cambiato da allora, si controlla prima di usarlo.
 b. Non avvisare le altre chat del cambio.
-c. Dire all'utente in due righe com'è andato il cambio, poi il punto della situazione. **Non iniziare lavori nuovi**: aspettare che l'utente dica da dove ripartire (proposta: punti 5-11 dell'editor).
+c. Dire all'utente in due righe com'è andato il cambio, poi il punto della situazione. **Non iniziare lavori nuovi**: aspettare che l'utente dica da dove ripartire (proposta: passo 11 finale su tutta l'app).
 
 ## Cosa leggere (e nient'altro)
-1. `CLAUDE.md`: regole fisse; in particolare «Sequenza di 11 skill e metodo di lavoro», «Applicazione a IDEAS», le righe «Lezioni di collaudo (18/12)» e «Telefono dell'utente: Android (Samsung S25), tema scuro» in «Dove si salva».
-2. `STATO.md`: «Dove siamo», riga «Editor, v44-v47» nella tabella, decisioni 46-55, «Cose aperte» (punto 1 = elenco dei punti 5-11 dell'editor), «Prossimo passo».
-3. `README.md`: funzionamento tecnico e collaudo (**40 prove**; la batteria si lancia con le righe `node test/...` del README, con `python3 -m http.server 8765` nella cartella del progetto).
+1. `CLAUDE.md`: regole fisse; in particolare «Sequenza di 11 skill e metodo di lavoro», «Applicazione a IDEAS», e in «Dove si salva» le righe «Lezioni di collaudo», «Telefono dell'utente» (Android S25, tema scuro, **solo telefono**) e «Ogni prova nuova va in tre posti».
+2. `STATO.md`: «Dove siamo», decisioni **56-71**, «Cose aperte», «Prossimo passo».
+3. `README.md`: funzionamento tecnico e Collaudo (**43 prove**, lanciate con le righe `node test/...` e `python3 -m http.server 8765` nella cartella del progetto).
 4. `docs/DESIGN.md`: documento di stile.
 
 ## Dove siamo
-- Online c'è **`idee-v47`** (`35060bc` su `main`). Verificato oggi: `sw.js` online = idee-v47, pagina e file principali rispondono, le 4 prove nuove dell'editor verdi sul sito vero, su GitHub «Sito risponde» e Collaudo verdi. **L'utente l'ha provata sul telefono: ok.**
-- v44-v47 = correzioni 1-4 dell'editor (titolo a capo e testo che si allunga; più spazio con la tastiera su Android; «Foto tolta · Annulla»; promemoria bordeaux solo se scaduto). Nessuna modifica a dati, sincronizzazione, server.
-- **Non verificato**: VoiceOver/TalkBack sull'editor; tastiere fluttuanti (lì la barra non si stringe).
+- Online c'è **`idee-v50`** (codice `839a1ac`). Verificato il 19/12: `sw.js` online = idee-v50, file principali 200, prove nuove verdi sul sito vero, «Sito risponde» e Collaudo verdi su GitHub. **L'utente l'ha provata sul telefono: ok.**
+- In questa chat: v48 (editor punti 5-11), v49 («creata» in «Da fare»), passo 9 misurato senza correzioni (indice di salto 0,005), v50 (passo 10: «Salva» e subito «+» al primo tocco). Tutte provate dall'utente: ok.
+- **Non verificato**: lettori di schermo veri (TalkBack) sulle schermate; il comportamento dell'app installata con poco campo sul telefono vero (solo simulato).
 
 ## Fatto e confermato (da NON richiedere)
-- Critica dell'editor fatta (29/40, due assistenti). Correzioni 1-4 approvate una per una (A per la 2 e la 4; per l'allegato «Avviso con Annulla», non la domanda di conferma), pubblicate e provate.
-- Telefono dell'utente: **Android, Samsung S25, tema scuro** (screenshot dell'utente del 18/12).
+- Decisioni dell'utente: «Salva» solo in alto (60); niente Esc, l'app si usa solo dal telefono (61); data «creata» in «Da fare», versione B (62); 4 dettagli piccoli di «Da fare» chiusi senza modifiche (66).
+- Gomma del disegno = pallino bianco con icona «Gomma» (56).
 
 ## Lavori aperti e prossima mossa
-1. **Punti 5-11 dell'editor**, in **una sola pagina d'anteprima con una sezione per voce** (elenco in `STATO.md` → Cose aperte 1). Il punto 7 (spessore del disegno: `D.size` parte da 5 ma i pulsanti sono 3/6/12/24) è un piccolo errore di codice: la correzione cambia di poco lo spessore iniziale, dirlo. Domande di sostanza, una alla volta: gomma vera nel disegno (oggi il pallino bianco); «Salva» anche in basso; Esc che chiude l'editor.
-2. **«Da fare», ancora aperto** (`STATO.md` → Cose aperte 2).
-3. Poi passo **9**, **10** e **11 finale** su tutta l'app.
+1. **Passo 11 finale** (impeccable critique) su tutta l'app: prima chiedere il via all'utente, poi due assistenti separati (design + rilevatore/misure, S25 384 px, tema scuro), un responso unico con i difetti in ordine di gravità e le domande di sostanza a parte; dire apertamente cosa **non** è un difetto.
+2. Idee di funzioni nuove su «Da fare» (`STATO.md` → Cose aperte 2): solo se l'utente lo chiede.
 
-## Strumenti (i file di lavoro di questa chat non ci saranno più)
-- Kit delle anteprime: ramo `claude/laughing-darwin-nq8fi8`, cartella `test/design-kit/` (`git fetch origin claude/laughing-darwin-nq8fi8`, poi `git show origin/claude/laughing-darwin-nq8fi8:test/design-kit/kit.js`); copiarlo **fuori dall'archivio**. Il kit usa `devices[...]`: per l'S25 aggiungere al contesto `viewport 384×780, deviceScaleFactor 2.4, isMobile, hasTouch`, `timezoneId: 'Europe/Rome'` e, per la tastiera, `setViewportSize(384×444)` dopo aver toccato il testo.
-- Per i server di prova: `python3 -m http.server` si ferma tra un turno e l'altro, riavviarlo. Nelle prove un `evaluate` che chiama `closeComposer()` con modifiche resta appeso alla domanda «Scartare?»: chiamarlo senza aspettare.
-- Rilevatore e metodo: `git clone https://github.com/pbakaus/impeccable` in cartella di lavoro (senza hook); rilevatore `crates/live/assets/detect-antipatterns-browser.js`, funzione `impeccableDetectAsync`.
+## Strumenti (i file temporanei di questa chat non ci saranno più)
+- Kit delle anteprime aggiornato **solo sul ramo** `claude/festive-fermat-j56g61`, cartella `test/design-kit/` (commit `edc90d6`): `kit.js` (S25 predefinito, opzioni `base`, `ctxOpts`), `anteprima.js`, `salti.js` (passo 9), `interrompi.js` (passo 10), `LEGGIMI.md`. Prenderlo con `git fetch origin claude/festive-fermat-j56g61`, poi `git show origin/claude/festive-fermat-j56g61:test/design-kit/<file>`, e copiarlo **fuori dall'archivio**.
+- Rilevatore di impeccable: `git clone https://github.com/pbakaus/impeccable` in cartella di lavoro (senza hook); `crates/live/assets/detect-antipatterns-browser.js`, funzione `impeccableDetectAsync`. La skill `fix-layout-shift` nel cloud non c'era: il passo 9 è stato misurato con il «layout shift» del browser.
 
 ## Solo sul ramo (non su `main`)
-- Niente codice: il ramo di questa chat, `claude/loving-cerf-9easyj`, ha lo stesso codice di `main`; dopo questo salvataggio anche la memoria è uguale.
+- Ramo `claude/festive-fermat-j56g61`: il codice dell'app è uguale a `main` (v50). In più c'è solo `test/design-kit/` (strumenti di prova, non fanno parte dell'app).
 
 ## Cosa richiede il sì dell'utente
 - Qualsiasi codice o file su `main` (ogni volta, con elenco in italiano semplice e come si torna indietro in un minuto).
@@ -41,4 +39,4 @@ c. Dire all'utente in due righe com'è andato il cambio, poi il punto della situ
 - Cancellare o scollegare qualsiasi cosa.
 
 ## Prima frase da dirgli
-«Cambio chat fatto: ho letto PROSSIMA CHAT.md, STATO.md, CLAUDE.md e DESIGN.md. Online c'è la v47 (editor: titolo a capo, più spazio con la tastiera, "Annulla" sulle foto, promemoria rosso solo se scaduto), provata da te: ok. Ripartiamo dai punti 5-11 dell'editor, in una sola pagina d'anteprima?»
+«Cambio chat fatto: ho letto PROSSIMA CHAT.md, STATO.md, CLAUDE.md e DESIGN.md. Online c'è la v50 (passi 9 e 10 chiusi), provata da te: ok. Resta la critica finale su tutta l'app: parto?»
