@@ -76,6 +76,7 @@ textarea:focus-visible { outline-color: var(--spark); }
 html.kbd .title-input:focus-visible, html.kbd textarea:focus-visible, html.kbd .dlg input:focus-visible, html.kbd .wiz-new input:focus-visible { outline: 3px solid var(--focus); }
 /* campi dentro una «pillola» (ricerca, categoria, stato, ripetizione): l'anello va attorno alla pillola */
 html.kbd .searchbar:has(input:focus-visible), html.kbd .cat-select:has(select:focus-visible), html.kbd .rem-repeat:has(select:focus-visible) { outline: 3px solid var(--focus); outline-offset: 2px; }
+.searchbar:has(input:focus) { outline: 3px solid var(--spark); outline-offset: 2px; } /* come la casella dell'editor */
 .searchbar input:focus-visible, .cat-select select:focus-visible, .rem-repeat select:focus-visible { outline: none; }
 /* su fondi scuri o sempre bianchi l'anello cambia colore per restare visibile */
 .backup-banner :focus-visible, .toast :focus-visible { outline-color: var(--paper); }
@@ -388,7 +389,9 @@ html.kb-open .tool span { position: absolute; width: 1px; height: 1px; overflow:
 .det-text { white-space: pre-wrap; font-size: 17px; line-height: 1.55; margin: 0 0 18px; max-width: 70ch; }
 .det-media { display: flex; flex-direction: column; gap: 12px; }
 .det-media img, .det-media video { width: 100%; border-radius: var(--r-md); background: var(--card); box-shadow: var(--shadow); display: block; }
-.det-media audio { width: 100%; }
+.det-media audio { width: 100%; border-radius: 99px; background: var(--card); box-shadow: var(--shadow); }
+.det-media audio::-webkit-media-controls-panel { background: var(--card); }
+@media (prefers-color-scheme: dark) { .det-media audio { color-scheme: dark; } }
 .det-meta { margin-top: 22px; font-size: 13px; color: var(--ink-soft); }
 
 /* categories */
