@@ -173,6 +173,8 @@ jobs:
           grep -q "CHIUSURA-SALVA: OK" "$RUNNER_TEMP/chiusura.log"
           node test/cerca-test.js | tee "$RUNNER_TEMP/cerca.log"
           grep -q "CERCA: OK" "$RUNNER_TEMP/cerca.log"
+          node test/dettaglio-data-test.js | tee "$RUNNER_TEMP/detdata.log"
+          grep -q "DETTAGLIO-DATA: OK" "$RUNNER_TEMP/detdata.log"
       - name: Prova dell'apertura con poco campo (service worker attivo, server di prova proprio)
         run: |
           export NODE_PATH="$RUNNER_TEMP/pw/node_modules"

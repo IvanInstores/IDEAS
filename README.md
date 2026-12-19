@@ -137,7 +137,7 @@ node test/filtri-fissi-test.js       # fila dei filtri ferma sotto la testata sc
 node test/elimina-distante-test.js   # Dettaglio: cestino staccato dalla matita (16 px a 390, 8 px a 320), 44×44, conferma ancora chiesta
 node test/promemoria-scaduto-test.js # Dettaglio: promemoria scaduto («Visto / Rimanda») prima dello Stato; con promemoria futuro o assente ordine di sempre
 node test/allegati-nomi-test.js      # Dettaglio: nomi degli allegati per i lettori di schermo («Foto 2 di 3», «Registrazione audio», «Video»)
-node test/dettaglio-ritocchi-test.js # Dettaglio: data in testata su una riga, niente «Creata» in fondo, «Cambia ora», foto a tutto schermo (X, tocco, Esc, gesto indietro)
+node test/dettaglio-ritocchi-test.js # Dettaglio: data e ora in testata in un solo testo, niente «Creata» in fondo, «Cambia ora», foto a tutto schermo (X, tocco, Esc, gesto indietro)
 node test/sfumatura-filtri-test.js   # righe di filtri (Home e Da fare): sfumatura a destra finché c'è altro da scorrere, non a fine corsa né senza scorrimento
 node test/numero-sezioni-test.js     # Da fare: numero delle sezioni in pastiglia leggibile (≥ 4,5:1, chiaro e scuro), rosso per «Da riprendere ora», letto «Titolo, N»
 node test/titolo-card-test.js       # titolo della card al massimo 3 righe (Home e Da fare), titolo automatico da 90 caratteri letto tutto, titolo intero nel Dettaglio
@@ -149,6 +149,7 @@ node test/editor-ritocchi-test.js   # editor, punti 5-11: «Cancella tutto» col
 node test/dafare-data-test.js       # Da fare: «creata» in piccolo sopra la data delle card (≥ 4,5:1, su una riga), letta «creata …» con il promemoria; in Home data senza «creata»
 node test/chiusura-salva-test.js    # «Salva» e subito «+»: la Home risponde mentre l'editor esce, l'editor nuovo resta aperto, nessun tocco sull'editor che esce; pannello riaperto a metà chiusura resta aperto (anche con «movimento ridotto»)
 node test/cerca-test.js            # Cerca: una sola × (niente × del browser), × dell'app 44×44 che chiude e svuota, scritta grigia ≥ 4,5:1, barra alta uguale (chiaro e scuro)
+node test/dettaglio-data-test.js   # Dettaglio: data in testata su una riga, senza anno se è quello in corso («ven 18 dic · 03:44»), con l'anno e senza giorno se di un altro anno (chiaro e scuro)
 node test/apertura-test.js         # apertura con poco campo e aggiornamenti (service worker attivo; server proprio su 8766)
 node test/worker-gtoken-test.js    # passaggio /gtoken del server (Google finto)
 ```

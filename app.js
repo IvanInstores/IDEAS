@@ -688,7 +688,8 @@ function openDetail(id) {
   const i = S.ideas.find(x => x.id === id); if (!i) return;
   currentId = id;
   // data e ora di creazione: una riga sola in testata (in fondo restano solo le modifiche e la storia degli stati)
-  $('#detStamp').textContent = new Date(i.createdAt).toLocaleDateString('it-IT', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }) + ' · ' + fmtTime(i.createdAt);
+  { const d = new Date(i.createdAt), quest = d.getFullYear() === new Date().getFullYear(); // una riga: anno solo se diverso da quello in corso
+    $('#detStamp').textContent = d.toLocaleDateString('it-IT', quest ? { weekday: 'short', day: 'numeric', month: 'short' } : { day: 'numeric', month: 'short', year: 'numeric' }) + ' · ' + fmtTime(i.createdAt); }
   const cat = ideaCat(i), col = catColor(cat), sp = splitText(i.text), detText = i.title ? i.text : sp.rest;
   const body = $('#detBody');
   body.querySelectorAll('[data-url]').forEach(el => URL.revokeObjectURL(el.dataset.url));
