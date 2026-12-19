@@ -151,6 +151,7 @@ node test/chiusura-salva-test.js    # «Salva» e subito «+»: la Home risponde
 node test/cerca-test.js            # Cerca: una sola × (niente × del browser), × dell'app 44×44 che chiude e svuota, scritta grigia ≥ 4,5:1, barra alta uguale (chiaro e scuro)
 node test/dettaglio-data-test.js   # Dettaglio: data in testata su una riga, senza anno se è quello in corso («ven 18 dic · 03:44»), con l'anno e senza giorno se di un altro anno (chiaro e scuro)
 node test/categorie-test.js        # Categorie: sottocategoria, rinomina ed elimina toccabili su 44×44, righe alte 52 px, nomi non tagliati fino al 5° livello, cestino bordeaux (chiaro e scuro)
+node test/testate-centro-test.js   # titoli delle testate al centro dello schermo (Da fare, Categorie, Backup e dati, Collega), Dettaglio ed editor e zoom 200% come prima (chiaro e scuro)
 node test/apertura-test.js         # apertura con poco campo e aggiornamenti (service worker attivo; server proprio su 8766)
 node test/worker-gtoken-test.js    # passaggio /gtoken del server (Google finto)
 ```

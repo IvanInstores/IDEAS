@@ -279,6 +279,12 @@ body::after {
   padding: calc(10px + var(--safe-t)) 12px 10px;
   border-bottom: 1px solid var(--line);
 }
+/* testate con un titolo (Da fare, Categorie, Backup e dati, Collega): due colonne laterali uguali, il titolo cade al centro dello schermo */
+@media (min-width: 341px) {
+  .sheet-head:has(> .sheet-title), .sheet-head:has(> .wiz-dots) { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); }
+  .sheet-head:has(> .sheet-title) > :first-child, .sheet-head:has(> .wiz-dots) > :first-child { justify-self: start; }
+  .sheet-head:has(> .sheet-title) > :last-child, .sheet-head:has(> .wiz-dots) > :last-child { justify-self: end; }
+}
 .sheet-title { font-family: var(--display); font-weight: 700; font-size: 20px; letter-spacing: -0.02em; text-align: center; margin: 0; line-height: 1.45; }
 #detDelete { margin-left: 16px; }   /* «Elimina» staccato dagli altri: il pollice non lo prende per sbaglio */
 .stamp { text-align: center; font-size: 14px; font-weight: 600; color: var(--ink-soft); line-height: 1.25; }
