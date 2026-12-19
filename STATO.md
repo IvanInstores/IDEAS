@@ -161,6 +161,8 @@ App per smartphone (web app installabile) per raccogliere idee: testo, dettatura
 
 74. (19/12) v51 sul ramo (`fe6d933`), identica alla copia approvata (stessa impronta di `styles.css`). Prova nuova `test/cerca-test.js` (rossa con v50: 5 controlli; verde con v51: 11/11), aggiunta in README e nel Collaudo di GitHub. Batteria **44/44**, Collaudo GitHub verde. L'utente: **«Pubblica la v51»**. Portato su `main` (avanti veloce). Verificato: `sw.js` online = idee-v51, 10/10 file principali 200, `cerca-test` e `chiusura-salva-test` verdi **sul sito vero**, pubblicazione e «Sito risponde» verdi. Per tornare indietro: annullare il commit `fe6d933` (torna la v50). Da fare: l'utente prova la v51 sul telefono.
 
+75. (19/12) L'utente: **«V51 ok, vai alla 2»**: v51 provata sul telefono, ok. Si passa alla correzione 2 (data in testata del Dettaglio su due righe).
+
 ## Cose aperte, in ordine
 1. **Sequenza di 11 skill**: passi 9 (decisione 67) e 10 (v50) fatti; resta l'**11 finale** su tutta l'app. Passo 11 fatto su Home, Dettaglio, «Da fare» (v43) ed **editor completo** (correzioni 1-4 v44-v47, punti 5-11 v48). Gomma vera: risolta (il pallino bianco è la gomma, decisione 56). «Salva» solo in alto (decisione 60), niente Esc (decisione 61): editor chiuso. Saltati 7 e 8.
 2. **«Da fare»**: data con «creata» fatta (v49, decisione 62); i 4 dettagli piccoli chiusi senza modifiche (decisione 66). Restano solo idee di funzioni nuove, da riproporre solo se l'utente lo chiede: ordine di «Prossimi promemoria» (ricorrenti separati?), «Visto/Rimanda» dalla lista (funzione nuova), idee ferme da molto che salgono di priorità. Non decisi: «ogni mese» dal 31 resta sul 28 dopo febbraio (proposta: lasciare così); pallini ocra/rosa antico/tortora sotto 3:1 sul bianco.
