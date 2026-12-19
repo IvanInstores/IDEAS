@@ -148,6 +148,7 @@ node test/promemoria-editor-test.js # editor: pillola del promemoria in inchiost
 node test/editor-ritocchi-test.js   # editor, punti 5-11: «Cancella tutto» col cestino e Annulla, «Gomma», spessore iniziale scelto, pallini del disegno su 44 px, anello di Ripetizione solo da tastiera, miniatura del disegno intera, segnaposto ≥ 4,5:1, dettatura «Stop» e «In ascolto», niente avviso dei promemoria con l'editor aperto, nomi per i lettori di schermo, focus che torna al pulsante (Android simulato)
 node test/dafare-data-test.js       # Da fare: «creata» in piccolo sopra la data delle card (≥ 4,5:1, su una riga), letta «creata …» con il promemoria; in Home data senza «creata»
 node test/chiusura-salva-test.js    # «Salva» e subito «+»: la Home risponde mentre l'editor esce, l'editor nuovo resta aperto, nessun tocco sull'editor che esce; pannello riaperto a metà chiusura resta aperto (anche con «movimento ridotto»)
+node test/cerca-test.js            # Cerca: una sola × (niente × del browser), × dell'app 44×44 che chiude e svuota, scritta grigia ≥ 4,5:1, barra alta uguale (chiaro e scuro)
 node test/apertura-test.js         # apertura con poco campo e aggiornamenti (service worker attivo; server proprio su 8766)
 node test/worker-gtoken-test.js    # passaggio /gtoken del server (Google finto)
 ```
