@@ -185,6 +185,8 @@ App per smartphone (web app installabile) per raccogliere idee: testo, dettatura
 
 86. (19/12) Ultima domanda di sostanza del passo 11: banner «idea da riprendere» sopra i risultati di Cerca. L'utente: **«Lascia il banner anche in Cerca»**. Nessuna modifica; non riproporre.
 
+87. (19/12) Correzione 7 del passo 11 finale (ritocchi piccoli). Dopo la verifica tolti 3 «difetti» che non lo erano: livelli dei titoli (il titolo sta dentro la card-pulsante, il lettore di schermo legge solo il nome del pulsante), riquadri dentro un riquadro in Backup e dati (solo senza cloud collegato), OneDrive sbiadito (voce spenta di proposito). Anteprima con 2 ritocchi: lettore audio del Dettaglio con il fondo delle card (prima grigio di Chrome) e anello ocra sul campo Cerca attivo (come la casella dell'editor). L'utente: **«Approvo tutti e due»**. Sul ramo come v57.
+
 ## Cose aperte, in ordine
 1. **Sequenza di 11 skill**: passi 9 (decisione 67) e 10 (v50) fatti; resta l'**11 finale** su tutta l'app. Passo 11 fatto su Home, Dettaglio, «Da fare» (v43) ed **editor completo** (correzioni 1-4 v44-v47, punti 5-11 v48). Gomma vera: risolta (il pallino bianco è la gomma, decisione 56). «Salva» solo in alto (decisione 60), niente Esc (decisione 61): editor chiuso. Saltati 7 e 8.
 2. **«Da fare»**: data con «creata» fatta (v49, decisione 62); i 4 dettagli piccoli chiusi senza modifiche (decisione 66). Restano solo idee di funzioni nuove, da riproporre solo se l'utente lo chiede: ordine di «Prossimi promemoria» (ricorrenti separati?), «Visto/Rimanda» dalla lista (funzione nuova), idee ferme da molto che salgono di priorità. Non decisi: «ogni mese» dal 31 resta sul 28 dopo febbraio (proposta: lasciare così); pallini ocra/rosa antico/tortora sotto 3:1 sul bianco.
