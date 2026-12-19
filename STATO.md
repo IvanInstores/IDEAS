@@ -191,6 +191,8 @@ App per smartphone (web app installabile) per raccogliere idee: testo, dettatura
 
 89. (19/12) L'utente: **«V57 ok»**: v57 provata sul telefono, ok (anche il lettore audio sul Chrome vero). Passo 11 finale e sequenza delle 11 skill chiusi.
 
+90. (19/12) **Prova con TalkBack** sul telefono vero (S25, v57), guidata in chat: 9 controlli (testata Home, filtri, card, «+», Dettaglio, editor senza salvare, Cerca, «Da fare», Categorie solo ascolto). L'utente: **«tutto ok»**. Lettori di schermo veri: verificato, nessuna correzione. Resta non verificata solo l'app installata con poco campo sul telefono vero (solo simulata).
+
 ## Cose aperte, in ordine
 1. **Sequenza di 11 skill: chiusa** (19/12, decisioni 72-89): passo 11 finale su tutta l'app fatto, correzioni online come v51-v57, provate dall'utente. Saltati 7 e 8. Niente di aperto.
 2. **«Da fare»**: data con «creata» fatta (v49, decisione 62); i 4 dettagli piccoli chiusi senza modifiche (decisione 66). Restano solo idee di funzioni nuove, da riproporre solo se l'utente lo chiede: ordine di «Prossimi promemoria» (ricorrenti separati?), «Visto/Rimanda» dalla lista (funzione nuova), idee ferme da molto che salgono di priorità. Non decisi: «ogni mese» dal 31 resta sul 28 dopo febbraio (proposta: lasciare così); pallini ocra/rosa antico/tortora sotto 3:1 sul bianco.
