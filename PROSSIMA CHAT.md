@@ -13,7 +13,7 @@ c. Dire all'utente in due righe com'è andato il cambio, poi il punto della situ
 3. `README.md`: funzionamento tecnico e Collaudo (**50 prove**, lanciate con le righe `node test/...` e `python3 -m http.server 8765` nella cartella del progetto).
 
 ## Dove siamo
-- Online c'è **`idee-v57`** (codice `ff1593a`). Verificato il 19/12: `sw.js` online = idee-v57, 10/10 file principali 200, prove nuove verdi sul sito vero, «Sito risponde» e Collaudo verdi su GitHub. **L'utente l'ha provata sul telefono: ok.**
+- Online c'è **`idee-v57`** (codice `dfc3207`). Verificato il 19/12: `sw.js` online = idee-v57, 10/10 file principali 200, prove nuove verdi sul sito vero, «Sito risponde» e Collaudo verdi su GitHub. **L'utente l'ha provata sul telefono: ok.**
 - In questa chat: **passo 11 finale** su tutta l'app (30/40), correzioni pubblicate come v51-v57 (Cerca con una sola ×, data del Dettaglio su una riga, pulsanti di Categorie a 44 px, titoli delle testate al centro, avviso dei promemoria tolto aprendo l'editor, pulsante letto «Backup e dati», lettore audio con i colori dell'app, anello sul campo Cerca). **Sequenza delle 11 skill chiusa.**
 
 ## Fatto e confermato (da NON richiedere né riproporre)
