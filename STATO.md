@@ -1,6 +1,6 @@
 # STATO del progetto IDEAS
 
-Ultimo aggiornamento: **29/12/2026** (storico GitHub ripulito, decisione 91; prima: v57 online e ok; passo 11 finale chiuso: sequenza delle 11 skill finita; salva tutto e nuova chat). Regole fisse in `CLAUDE.md`, funzionamento tecnico in `README.md`.
+Ultimo aggiornamento: **30/12/2026** (richiesta al supporto di GitHub inviata, ticket 5231149; 29/12: storico GitHub ripulito, decisione 91; prima: v57 online e ok; passo 11 finale chiuso: sequenza delle 11 skill finita; salva tutto e nuova chat). Regole fisse in `CLAUDE.md`, funzionamento tecnico in `README.md`.
 
 ## Dove siamo
 App per smartphone (web app installabile) per raccogliere idee: testo, dettatura, audio, disegni, foto, video; categorie, stati, promemoria con notifiche, vista «Da fare», copia nel cloud (Google Drive). In uso ogni giorno sul telefono dell'utente.
@@ -200,7 +200,7 @@ App per smartphone (web app installabile) per raccogliere idee: testo, dettatura
 3. **Chiave Cloudflare**: scade il **15/12/2027**; prima di allora rifarla (stessa procedura del 15/12). Promemoria nel calendario Google **personale** dell'utente (notifiche predefinite di quel calendario): **15/11/2027 ore 9**. Serve **solo per ripubblicare** il server: se scade, promemoria e accesso a Drive continuano a funzionare (il 15/12 avevo detto il contrario: sbagliato, corretto).
 4. **Dipendenza nuova da sapere**: la sincronizzazione con Google Drive passa dal server Cloudflare a ogni rinnovo dell'accesso (circa ogni ora). Se il server è fermo, la sincronizzazione si ferma (le idee restano sul telefono). Dal 15/12 il controllo giornaliero «sito risponde» verifica anche `/gtoken` (segreto giusto, Client ID uguale, altri siti rifiutati): un guasto arriva come errore su GitHub.
 5. **Controlli giornalieri di GitHub**: in un archivio pubblico GitHub li spegne dopo 60 giorni senza modifiche (supposto dalla documentazione: dal 15/12 sarebbe circa il 13/02/2027). Si riattivano da Actions → «Sito risponde» → «Enable workflow». Promemoria nel calendario Google **personale** dell'utente (notifiche predefinite di quel calendario): **10/02/2027 ore 9**.
-7. **Facoltativo, lo fa l'utente**: chiedere al supporto di GitHub di cancellare le copie vecchie dei salvataggi ancora raggiungibili con l'indirizzo esatto e la richiesta di unione n. 1 (testo pronto da preparare se l'utente lo chiede).
+7. **Richiesta al supporto di GitHub inviata dall'utente il 30/12/2026: ticket 5231149, aperto**, con il testo preparato in chat (cancellare le copie vecchie dei salvataggi raggiungibili per sigla e i riferimenti della richiesta di unione n. 1, o cancellarla). **Resta aperta finché GitHub non risponde**; poi verificare che un salvataggio vecchio (per esempio `ba44773`, la richiesta n. 1) non si apra più e chiudere la voce.
 6. ~~Nome di persona nei file di memoria~~ **fatto** (17/12, decisione 33): sostituito con «l'utente».
 
 ## Prossimo passo
