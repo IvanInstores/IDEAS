@@ -250,7 +250,7 @@ const altri = async p => { if (await p.$('#syncPanel details.others:not([open])'
     await ctx.close();
   }
 
-  // J. l'utente sposta a mano «09 - IDEE» dentro «00 - ARCHIVIO» (cartella non creata dall'app): l'app la ritrova, niente cartella nuova
+  // J. L'utente sposta a mano «09 - IDEE» dentro «00 - ARCHIVIO» (cartella non creata dall'app): l'app la ritrova, niente cartella nuova
   {
     const arch = D.add({ name: '00 - ARCHIVIO', parents: ['root'], mimeType: FOLDER_T, external: true });
     const top = D.byPath('/09 - IDEE')[0]; top.parents = [arch.id];
