@@ -304,7 +304,8 @@ const Sync = {
     if (roParam !== null) {
       try { roParam === '1' ? localStorage.setItem('idee-sololettura', '1') : localStorage.removeItem('idee-sololettura'); } catch {}
       history.replaceState(null, '', location.pathname);
-      toast(this.ro ? `Modalità sola lettura attiva: niente viene scritto su ${this.p?.label || 'Dropbox'}` : 'Modalità sola lettura disattivata');
+      // cloud nominato solo se è collegato: in un browser nuovo il cloud non è ancora scelto (prima diceva sempre «Dropbox»)
+      toast(this.ro ? `Modalità sola lettura attiva: niente viene scritto ${this.cfg.auth && this.p ? 'su ' + this.p.label : 'nel cloud'}` : 'Modalità sola lettura disattivata');
     }
     await this.handleRedirect();
     this.render();
