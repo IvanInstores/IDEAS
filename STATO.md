@@ -1,6 +1,6 @@
 # STATO del progetto IDEAS
 
-Ultimo aggiornamento: **30/12/2026** (prova del recupero su Google Drive riuscita, decisione 92; richiesta al supporto di GitHub inviata, ticket 5231149; 29/12: storico GitHub ripulito, decisione 91; prima: v57 online e ok; passo 11 finale chiuso: sequenza delle 11 skill finita; salva tutto e nuova chat). Regole fisse in `CLAUDE.md`, funzionamento tecnico in `README.md`.
+Ultimo aggiornamento: **30/12/2026** (v58 online e provata dall'utente, decisione 93; prova del recupero su Google Drive riuscita, decisione 92; richiesta al supporto di GitHub inviata, ticket 5231149; 29/12: storico GitHub ripulito, decisione 91; prima: v57 online e ok; passo 11 finale chiuso: sequenza delle 11 skill finita; salva tutto e nuova chat). Regole fisse in `CLAUDE.md`, funzionamento tecnico in `README.md`.
 
 ## Dove siamo
 App per smartphone (web app installabile) per raccogliere idee: testo, dettatura, audio, disegni, foto, video; categorie, stati, promemoria con notifiche, vista «Da fare», copia nel cloud (Google Drive). In uso ogni giorno sul telefono dell'utente.
@@ -207,10 +207,11 @@ App per smartphone (web app installabile) per raccogliere idee: testo, dettatura
 6. ~~Nome di persona nei file di memoria~~ **fatto** (17/12, decisione 33): sostituito con «l'utente».
 
 ## Prossimo passo
-Nessun lavoro in corso. Aspettare che l'utente dica da dove ripartire. Possibili (solo se l'utente lo chiede): prova «poco campo» sul telefono vero (proposta il 19/12 con la modalità aereo: apri l'app offline, poi riattiva la rete e guarda la sincronizzazione; l'utente: «per ora basta»); idee di funzioni nuove su «Da fare» (Cose aperte 2). TalkBack: verificato il 19/12 (decisione 90).
+Nessun lavoro in corso (30/12: storico ripulito, recupero su Drive provato, v58 online e provata). Aspettare la risposta al ticket 5231149 e che l'utente dica da dove ripartire. Possibili (solo se l'utente lo chiede): prova «poco campo» sul telefono vero (proposta il 19/12 con la modalità aereo: apri l'app offline, poi riattiva la rete e guarda la sincronizzazione; l'utente: «per ora basta»); idee di funzioni nuove su «Da fare» (Cose aperte 2). TalkBack: verificato il 19/12 (decisione 90).
 
 ## Cosa deve fare l'utente
-0. Segnalare qualsiasi cosa strana della v57; se serve si torna alla v56 annullando un solo commit (`dfc3207`).
+0. Segnalare qualsiasi cosa strana della v58; se serve si torna alla v57 annullando un solo commit (`30d567f`).
+0b. Quando GitHub risponde al ticket 5231149, dirlo in chat (voce 7 delle cose aperte). Tenere privata la copia di sicurezza `.bundle` di prima della pulizia (contiene ancora i nomi).
 1. Nell'app **non toccare «Torna a Dropbox»** (dalla v38 sta sotto «Altri cloud») (l'accesso è revocato: darebbe «Accesso scaduto»; si rimedia con «Torna a Google Drive»). «Scollega» nell'app scollegherebbe Google Drive.
 2. Usare l'app normalmente e segnalare qualsiasi avviso strano (non toccare «Ignora e continua» senza aver guardato nella cartella `Allegati`).
 3. Fare ogni tanto ⚙ → Scarica backup (l'app lo ricorda ogni 30 giorni).
