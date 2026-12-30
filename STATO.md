@@ -1,6 +1,6 @@
 # STATO del progetto IDEAS
 
-Ultimo aggiornamento: **30/12/2026** (v58 online e provata dall'utente, decisione 93; prova del recupero su Google Drive riuscita, decisione 92; richiesta al supporto di GitHub inviata, ticket 5231149; 29/12: storico GitHub ripulito, decisione 91; prima: v57 online e ok; passo 11 finale chiuso: sequenza delle 11 skill finita; salva tutto e nuova chat). Regole fisse in `CLAUDE.md`, funzionamento tecnico in `README.md`.
+Ultimo aggiornamento: **30/12/2026** (prova «poco campo» sul telefono vero fatta, decisione 94; v58 online e provata dall'utente, decisione 93; prova del recupero su Google Drive riuscita, decisione 92; richiesta al supporto di GitHub inviata, ticket 5231149; 29/12: storico GitHub ripulito, decisione 91; prima: v57 online e ok; passo 11 finale chiuso: sequenza delle 11 skill finita; salva tutto e nuova chat). Regole fisse in `CLAUDE.md`, funzionamento tecnico in `README.md`.
 
 ## Dove siamo
 App per smartphone (web app installabile) per raccogliere idee: testo, dettatura, audio, disegni, foto, video; categorie, stati, promemoria con notifiche, vista «Da fare», copia nel cloud (Google Drive). In uso ogni giorno sul telefono dell'utente.
@@ -208,7 +208,7 @@ App per smartphone (web app installabile) per raccogliere idee: testo, dettatura
 6. ~~Nome di persona nei file di memoria~~ **fatto** (17/12, decisione 33): sostituito con «l'utente».
 
 ## Prossimo passo
-Nessun lavoro in corso (30/12: storico ripulito, recupero su Drive provato, v58 online e provata). Aspettare la risposta al ticket 5231149 e che l'utente dica da dove ripartire. Possibili (solo se l'utente lo chiede): idee di funzioni nuove su «Da fare» (Cose aperte 2). TalkBack: verificato il 19/12 (decisione 90).
+Nessun lavoro in corso (30/12: storico ripulito, recupero su Drive provato, v58 online e provata, prova «poco campo» fatta). Aspettare la risposta al ticket 5231149 e che l'utente dica da dove ripartire. Possibili (solo se l'utente lo chiede): idee di funzioni nuove su «Da fare» (Cose aperte 2). TalkBack: verificato il 19/12 (decisione 90).
 
 ## Cosa deve fare l'utente
 0. Segnalare qualsiasi cosa strana della v58; se serve si torna alla v57 annullando un solo commit (`30d567f`).
